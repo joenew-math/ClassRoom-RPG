@@ -5337,6 +5337,7 @@ function coursePortalLesson(key,pr,ref){
 }
 
 function coursePortalEnter(key,pr){
+  $('toast').classList.remove('on');
   const base=NPCS[key],ref=currentCoursePortalRef(base.vol),loaded=appendCoursePortalQuestions(ref);
   if(!ref){
     overlay(`<div class="kicker">COURSE LINK</div><h1>找不到相符課程</h1><div class="desc">第 ${base.vol} 冊的課程目錄題庫尚未載入。請確認 <b>question-bank-data.js</b> 與地下城放在同一個資料夾。</div><button class="go" id="ok">返回地下城</button>`,backToDungeon);return;
