@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>地城連擊・單元教學</title>
+<style>body{margin:0;font:17px/1.7 system-ui;color:#28324e;background:#fffaf2}main{max-width:34em;margin:10vh auto;padding:20px;text-align:center}button{padding:10px 20px;border-radius:10px;font:inherit;background:#34304f;color:white}</style></head>
+<body><main><p id="status">正在打開課本…</p><button hidden id="retry">重新載入</button></main>
+<script>
+'use strict';
+const chapters=[{"key":"c0","vol":1,"title":"整數的運算"},{"key":"c1","vol":1,"title":"因數與倍數"},{"key":"c2","vol":1,"title":"分數的運算"},{"key":"c3","vol":1,"title":"一元一次方程式"},{"key":"c4","vol":2,"title":"二元一次聯立方程式"},{"key":"c5","vol":2,"title":"直角坐標與圖形"},{"key":"c6","vol":2,"title":"比與比例式"},{"key":"c7","vol":2,"title":"一元一次不等式"},{"key":"c8","vol":2,"title":"統計圖表與資料分析"},{"key":"c9","vol":2,"title":"三視圖與線對稱"},{"key":"c10","vol":3,"title":"乘法公式與多項式"},{"key":"c11","vol":3,"title":"平方根與畢氏定理"},{"key":"c12","vol":3,"title":"因式分解"},{"key":"c13","vol":3,"title":"一元二次方程式"},{"key":"c14","vol":3,"title":"統計資料處理"},{"key":"c15","vol":4,"title":"數列與級數"},{"key":"c16","vol":4,"title":"一次函數"},{"key":"c17","vol":4,"title":"三角形的基本性質"},{"key":"c18","vol":4,"title":"平行與四邊形"},{"key":"c19","vol":5,"title":"相似形"},{"key":"c20","vol":5,"title":"圓"},{"key":"c21","vol":5,"title":"二次函數"},{"key":"c22","vol":6,"title":"統計與機率"},{"key":"c23","vol":6,"title":"立體圖形"}];
+const p=new URLSearchParams(location.search);
+const chapter=chapters.find(c=>c.vol===Number(p.get('vol'))&&c.title===p.get('chap'));
+function failed(){
+ document.getElementById('status').textContent='暫時無法載入這一課。請檢查連線，或先返回 NPC。';
+ const retry=document.getElementById('retry');
+ retry.hidden=false;
+ retry.onclick=()=>location.reload();
+}
+function focusUnit(){
+ const params=new URLSearchParams(location.search);
+ const unit=(params.get('unit')||'').replace(/^\d+-\d+\s*/,'').trim();
+ const match=FLAT.filter(f=>f.u.name.trim()===unit);
+ const lesson=match.find(f=>f.t.title===params.get('topic'))||match[0];
+ if(lesson)openTopic(lesson.gi);
+}
+if(!chapter)failed();
+else{
+ // 僅使用既有課程模組，網址參數不當成程式碼或檔案路徑。
+ const script=document.createElement('script');
+ script.src='../app/course-content-vol'+chapter.vol+'.js';
+ script.onerror=failed;
+ script.onload=()=>{
+  const lesson=window.CLASS_RPG_COURSE_CONTENT?.[chapter.key];
+  if(!lesson)return failed();
+  const init='<script>('+focusUnit.toString()+')()<\/script>';
+  const html=lesson.replace(/<link\b[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>/gi,'')
+   .replace('</body>',()=>init+'</body>');
+  document.open();
+  document.write(html);
+  document.close();
+ };
+ document.head.append(script);
+}
+</script></body></html>
