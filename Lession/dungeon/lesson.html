@@ -33,7 +33,19 @@ else{
   const lesson=window.CLASS_RPG_COURSE_CONTENT?.[chapter.key];
   if(!lesson)return failed();
   const init='<script>('+focusUnit.toString()+')()<\/script>';
+  // 內嵌教材的可用寬度比手機還小，標題與目錄依內容長高。
+  const mobile=`<style>@media(max-width:620px),(max-height:430px){
+    body .topbar{height:auto!important;position:relative!important;top:auto!important}
+    body .topbar .wrap{height:auto!important;min-height:44px!important;flex-wrap:wrap;gap:6px!important;padding-block:6px!important}
+    body .topbar .brand{white-space:normal;flex:1 1 165px;line-height:1.4}
+    body .topbar .credit{font-size:10px;white-space:normal}
+    body .topbar #crumb{display:none}
+    body #topic .navrow{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px;position:static}
+    body #topic .navrow .btn{font-size:13px;padding:6px;min-height:38px}
+    body #topic .navrow .spacer{display:none}
+  }</style>`;
   const html=lesson.replace(/<link\b[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>/gi,'')
+   .replace('</head>',()=>mobile+'</head>')
    .replace('</body>',()=>init+'</body>');
   document.open();
   document.write(html);
