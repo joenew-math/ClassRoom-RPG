@@ -21,14 +21,35 @@ html,body{height:100%;overflow:hidden;background:#07050f;color:#f3ecff;
   background:#000;box-shadow:0 0 0 3px #2a1f0d,0 0 0 5px #6b5320,
     inset 0 0 0 2px #47391a,0 6px 18px rgba(0,0,0,.7);overflow:hidden}
 #screen{image-rendering:pixelated;width:100%;height:100%;object-fit:cover;display:block;transition:transform .07s}
-#lessonHint{position:absolute;left:50%;bottom:max(23%,54px);transform:translateX(-50%);z-index:7;pointer-events:none;
+#lessonHint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:7;pointer-events:none;
   background:#17112ef5;border:2px solid #ffcf61;border-radius:8px;color:#fff2c0;padding:5px 10px;
   font:bold clamp(12px,2.2vh,16px)/1.4 system-ui;white-space:nowrap;box-shadow:0 3px #09051799}
 #lessonHint:empty{display:none}
-#lessonHint:not(:empty)~#compass{left:25%}
-@media (orientation:landscape) and (max-height:360px){
-  #lessonHint{left:6px;bottom:7px;transform:none;padding:4px 6px}
-  #lessonHint:not(:empty)~#compass{visibility:hidden}
+#lessonHint:not(:empty)~#swipeHint{display:none}
+#viewFrame #compass{left:8px;top:23px;transform:none}
+#viewFrame #mini{width:clamp(64px,21vh,120px);height:auto}
+#dungeon #stonePanel{gap:5px 8px;padding:5px 7px;margin-bottom:5px;justify-content:center}
+#exploreActions{margin:0 8px 7px;display:flex;gap:clamp(3px,1vw,9px);justify-content:center}
+#exploreActions>button{position:static;transform:none;box-sizing:border-box;flex:1 1 0;min-width:0;
+  max-width:120px;height:clamp(38px,6vh,48px);margin:0;padding:0;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;gap:4px;font:800 clamp(12px,1.6vw,15px)/1.1 system-ui;
+  white-space:nowrap;touch-action:manipulation;cursor:pointer}
+#exploreActions #climbSwitch{flex-grow:1.55;max-width:160px;border:1px solid #8bd5ee;
+  background:#213e58;color:#cff7ff;box-shadow:inset 0 -3px #132339}
+#exploreActions #climbSwitch.locked{border-color:#a59686;color:#efe4da;background:#382f49}
+#exploreActions #climbSwitch[aria-pressed=true]{background:#17504e}
+#exploreActions :is(#strafeL,#strafeR){flex-direction:row;background:#332958;border:1px solid #9c89cc;color:#ffe197;box-shadow:inset 0 -3px #18122c}
+#exploreActions :is(#strafeL,#strafeR) .lb{font-size:12px}
+#exploreActions>button:active{filter:brightness(1.35);transform:translateY(2px)}
+@media(max-width:500px){
+  #exploreActions #climbSwitch{flex-grow:2}
+  #exploreActions .lb{display:none}
+  #exploreActions :is(#strafeL,#strafeR){flex-grow:.85}
+  #exploreActions #mapBtn{flex-grow:1.2}
+}
+@media(max-width:360px){
+  #exploreActions>button{font-size:11px}
+  #exploreActions #climbSwitch{flex-grow:2.2}
 }
 /* 四角裝飾釘 */
 #viewFrame::before,#viewFrame::after{content:"";position:absolute;width:9px;height:9px;
@@ -2027,9 +2048,6 @@ button.qopt.lg-sent{outline:3px solid #ffdb8b}#veilCard{overscroll-behavior:cont
     <div id="turnN" class="px">TURN 0</div>
     <div id="alertBanner">被 發 現 了</div>
     <div id="gesture"></div>
-    <button type="button" id="climbSwitch" class="climb-action">自動重爬</button>
-    <div id="strafeL"><div class="ar">◀</div><div class="lb">平移</div></div>
-    <div id="strafeR"><div class="ar">▶</div><div class="lb">平移</div></div>
     <div id="swipeHint">上滑前進 · 下滑後退 · 左右滑轉向</div>
   </div>
   <div id="stonePanel">
@@ -2039,7 +2057,14 @@ button.qopt.lg-sent{outline:3px solid #ffdb8b}#veilCard{overscroll-behavior:cont
     <div id="lvl">Lv.1</div>
     <div id="manaTag">◆ 法力 5</div><div id="goldTag">◉ 0</div><div id="potTag">🧪 1</div><div id="compTag">🐾 夥伴 0/5</div><div id="restTag">休息倒數 30:00</div><div id="netTag" class="hide">🌐</div>
     <div id="keyi">🔑</div>
-    <button id="swapBtn">換人</button><button id="deckBtn">牌組</button><button id="waitBtn">等待</button><button id="mapBtn">🗺 地圖</button>
+    <button id="swapBtn">換人</button>
+  </div>
+  <div id="exploreActions" role="group" aria-label="探索操作">
+    <button type="button" id="strafeL" aria-label="向左平移"><span class="ar">◀</span><span class="lb">平移</span></button>
+    <button id="deckBtn">牌組</button><button id="waitBtn">等待</button>
+    <button type="button" id="climbSwitch" class="climb-action">自動重爬</button>
+    <button id="mapBtn">🗺 地圖</button>
+    <button type="button" id="strafeR" aria-label="向右平移"><span class="lb">平移</span><span class="ar">▶</span></button>
   </div>
   <div id="bigMap" class="hide">
     <div id="bigMapCard">
