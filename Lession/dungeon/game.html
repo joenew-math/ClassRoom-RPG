@@ -21,6 +21,15 @@ html,body{height:100%;overflow:hidden;background:#07050f;color:#f3ecff;
   background:#000;box-shadow:0 0 0 3px #2a1f0d,0 0 0 5px #6b5320,
     inset 0 0 0 2px #47391a,0 6px 18px rgba(0,0,0,.7);overflow:hidden}
 #screen{image-rendering:pixelated;width:100%;height:100%;object-fit:cover;display:block;transition:transform .07s}
+#lessonHint{position:absolute;left:50%;bottom:max(23%,54px);transform:translateX(-50%);z-index:7;pointer-events:none;
+  background:#17112ef5;border:2px solid #ffcf61;border-radius:8px;color:#fff2c0;padding:5px 10px;
+  font:bold clamp(12px,2.2vh,16px)/1.4 system-ui;white-space:nowrap;box-shadow:0 3px #09051799}
+#lessonHint:empty{display:none}
+#lessonHint:not(:empty)~#compass{left:25%}
+@media (orientation:landscape) and (max-height:360px){
+  #lessonHint{left:6px;bottom:7px;transform:none;padding:4px 6px}
+  #lessonHint:not(:empty)~#compass{visibility:hidden}
+}
 /* 四角裝飾釘 */
 #viewFrame::before,#viewFrame::after{content:"";position:absolute;width:9px;height:9px;
   background:radial-gradient(circle at 35% 30%,#ffe38a,#8a6f2a);border-radius:50%;z-index:3}
@@ -2008,6 +2017,7 @@ button.qopt.lg-sent{outline:3px solid #ffdb8b}#veilCard{overscroll-behavior:cont
   <div id="viewFrame">
     <canvas id="screen"></canvas>
     <canvas id="mini" width="120" height="120"></canvas>
+    <div id="lessonHint" role="status"></div>
     <div id="classAvatarHud" class="hide" aria-label="班級 RPG 角色"></div>
     <div id="compass">
       <span class="tick n">N</span><span class="tick e">E</span>
@@ -9899,7 +9909,7 @@ function artOf(t,kind,alert){
     if(kind==='exit'){R(8,2,16,28,'#ecc24e');R(11,5,10,24,'#57b6ea');R(13,10,6,14,'#bfe8ff');}
     if(kind==='shop'){R(6,10,20,18,'#5a3f7a');R(4,6,24,5,'#8a5ac0');R(6,6,20,2,'#c9a8f0');
       R(12,16,8,12,'#2a1a3d');R(14,20,2,2,'#ecc24e');R(9,13,3,3,'#ffe38a');R(20,13,3,3,'#ffe38a');}
-    if(kind.startsWith('npc_')){ g.drawImage(npcArt(kind.slice(4)),0,0); }
+    if(kind.startsWith('npc_')){ g.drawImage(npcArt(NPCS[kind.slice(4)].art),0,0); }
     if(kind.startsWith('rival_')){
       const a=AI_FOES.find(x=>x.k===kind.slice(6))||AI_FOES[0];
       R(11,4,10,9,'#f0d0a8');R(13,7,2,2,'#2a1a10');R(18,7,2,2,'#2a1a10');
@@ -9991,7 +10001,29 @@ function artOf(t,kind,alert){
   return ART[key]={lv};
 }
 
+// 金書為本冊嚮導，藍書為其他教學角色。小地圖與場景共用同一個像素圖示。
+function lessonBook(g,x,y,size,course){
+  const cover=course?'#ffbd35':'#54e7f9';
+  g.save();
+  g.translate(Math.round(x),Math.round(y));g.scale(size/16,size/16);
+  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+  rect(-8,-6,16,12,'#201432');rect(-7,-5,14,10,cover);
+  rect(-6,-4,5,7,'#fffadc');rect(1,-4,5,7,'#fffadc');
+  rect(-1,-4,2,9,'#81482a');
+  for(const a of [-5,2]){rect(a,-2,3,1,'#ad8251');rect(a,0,3,1,'#ad8251');}
+  rect(-3,5,6,2,cover);rect(-1,7,2,2,cover);
+  g.restore();
+}
+function mapLessons(g,s,ox,oy,mini){
+  for(const p of props){
+    if(p.t!=='npc'||!p.alive||(p.x===P.x&&p.y===P.y))continue;
+    const course=NPCS[p.k].coursePortal;
+    if(!course&&!seen[p.y]?.[p.x])continue;
+    lessonBook(g,ox+(p.x+.5)*s,oy+(p.y+.5)*s,mini?9:Math.max(14,s),course);
+  }
+}
 function render(){
+  let hint='';
   const ang=P.aang,dx=Math.sin(ang),dy=-Math.cos(ang);
   const px=-dy*.66,py=dx*.66,hz=RH>>1;
   const PX=P.ax+.5,PY=P.ay+.5;
@@ -10086,7 +10118,8 @@ function render(){
     const sp=artOf(e.t,e.k,e.al);
     const sc=(e.boss?1.15:e.t==='mob'?.82:e.k==='exit'?1:String(e.k).startsWith('npc_')?.92:.6)*(e.csc||1);
     const scr=((RW/2)*(1+tX/tY))|0;
-    const h=Math.abs((RH/tY)*sc)|0,w=h;
+    const tutor=String(e.k).startsWith('npc_')?NPCS[e.k.slice(4)]:null;
+    const h=Math.min(Math.abs((RH/tY)*sc),tutor?lessonViewHeight*.65:Infinity)|0,w=h;
     const off=(e.k==='chest'||e.k==='key')?.3:e.t==='mob'?.1:String(e.k).startsWith('npc_')?.06:.05;
     const y0=(hz-h/2+off*RH/tY)|0,x0=scr-(w>>1);
     if(x0+w<0||x0>RW)continue;
@@ -10099,6 +10132,18 @@ function render(){
       if(ok&&run<0)run=x;
       if((!ok||x===hi)&&run>=0){cx2.drawImage(src,(run-x0)*sxs,0,(x-run)*sxs,32,run,y0,x-run,h);run=-1;}
     }
+    if(tutor&&scr>=0&&scr<RW&&tY<zb[scr]){
+      const size=Math.max(10,Math.min(21,h*.23,lessonViewHeight*.15));
+      const bob=steadyBook.matches?0:Math.sin(performance.now()/300)*1.5;
+      lessonBook(cx2,scr,y0-size*.55+bob,size,tutor.coursePortal);
+      if(tY<2.1&&Math.abs(tX)<.15&&!busy)
+        hint='📖 '+tutor.name.split(' · ').pop()+'　'+(tY<1.2?'再前進一格看教學':'往前走，看單元教學');
+    }
+  }
+  const label=$('lessonHint');
+  if(label.textContent!==hint){
+    label.textContent=hint;
+    if(hint&&$('toast').textContent.endsWith('先找到鑰匙'))$('toast').classList.remove('on');
   }
   drawWeapon(cx2,RW,RH);
   cx2.fillStyle='rgba(0,0,0,.3)';cx2.fillRect(0,0,RW,4);cx2.fillRect(0,RH-4,RW,4);
@@ -10257,6 +10302,7 @@ function drawMini(){
     mg.fillStyle=m.state==='alert'?'#ff3b3b':m.boss?'#ff8a3b':'#e05a5a';
     mg.fillRect(m.x*s+s*.2,m.y*s+s*.2,s*.6,s*.6);
   }
+  mapLessons(mg,s,0,0,true);
   mg.fillStyle='#8fd455';
   mg.beginPath();mg.arc((P.ax+.5)*s,(P.ay+.5)*s,s*.32,0,7);mg.fill();
   mg.strokeStyle='#8fd455';mg.lineWidth=2;mg.beginPath();
@@ -10273,7 +10319,7 @@ function toggleBigMap(force){
 
 function buildMapLegend(){
   const items=[['#8fd455','你（箭頭=面向）'],['#a892e0','樓梯'],['#57b6ea','出口'],['#70cfff','3 層結算傳送點'],
-    ['#ecc24e','鑰匙／上鎖門'],['#c98a3c','寶箱'],['#c9a8f0','商店'],['#8fe86a','NPC／怪物神殿'],
+    ['#ffbd35','金書・課程嚮導'],['#54e7f9','藍書・導師'],['#ecc24e','鑰匙／上鎖門'],['#c98a3c','寶箱'],['#c9a8f0','商店'],['#8fe86a','怪物神殿'],
     ['#e05a5a','怪物'],['#ff3b3b','警戒中'],['#ff8a3b','頭目'],
     ['rgba(255,200,80,.5)','怪物視野'],['rgba(255,60,60,.5)','警戒視野'],['#0b0718','未探索']];
   $('bigMapLegend').innerHTML=items.map(([c,n])=>
@@ -10373,6 +10419,7 @@ function drawBigMap(){
       }
     }
   }
+  mapLessons(bmg,s,ox,oy,false);
   // 玩家：視野扇形＋方向箭頭
   const pxx=ox+(P.ax+.5)*s,pyy=oy+(P.ay+.5)*s;
   bmg.save();
@@ -10738,6 +10785,7 @@ function zoneEntryScreen(i){
   const cp=Math.max(0,Math.min(limit-1,Number((S.zoneProgress||{})[Z.k])||0));
   overlay(`<div class="kicker">${hesc(Z.n)}</div><h1 style="color:${Z.col}">${Z.ic} 第 ${Z.vol} 冊冒險</h1>
     <div class="rank">已突破 ${depth} / ${Z.floors} 層</div>
+    <div class="desc">📖 地圖上的<b>金色書本</b>是本冊課程嚮導，藍色書本是導師。走到角色所在的格子就能看教學。</div>
     <div class="desc">${hesc(Z.d)}<br><br><b>找到鑰匙就能繼續爬塔，倒下才會輪迴。</b></div>
     ${cp>0?`<button class="go" id="zoneContinue">從 ${cp+1}F 檢查點繼續</button>`:''}
     <button class="go" id="zoneStart">從 1F 開始</button>
@@ -14671,6 +14719,12 @@ $('veil').onclick=e=>{
 
 /* ===================== 第一人稱渲染 ===================== */
 const RW=320,RH=200;
+let lessonViewHeight=RH;
+new ResizeObserver(([entry])=>{
+  const {width,height}=entry.contentRect;
+  if(width&&height)lessonViewHeight=Math.min(RH,RW*height/width);
+}).observe($('screen'));
+const steadyBook=matchMedia('(prefers-reduced-motion: reduce)');
 const cvs=$('screen');cvs.width=RW;cvs.height=RH;
 const cx2=cvs.getContext('2d',{alpha:false});cx2.imageSmoothingEnabled=false;
 const imgD=cx2.createImageData(RW,RH),buf=new Uint32Array(imgD.data.buffer),zb=new Float32Array(RW);
