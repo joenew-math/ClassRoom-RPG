@@ -2034,6 +2034,22 @@ button.qopt.lg-sent{outline:3px solid #ffdb8b}#veilCard{overscroll-behavior:cont
  #veilCard:has(.lg-hero) .lg-hero{margin-top:4px;padding:2px 0}
  #veilCard:has(.lg-hero) button.go{padding:6px 12px}
 }
+
+/* Research controls live inside menus only. */
+#veilCard:has(.lg-hero) button.go:is(#ok,#labOpen,#menuOpen){min-width:0;min-height:42px;padding:9px 10px;margin:6px 2px;font-size:clamp(13px,2vw,16px);letter-spacing:0}
+#veilCard #labOpen,.lab-grid button{background:linear-gradient(#21665a,#103d3c);color:#daffdf;border:2px solid #78e2b2;border-radius:10px;font-weight:bold}
+.lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.lab-grid button{padding:10px 4px;min-height:44px;font-size:15px;cursor:pointer}
+.lab-grid small{display:block;color:#c1eddf;font-weight:400;font-size:12px;margin-top:5px}
+.lab-grid button:hover,.lab-grid button:focus-visible{outline:2px solid #ffe38a;outline-offset:1px}
+#veilCard .recipe-row em{white-space:normal;overflow-wrap:anywhere;max-width:11em}
+#veilCard:has(#labExit) .desc{line-height:1.55}
+@media(max-width:440px){#veilCard:has(.lg-hero) button.go:is(#ok,#labOpen,#menuOpen){padding-inline:6px;font-size:13px}}
+
+.lab-actions{display:grid;grid-template-columns:1fr 1.45fr .88fr;align-items:stretch;gap:6px;margin:10px auto 4px;max-width:460px}
+#veilCard:has(.lg-hero) .lab-actions button.go:is(#ok,#labOpen,#menuOpen){width:100%;margin:0;padding:7px 2px;line-height:1.3;min-height:44px}
+@media(max-width:370px){#veilCard:has(.lg-hero){padding-inline:10px}.lab-actions{gap:4px}}
+@media(max-height:380px){#veilCard:has(.lg-hero) .lg-hero img{height:42px;width:34px}.lg-gear{margin:2px auto}.lab-actions{margin:5px auto}}
 </style></head>
 <body>
 <div id="dungeonBoot" role="status" aria-live="polite" aria-label="地下城下載進度">
@@ -6500,6 +6516,50 @@ function capturePrompt(candidate,done){
     });
 }
 
+// Village and dungeon share the active character, never a second inventory.
+let villageLab=false;
+function monsterLab(){
+  villageLab=true; monsterFusionSel=[]; cleanCompanions();
+  const ready=FUSION_RECIPES.filter(r=>!fusionBlock(r,true));
+  overlay(`<div class="kicker">龍岡村莊　／　夥伴工坊</div><h1>🧬 怪物研究所</h1>
+    <div class="rank">收藏 ${S.monsterDex.length} 種　・　路線 ${S.fusionBook.length}/${FUSION_RECIPES.length}　・　地城金幣 ${S.gold}</div>
+    <div class="lab-grid">
+      <button id="labFuse">怪物合成<small>可合成 ${ready.length} 組 · 每次 20 金幣</small></button>
+      <button id="labTree">七階合成樹<small>查看配方與缺少的素材</small></button>
+      <button id="labTeam">編隊與培育<small>同行 ${S.followers.length}/5 · 點能力培育性格</small></button>
+      <button id="labDex">怪物圖鑑<small>查看物種與技能</small></button>
+    </div>
+    <div class="desc">${S.monsterDex.length?'研究所與地城共用這台裝置的夥伴和合成紀錄。':'進入地城戰鬥，勝利後有機會收服第一隻夥伴。'}<br>各區 5F、11F 找綠色「合」神殿，答對題目免金幣，第七階限定在神殿合成。</div>
+    <button class="go" id="labExit">返回入口</button>`,null,el=>{
+    const action={labFuse:()=>beastShrineScreen({lab:true}),labTree:()=>fusionBookScreen({hub:true}),labTeam:companionScreen,labDex:()=>petCodexScreen(),labExit:()=>{villageLab=false;introScreen()}}[el.closest('button')?.id];
+    if(!action)return false;
+    setTimeout(action,10);return true;
+  });
+}
+function fusionBlock(r,lab){
+  if(!r)return '請選擇合成配方';
+  if(S.monsterDex.includes(r.result))return '已擁有此物種';
+  const missing=[r.a,r.b].filter(k=>!S.monsterDex.includes(k));
+  if(missing.length)return '缺少 '+missing.map(k=>FOES[k].n).join('、');
+  if(lab&&r.tier===7)return '第七階限定在神殿合成';
+  if(lab&&!(S.gold>=20))return '地城金幣不足';
+  return '';
+}
+function labTraining(kind,choice){
+  const current=monsterPersonality(kind),next=PERSONALITY_BY_ID[choice];
+  const label=p=>p.icon+' '+p.n+' · '+supportEffectLabel(p.extra.type,p.extra.value);
+  overlay(`<div class="kicker">性格培育 · 地城金幣 ${S.gold}</div><h1>${hesc(FOES[kind].n)}</h1>
+    <div class="rank">目前　${hesc(label(current))}</div>
+    ${next?`<div class="desc">花費 10 地城金幣將原性格改成 <b>${hesc(label(next))}</b>，原加成將被取代。<br>${hesc(next.desc)}</div><button class="go" id="trainYes" ${S.gold>=10?'':'disabled'}>${S.gold>=10?'確認培育':'地城金幣不足'}</button>`:
+      '<div class="lab-grid">'+MONSTER_PERSONALITIES.filter(p=>p!==current).map(p=>'<button data-trait="'+p.id+'">'+hesc(label(p))+'</button>').join('')+'</div>'}
+    <button class="go" id="trainBack">返回能力</button>`,null,el=>{
+    if(el.dataset.trait){setTimeout(()=>labTraining(kind,el.dataset.trait),10);return true}
+    if(el.id==='trainYes'&&next&&S.gold>=10&&S.monsterDex.includes(kind)&&S.monsterTraits[kind]!==choice){
+      S.monsterTraits[kind]=choice;S.gold-=10;saveChar();
+    }else if(el.id!=='trainBack')return false;
+    setTimeout(()=>companionInfoScreen(kind),10);return true;
+  });
+}
 function companionScreen(){
   cleanCompanions();
   const order=['preemptive','defense','attack','recovery','assist'],all=S.monsterDex.map(k=>companionDef(k)),counts={};
@@ -6515,8 +6575,10 @@ function companionScreen(){
     <div class="comp-list">${rows||'<div class="pempty">這個系別目前還沒有已收服怪物。</div>'}</div>
     ${classroomLaunch?``:''}
     ${isTestMonsterCharacter()?'<button class="go" id="testBeastShrine">🧪 測試怪物神殿與七階合成樹</button>':''}
-    <button class="go" id="compBack">返回地下城</button>`,null,el=>{
-      if(el.id==='compBack'){backToDungeon();return true;}
+    ${!villageLab?'<button class="go" id="compTree">🧬 怪物合成 · 5F／11F 神殿</button>':''}
+    <button class="go" id="compBack">${villageLab?"返回研究所":"返回地下城"}</button>`,null,el=>{
+      if(el.id==='compTree'){setTimeout(()=>fusionBookScreen({team:true}),10);return true;}
+      if(el.id==='compBack'){if(villageLab)setTimeout(monsterLab,10);else backToDungeon();return true;}
       if(el.id==='petCardCarry'){setTimeout(()=>petCardCarryScreen(companionScreen),10);return true;}
       if(el.id==='testBeastShrine'){monsterFusionSel=[];setTimeout(()=>beastShrineScreen(null,'測試模式：不需要先抵達第 5 樓'),10);return true;}
       const filter=el.closest('[data-skill-filter]');if(filter){companionSkillFilter=filter.dataset.skillFilter;setTimeout(companionScreen,10);return true;}
@@ -6556,8 +6618,8 @@ function companionInfoScreen(kind){
       <div class="ml"><b>個體性格｜${p.icon} ${hesc(p.n)}</b><br>${hesc(p.desc)}<br>性格加成：${hesc(supportEffectLabel(p.extra.type,p.extra.value))}</div>
       <div class="ml"><b>SEL 心聲</b><br>「${hesc(p.lines[0])}」<br>「${hesc(p.lines[1])}」</div>
       <div class="ml">隊伍平衡：同一觸發時機最多一隻寵物成功發動；各寵物有每場次數限制，治療、護盾、法力與增傷仍受全隊上限約束。</div></div>
-    <button class="go" id="compToggle">${on?'設為待命':'加入同行'}</button><button class="go" id="compInfoBack" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">返回夥伴列表</button>`,null,el=>{
-      if(el.id==='compInfoBack'){setTimeout(companionScreen,10);return true;}
+    ${villageLab?'<button class="go" id="train">培育性格 · 10 地城金幣</button>':''}<button class="go" id="compToggle">${on?'設為待命':'加入同行'}</button><button class="go" id="compInfoBack" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">返回夥伴列表</button>`,null,el=>{
+      if(el.id==='train'&&villageLab){setTimeout(()=>labTraining(kind),10);return true;}if(el.id==='compInfoBack'){setTimeout(companionScreen,10);return true;}
       if(el.id==='compToggle'){
         if(on)S.followers=S.followers.filter(k=>k!==kind);else if(S.followers.length<MAX_FOLLOWERS)S.followers.push(kind);else{toast('同行隊伍已滿 '+MAX_FOLLOWERS+' 隻',1500);return true;}
         cleanCompanions();saveChar();setTimeout(()=>companionInfoScreen(kind),10);return true;
@@ -6567,9 +6629,11 @@ function companionInfoScreen(kind){
 
 function currentFusionRecipe(){return monsterFusionSel.length===2?FUSION_BY_PAIR.get(fusionPairKey(monsterFusionSel[0],monsterFusionSel[1]))||null:null;}
 
-function performMonsterFusion(rec){
+function performMonsterFusion(rec,lab=false){
   cleanCompanions();
   if(!rec||!S.monsterDex.includes(rec.a)||!S.monsterDex.includes(rec.b)||S.monsterDex.includes(rec.result))return false;
+  if(fusionBlock(rec,lab))return false;
+  if(lab)S.gold-=20;
   S.monsterDex=S.monsterDex.filter(k=>k!==rec.a&&k!==rec.b);
   S.followers=S.followers.filter(k=>k!==rec.a&&k!==rec.b);
   S.monsterTraits=S.monsterTraits||{};delete S.monsterTraits[rec.a];delete S.monsterTraits[rec.b];
@@ -6587,10 +6651,10 @@ function fusionConfirm(rec,pr){
     <div class="fusion-picks"><div class="fusion-pick"><div>${a.ic}<b>${hesc(a.n)}</b></div></div><div class="fusion-plus">＋</div><div class="fusion-pick"><div>${b.ic}<b>${hesc(b.n)}</b></div></div></div>
     <div class="fusion-preview">誕生：${r.ic} ${hesc(r.n)}<br>${hesc(r.detail)}</div>
     <div class="desc">融合後兩隻素材會從圖鑑與同行隊伍中<b>消失</b>，新物種會加入圖鑑；隊伍未滿時會自動同行。這個動作無法復原。</div>
-    <button class="go" id="fusionYes">確認融合</button><button class="go" id="fusionNo" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">返回選擇</button>`,null,el=>{
+    <button class="go" id="fusionYes">${pr?.lab?"支付 20 地城金幣並融合":"確認融合"}</button><button class="go" id="fusionNo" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">返回選擇</button>`,null,el=>{
       if(el.id==='fusionNo'){setTimeout(()=>beastShrineScreen(pr),10);return true;}
       if(el.id==='fusionYes'){
-        const ok=performMonsterFusion(rec);toast(ok?'🧬 '+r.n+' 誕生！':'素材已變動，沒有進行融合',2200);
+        const ok=performMonsterFusion(rec,!!pr?.lab);toast(ok?'🧬 '+r.n+' 誕生！':'素材已變動，沒有進行融合',2200);
         setTimeout(()=>ok?fusionBirthScreen(rec,pr):beastShrineScreen(pr,'融合取消'),10);return true;
       }return false;
     });
@@ -6603,7 +6667,7 @@ function fusionBirthScreen(rec,pr){
     <div class="rank">${hesc(FUSION_TIER_LABEL[r.tier])}・${r.groupMeta.ic} ${hesc(r.groupMeta.n)}</div>
     <div class="pet-dex-title">${hesc(r.n)}<br><small>${hesc(identity.title)}</small></div>
     ${r.special?`<div class="fusion-preview">🌟 專屬特技：${hesc(r.special.n)}・${hesc(followerTriggerLabel(r.special.trigger))}發動</div>`:''}
-    <button class="go" id="fusionBirthOk">把新寵物帶回神殿</button>`,null,el=>{if(el.id==='fusionBirthOk'){setTimeout(()=>beastShrineScreen(pr,'新物種已登錄：'+r.n),10);return true;}return false;});
+    <button class="go" id="fusionBirthOk">${pr?.lab?"返回研究所合成台":"把新寵物帶回神殿"}</button>`,null,el=>{if(el.id==='fusionBirthOk'){setTimeout(()=>beastShrineScreen(pr,'新物種已登錄：'+r.n),10);return true;}return false;});
 }
 
 function beastShrineScreen(pr,msg=''){
@@ -6614,16 +6678,17 @@ function beastShrineScreen(pr,msg=''){
   const pick=k=>{const d=k?companionDef(k):null;return `<div class="fusion-pick">${d?`<div>${d.ic}<b>${hesc(d.n)}</b><small>${hesc(FUSION_TIER_LABEL[d.tier])}</small></div>`:'選擇怪物'}</div>`;};
   const rows=owned.map(k=>{const d=companionDef(k),on=monsterFusionSel.includes(k);return `<div class="comp-row${on?' fusion-selected':''}" data-fusion-kind="${hesc(k)}"><div class="ci">${d.ic}</div><div><b>${hesc(d.n)}</b><span>${hesc(FUSION_TIER_LABEL[d.tier])}・${hesc(d.detail)}</span></div><em>${on?'已選':'選擇'}</em></div>`;}).join('');
   const topTier=Math.max(1,...S.monsterDex.map(monsterTier));
-  overlay(`<div class="kicker">BEAST SHRINE</div><h1>🧬 怪物神殿</h1><div class="rank">最高 ${hesc(FUSION_TIER_LABEL[topTier])}・已使用路線 ${S.fusionBook.length}/${FUSION_RECIPES.length}</div>
+  overlay(`<div class="kicker">BEAST SHRINE</div><h1>🧬 ${pr?.lab?"研究所合成台":"怪物神殿"}</h1>
+    <div class="rank">${pr?.lab?"每次 20 地城金幣 · 持有 "+S.gold+" · 七階限神殿":"答題通過 · 免金幣"}</div><div class="rank">最高 ${hesc(FUSION_TIER_LABEL[topTier])}・已使用路線 ${S.fusionBook.length}/${FUSION_RECIPES.length}</div>
     ${msg?`<div class="fusion-preview">${hesc(msg)}</div>`:''}
     <div class="desc">選擇兩種<b>同一階、不同物種</b>的怪物逐階融合。低階物種可供多條高階路線利用；同一對素材的正反順序只登記一次。融合後素材消失。</div>
     <div class="fusion-picks">${pick(monsterFusionSel[0])}<div class="fusion-plus">＋</div>${pick(monsterFusionSel[1])}</div>
     ${rec?`<div class="fusion-preview"><b>咦？好像有新的寵物誕生！</b><br>${hesc(FUSION_TIER_LABEL[rec.tier])}${rec.alternate?'・替代路線':''}：🧬 ${hesc(FOES[rec.result].n)}${already?'（已擁有，不能重複融合）':''}</div>`:monsterFusionSel.length===2?'<div class="desc" style="color:#ff9a8a;text-align:center">必須選擇合成樹中同一階的指定配對。</div>':''}
     <div class="comp-list">${rows||'<div class="pempty">尚未收服可作為融合素材的怪物。</div>'}</div>
-    <button class="go" id="fusionDo"${!rec||already?' disabled style="filter:grayscale(1);opacity:.45"':''}>開始融合</button>
+    <button class="go" id="fusionDo"${fusionBlock(rec,pr?.lab)?' disabled style="filter:grayscale(1);opacity:.45"':''}>${rec? hesc(fusionBlock(rec,pr?.lab))||"開始融合":"開始融合"}</button>
     <button class="go" id="fusionBook">📜 查看完整合成表</button>
-    <button class="go" id="beastLeave" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">離開神殿</button>`,null,el=>{
-      if(el.id==='beastLeave'){monsterFusionSel=[];backToDungeon();return true;}
+    <button class="go" id="beastLeave" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">${pr?.lab?"返回研究所":"離開神殿"}</button>`,null,el=>{
+      if(el.id==='beastLeave'){monsterFusionSel=[];if(pr?.lab)setTimeout(monsterLab,10);else backToDungeon();return true;}
       if(el.id==='fusionBook'){setTimeout(()=>fusionBookScreen(pr),10);return true;}
       if(el.id==='fusionDo'&&rec&&!already){setTimeout(()=>fusionConfirm(rec,pr),10);return true;}
       const row=el.closest('[data-fusion-kind]');if(!row)return false;
@@ -6641,12 +6706,12 @@ function fusionBookScreen(pr){
   tierBlocks.push(`<section class="fusion-tier-block tier-1"><div class="fusion-tier-head">${hesc(FUSION_TIER_LABEL[1])}<span>${FUSION_TREE_KEYS[1].length} 種融合素材</span></div><div class="desc">探索六區地城並收服原生怪物，從這一層開始向上融合。</div></section>`);
   for(let tier=2;tier<=7;tier++){
     const routes=FUSION_RECIPES.filter(r=>r.tier===tier),species=new Set(routes.map(r=>r.result));
-    const rows=routes.map(rec=>{const done=S.fusionBook.includes(rec.key),a=companionDef(rec.a),b=companionDef(rec.b),r=companionDef(rec.result),art=tier>=4?`<img class="fusion-mon-art" src="${petCardArtData(rec.result)}" alt="${hesc(r.n)}">`:`<div class="fusion-mon-icon">${r.ic}</div>`;return `<div class="recipe-row${done?' done':''}${rec.alternate?' alt':''}">${art}<div><b>${a.ic} ${hesc(a.n)} ＋ ${b.ic} ${hesc(b.n)}</b><span>→ ${r.ic} ${hesc(r.n)}・${hesc(r.detail)}</span></div><em>${done?'已融合':rec.alternate?'替代路線':'未完成'}</em></div>`;}).join('');
+    const rows=routes.map(rec=>{const done=S.fusionBook.includes(rec.key),a=companionDef(rec.a),b=companionDef(rec.b),r=companionDef(rec.result),art=tier>=4?`<img class="fusion-mon-art" src="${petCardArtData(rec.result)}" alt="${hesc(r.n)}">`:`<div class="fusion-mon-icon">${r.ic}</div>`;return `<div class="recipe-row${done?' done':''}${rec.alternate?' alt':''}">${art}<div><b>${a.ic} ${hesc(a.n)} ＋ ${b.ic} ${hesc(b.n)}</b><span>→ ${r.ic} ${hesc(r.n)}・${hesc(r.detail)}</span></div><em>${done?'✓ 已融合 · ':''}${hesc(fusionBlock(rec,pr?.hub||pr?.lab)||'素材齊全')}</em></div>`;}).join('');
     tierBlocks.push(`<section class="fusion-tier-block tier-${tier}"><div class="fusion-tier-head">${hesc(FUSION_TIER_LABEL[tier])}<span>${species.size} 種・${routes.length} 條路線</span></div><div class="fusion-tier-nodes">${rows}</div></section>`);
   }
   overlay(`<div class="kicker">FUSION CODEX</div><h1>🌳 七階怪物合成樹</h1><div class="rank">${Object.keys(FOES).length} 種圖鑑・${FUSION_RECIPES.length} 條去重路線・6 種終極怪物</div>
     <div class="desc">由下往上逐階合成。五階以上有替代路線，可重複利用曾收服的低階物種；素材消耗後可再次收服。同一對素材的反向順序不重複列出。</div><div class="fusion-tree">${tierBlocks.join('')}</div>
-    <button class="go" id="fusionBack">返回怪物神殿</button>`,null,el=>{if(el.id==='fusionBack'){setTimeout(()=>beastShrineScreen(pr),10);return true;}return false;});
+    <button class="go" id="fusionBack">${pr?.team?"返回夥伴":pr?.hub?"返回研究所":pr?.lab?"返回合成台":"返回怪物神殿"}</button>`,null,el=>{if(el.id==='fusionBack'){setTimeout(pr?.team?companionScreen:pr?.hub?monsterLab:()=>beastShrineScreen(pr),10);return true;}return false;});
 }
 
 function petCodexScreen(filter='all'){
@@ -6668,13 +6733,13 @@ function petCodexScreen(filter='all'){
     <div class="pet-dex-filter">${filters.map(x=>`<button data-pet-tier="${x[0]}" class="${filter===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
     ${preview?'<button class="pet-dex-anim" id="petDexAnimate">⚔ 播放本頁攻擊動畫</button>':''}
     <div class="pet-dex-grid">${cards||'<div class="pempty">此階目前沒有寵物。</div>'}</div>
-    <button class="go" id="petDexBack">返回選單</button>`,null,el=>{
+    <button class="go" id="petDexBack">${villageLab?"返回研究所":"返回選單"}</button>`,null,el=>{
       const tierBtn=el.closest('[data-pet-tier]');if(tierBtn){setTimeout(()=>petCodexScreen(tierBtn.dataset.petTier),10);return true;}
       if(el.id==='petDexAnimate'){
         const grid=document.querySelector('.pet-dex-grid');if(grid){grid.classList.remove('preview-attack');void grid.offsetWidth;grid.classList.add('preview-attack');setTimeout(()=>grid.classList.remove('preview-attack'),760);}return true;
       }
       const card=el.closest('[data-pet-dex]');if(card){setTimeout(()=>petCodexDetail(card.dataset.petDex,filter),10);return true;}
-      if(el.id==='petDexBack'){setTimeout(menuScreen,10);return true;}return false;
+      if(el.id==='petDexBack'){setTimeout(villageLab?monsterLab:menuScreen,10);return true;}return false;
     });
 }
 
@@ -10051,7 +10116,16 @@ function lessonBook(g,x,y,size,course){
   rect(-3,5,6,2,cover);rect(-1,7,2,2,cover);
   g.restore();
 }
+function fusionMark(g,x,y,r){
+  g.save();g.translate(Math.round(x),Math.round(y));
+  g.fillStyle='#082d27';g.strokeStyle='#63ffae';g.lineWidth=2;
+  g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();g.stroke();
+  g.fillStyle='#fffddd';g.font='bold '+Math.round(1.45*r)+'px sans-serif';
+  g.textAlign='center';g.textBaseline='middle';g.fillText('合',0,0);g.restore();
+}
 function mapLessons(g,s,ox,oy,mini){
+  const shrine=props.find(p=>p.alive&&p.t==='beastshrine');
+  if(shrine)fusionMark(g,ox+(shrine.x+.5)*s,oy+(shrine.y+.5)*s,mini?7:Math.max(10,s*.65));
   for(const p of props){
     if(p.t!=='npc'||!p.alive||(p.x===P.x&&p.y===P.y))continue;
     const course=NPCS[p.k].coursePortal;
@@ -10168,6 +10242,11 @@ function render(){
       const ok=x<hi&&tY<zb[x];
       if(ok&&run<0)run=x;
       if((!ok||x===hi)&&run>=0){cx2.drawImage(src,(run-x0)*sxs,0,(x-run)*sxs,32,run,y0,x-run,h);run=-1;}
+    }
+    if(e.k==='beastshrine'&&scr>=0&&scr<RW&&tY<zb[scr]){
+      const r=Math.max(7,Math.min(13,h*.18));
+      fusionMark(cx2,scr,Math.max(r+2,y0-r-2),r);
+      if(tY<2.1&&Math.abs(tX)<.15&&!busy)hint='🧬 怪物神殿　前進答題，免費合成';
     }
     if(tutor&&scr>=0&&scr<RW&&tY<zb[scr]){
       const size=Math.max(10,Math.min(21,h*.23,lessonViewHeight*.15));
@@ -10356,7 +10435,7 @@ function toggleBigMap(force){
 
 function buildMapLegend(){
   const items=[['#8fd455','你（箭頭=面向）'],['#a892e0','樓梯'],['#57b6ea','出口'],['#70cfff','3 層結算傳送點'],
-    ['#ffbd35','金書・課程嚮導'],['#54e7f9','藍書・導師'],['#ecc24e','鑰匙／上鎖門'],['#c98a3c','寶箱'],['#c9a8f0','商店'],['#8fe86a','怪物神殿'],
+    ['#ffbd35','金書・課程嚮導'],['#54e7f9','藍書・導師'],['#ecc24e','鑰匙／上鎖門'],['#c98a3c','寶箱'],['#c9a8f0','商店'],['#63ffae','合・怪物神殿 5F／11F'],
     ['#e05a5a','怪物'],['#ff3b3b','警戒中'],['#ff8a3b','頭目'],
     ['rgba(255,200,80,.5)','怪物視野'],['rgba(255,60,60,.5)','警戒視野'],['#0b0718','未探索']];
   $('bigMapLegend').innerHTML=items.map(([c,n])=>
@@ -10550,6 +10629,7 @@ function reset(){
 }
 
 function introScreen(){
+  villageLab=false;
   if(DungeonClimb.active())DungeonClimb.stop();
  const M=S.meta||{};
  const zoneN=(S.cleared===undefined?-1:S.cleared)+1;
@@ -10557,11 +10637,13 @@ function introScreen(){
   <h1>地城連擊</h1>
   <div class="verTag">龍岡數界 ・ 地下城</div>
   ${classroomCardHtml()}
-  <button class="go" id="ok">進入地城</button>
+  <div class="lab-actions"><button class="go" id="ok">進入地城</button>
+  <button class="go" id="labOpen">🧬 怪物研究所</button>
   <button class="go" id="menuOpen" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">
-    ☰ 選單${(S.wrong||[]).length?'　<span class="mgDot">'+(S.wrong||[]).length+'</span>':''}</button>
+    ☰ 選單${(S.wrong||[]).length?'　<span class="mgDot">'+(S.wrong||[]).length+'</span>':''}</button></div>
   ${classroomLaunch?'':''}`,
   ()=>{saveChar();campusScreen();},el=>{
+    if(el.id==='labOpen'){setTimeout(monsterLab,10);return true;}
     if(el.id==='menuOpen'){ setTimeout(menuScreen,10); return true; }
     if(el.id==='classroomReturn'){ classroomReturn(); return true; }
     return false;
@@ -15009,7 +15091,19 @@ window.addEventListener('message',function start(event){
   sessionId:String(Date.now()),sid:'player',issuedAt:Date.now(),character:{...hero,stats:{hp:100,dmg:1,armor:0}}});
  document.getElementById("dungeonBoot")?.remove();
  document.documentElement.style.setProperty('--lg-scene','url("'+lgArt.scene+'")');
- loadChar();classroomApplyLaunch();loadCampus();syncZones();
+ const previous=saved?.mathDungeonChar;
+ const loaded=loadChar();
+ if(previous&&!loaded){
+   lgStore.save=()=>{};
+   lgPort.postMessage({kind:'running'});
+   overlay('<h1>已保留原存檔</h1><p>無法讀取角色，請返回村莊並請老師協助檢查。</p><button class="go" id="ok">返回</button>',classroomReturn);
+   return;
+ }
+ if(loaded&&!S.meta.preLabV1){
+   const {monsterDex,monsterTraits,followers,fusionBook,gold}=JSON.parse(previous);
+   S.meta.preLabV1={monsterDex,monsterTraits,followers,fusionBook,gold};
+ }
+ classroomApplyLaunch();loadCampus();syncZones();
  lgDepths=event.data.depths||[];
  S.zoneProgress=S.zoneProgress||{};
  lgDepths.forEach((depth,zone)=>{
@@ -15021,7 +15115,7 @@ window.addEventListener('message',function start(event){
   }
   if(depth===z.floors)S.cleared=Math.max(S.cleared??-1,zone);
  });
- if(!startDungeonHealthGuard())introScreen();
+ if(!startDungeonHealthGuard())event.data.lab?monsterLab():introScreen();
  lgPort.postMessage({kind:'running'});
 });
 if(parent!==window)parent.postMessage({kind:'lg-dungeon-ready'},'*');
