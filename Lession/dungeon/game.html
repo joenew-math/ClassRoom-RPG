@@ -1776,6 +1776,78 @@ html[data-dungeon-quality="reduced"] .battle-actor-rune,html[data-dungeon-qualit
 #battleMathBtn{font:700 11px "Noto Sans TC",sans-serif;color:#fff1b5;background:#483168;border:2px solid #aa87ce;padding:7px 9px;min-height:36px;cursor:pointer}
 #battleMathBtn:disabled{opacity:.5;cursor:default}
 @media(max-width:600px){#cmdBtns{flex-wrap:wrap;gap:4px}#battleMathBtn{font-size:10px;padding:5px 7px}.scout-hero img{width:64px;height:64px}.scout-hero{gap:10px}.scout-hero b{font-size:16px}}
+#veilCard:has(.scout-hero){max-width:min(94vw,620px);max-height:95dvh;overflow:auto;padding:14px 18px}
+#veilCard:has(.scout-hero) h1{font-size:clamp(18px,4vw,24px);margin:4px 0}
+#veilCard .scout-hero{border:1px solid var(--habitat);border-radius:12px;background:radial-gradient(ellipse at 10% 70%,#384264,#15132d 68%);margin:8px 0;text-align:left;gap:14px}
+.scout-hero small{color:var(--habitat);font-weight:800}
+.scout-hero .scout-medallion{position:relative;display:grid;place-items:center;flex:none;isolation:isolate;width:90px;height:90px;background:radial-gradient(circle,var(--habitat) -80%,transparent 70%)}
+.scout-medallion:before,.scout-medallion:after{content:"";position:absolute;z-index:-1;inset:7%;border:1px dashed var(--habitat);border-radius:50%}
+.scout-medallion:after{inset:17%;border-radius:7px;transform:rotate(45deg);border-style:solid;opacity:.65}
+.scout-medallion img{width:92%;height:92%;filter:drop-shadow(0 5px 2px #0b0827)}
+.scout-hero.befriended{border-color:#8dffd9}
+@media(prefers-reduced-motion:no-preference){
+ .befriended .scout-medallion img{animation:befriend .56s ease-out}
+ .befriended .scout-medallion:after{animation:friendHalo .78s ease-out}
+}
+@keyframes befriend{0%{transform:scale(.6);opacity:.4}58%{transform:translateY(-6px) scale(1.1)}100%{transform:none}}
+@keyframes friendHalo{from{transform:rotate(-45deg) scale(.6)}to{transform:rotate(45deg)}}
+.scout-controls,.scout-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.scout-controls label{min-width:0;grid-template-columns:minmax(0,1fr)}
+.scout-controls select{border-radius:6px;padding:4px}
+#veilCard .scout-actions .go{min-width:0;width:100%;font-size:14px;letter-spacing:0;margin:0;padding:8px 2px;min-height:42px}
+#veilCard #scoutAttempt,#veilCard #captureYes{background:linear-gradient(#22675d,#12413a);color:#caffdf;border-color:#72eab3}
+#veilCard #scoutFight,#veilCard #captureNo{background:#272341;color:#ded6fa;border:1px solid #8377a5;box-shadow:none}
+#scoutFight{grid-column:1/-1}
+.scout-rate{margin:8px 0;gap:4px}
+.scout-rate progress{height:10px;accent-color:#71eab5}
+#veilCard:has(.scout-hero) .desc{font-size:12px;margin:8px 0;line-height:1.45}
+@media(max-height:460px) and (orientation:landscape){
+ #veilCard:has(#scoutTarget){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;align-items:center;padding:8px 12px}
+ #veilCard:has(#scoutTarget) .kicker{display:none}
+ #veilCard:has(#scoutTarget) h1{grid-column:1;grid-row:1;margin:0}
+ #veilCard:has(#scoutTarget) .scout-hero{grid-column:1;grid-row:2/4;margin:0;padding:5px;gap:6px}
+ #veilCard .scout-hero .scout-medallion{width:60px;height:60px}
+ .scout-controls{grid-column:2;grid-row:1/3}
+ .scout-rate{grid-column:2;grid-row:3;margin:0}
+ .scout-rate b{font-size:16px}
+ #veilCard:has(#scoutTarget) .desc{grid-column:1;grid-row:4;margin:0}
+ #veilCard:has(#scoutTarget) .scout-actions{grid-column:2;grid-row:4}
+ #veilCard:has(#scoutTarget) .scout-message{grid-column:1/-1;padding:4px}
+ #veilCard .scout-actions .go{font-size:12px;min-height:36px}
+}
+@media(max-width:360px){
+ #veilCard:has(.scout-hero){padding:10px}
+ #veilCard .scout-hero{gap:7px;padding:6px}
+ #veilCard .scout-hero .scout-medallion{width:64px;height:64px}
+ #veilCard .scout-actions .go{font-size:12px}
+}
+
+body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
+#veilCard:has(.scout-hero){background:linear-gradient(145deg,#231c3c,#100f20);border-color:#766298;border-radius:14px}
+#veilCard:has(.scout-hero) .desc{color:#dcd3f8}
+@media(orientation:portrait) and (max-height:620px){
+ #veilCard:has(#scoutTarget) .kicker{display:none}
+ #veilCard:has(#scoutTarget) .go{min-height:35px;padding:5px 1px}
+ #veilCard:has(#scoutTarget) .desc{margin:4px 0}
+ #veilCard:has(#scoutTarget) .scout-actions{gap:4px}
+}
+#veilCard:has(.book-tabs){width:min(94vw,800px);max-height:96dvh;overflow:auto;padding:12px;background:#161228}
+#veilCard:has(.book-tabs) h1{font-size:clamp(17px,3vw,24px);margin:5px}
+.book-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.book-tabs button,.recipe-row button{background:#302646;border:1px solid #766398;border-radius:7px;color:#ede7fe;font:700 13px system-ui;min-height:38px;cursor:pointer;padding:3px}
+.book-tabs [aria-pressed=true],.recipe-row button{background:#194740;color:#beffdc;border-color:#83e9be}
+.book-note{font:500 12px/1.5 system-ui;color:#ddd4f2;margin:6px auto}
+#veilCard .fusion-tree .recipe-row{grid-template-columns:46px minmax(0,1fr);gap:5px 9px}
+#veilCard .fusion-tree .recipe-row em,#veilCard .fusion-tree .ingredients{grid-column:1/-1;max-width:100%;font:600 12px/1.5 system-ui}
+.recipe-row .ingredients span{display:inline;font-size:12px}
+.recipe-row .ingredients .owned{color:#a4f5cd}
+.recipe-row .ingredients .missing{color:#ffbf99}
+.recipe-row button{width:100%}
+#veilCard .result-art img{display:block;width:80px;height:80px;image-rendering:pixelated;margin:auto}
+#veilCard .birth-glow{background:radial-gradient(ellipse,#4c3878,transparent 69%)}
+@media(prefers-reduced-motion:no-preference){.birth-glow img{animation:befriend .6s ease-out}}
+@media(max-width:430px){.book-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:455px){#veilCard:has(.book-tabs) .kicker{display:none}#veilCard .fusion-tree{max-height:45dvh;margin:0}#veilCard #fusionBack{margin:4px;padding:7px}}
 </style>
 <style>/* 試煉卷軸。整張面板可滑動，長題、分數與圖形不裁切。 */
 #veil:has(.dq-panel){
@@ -1970,6 +2042,109 @@ html[data-dungeon-quality="reduced"] .battle-actor-rune,html[data-dungeon-qualit
 @media (prefers-reduced-motion:reduce){
   #battle .battle-actor-fallback,#battle .card.dealIn,#battle #cmdMid.hot{animation:none}
 }
+/* A single line of decisions above the hand. */
+#battle #cmd button#stepGuide{cursor:pointer;border:1px solid #988356;border-radius:7px;background:#3a3045;color:#ffe7a4;letter-spacing:0;padding:3px 6px;min-height:24px;touch-action:manipulation}
+#battle #cmd button#stepGuide:disabled{color:#c6bcd3;border-color:transparent;background:none;cursor:default}
+#battle #cmd :is(#stepGuide,.card):focus-visible{outline:2px solid white;outline-offset:-3px}
+#battle #cmd #hand .card.located{outline:3px solid #85ffde;outline-offset:-4px;box-shadow:0 0 9px #68ffe1}
+#battle #cmd #hand .card.dead{opacity:.77;filter:saturate(.5)}
+#battle #cmd #hand .chip{border-radius:4px;line-height:1.2;font-size:10px;white-space:nowrap;padding:2px 5px}
+#battle #cmd #hand .chip.short{background:#662b47;color:#ffe5cf}
+#battle #cmd #hand .chip.go{background:#94f3cf;color:#122a33}
+#battle #cmd #hand .chip.rs{background:#4d466d;color:#f6eaff}
+#battle #cmd #hand .card .runeArt{margin:16px 0 3px;position:relative;display:grid;place-items:center;isolation:isolate;flex:none;width:100%;height:clamp(30px,10dvh,44px);color:var(--ink);border-block:1px solid #ffffff21;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--ink) 25%,transparent),transparent 75%),#100f2666}
+.runeArt svg{height:85%;position:absolute;filter:drop-shadow(0 2px 1px #11122b)}
+.runeArt:before,.runeArt:after{content:"";position:absolute;left:10%;width:4px;height:4px;background:currentColor;transform:rotate(45deg);box-shadow:6px -6px 0 -1px currentColor}
+.runeArt:after{left:auto;right:10%;transform:rotate(225deg)}
+#battle #cmd #hand .card .cn{line-height:1.25;font-size:12px;margin:1px 0 3px}
+#battle #cmd #hand .card .ct{font-size:11px;line-height:1.3}
+#battle #cmd #hand .card .rspec{font-size:10px;margin:2px 0}
+#field .chain-sigil{position:absolute;pointer-events:none;z-index:36;width:42px;height:42px;margin:-21px;border:2px solid currentColor;box-shadow:0 0 10px currentColor,inset 0 0 8px currentColor}
+#field .chain-sigil:after{content:"";position:absolute;inset:5px;border:1px solid currentColor;transform:rotate(45deg)}
+@media(max-height:345px),(orientation:portrait) and (max-width:560px){
+ #battle #cmd #hand .card .runeArt{height:25px;margin:15px 0 2px}
+ #battle #cmd #hand .card .ct{font-size:10px}
+}
+@media(orientation:portrait) and (max-width:560px){
+ #battle #cmd #cmdMid{display:grid;grid-template-columns:auto auto auto;align-items:center;justify-items:center;gap:2px;min-height:0}
+ #battle #cmd #battleLootHud,#battle #cmd #milestone2{grid-column:1/-1;margin:0;min-height:0;max-width:100%}
+ #battle #cmd #comboLbl{font-size:11px;letter-spacing:0}
+ #battle #cmd #multBig{font-size:14px}
+ #battle #cmd #comboBig{font-size:20px}
+ #battle #field{min-height:0}
+ #battle #cmd{max-height:61dvh;overflow-y:auto}
+}
+/* Keep the intent and details in a single tap target beneath the sprite. */
+#field .foe .inf{width:var(--infoWidth);position:relative;left:50%;transform:translateX(-50%);text-align:center}
+#field .foe button.finfo{display:block;width:100%;box-sizing:border-box;padding:1px;margin:2px 0 0;border:1px solid #817ca1;border-radius:5px;background:#17142bec;color:#c6d4ff;font:700 10px/14px system-ui;white-space:nowrap;touch-action:manipulation}
+#field .foe button.finfo > span{display:block;line-height:14px}
+#field .foe button.finfo .fint{font-size:12px;color:#ffd69b}
+#field .foe .beamPower{color:#ffb5a9}
+#field .foe button.finfo .def{color:#a2ebff}
+#field .foe button.finfo .curse{color:#efb3ff}
+#field .foe.urgentPlan button.finfo{border-color:#ffb377;background:#612238}
+#field .foe.urgentPlan button.finfo .fint{color:#fff5b2}
+#field .foe.compactPlan button.finfo span{font-size:10px;letter-spacing:-.4px}
+#field .foe.compactPlan .infoWord{display:none}
+#field .foe.compactPlan button.finfo .inspectLabel{font-size:9px}
+#field .foe button.finfo:focus-visible{outline:2px solid #ffdb75}
+/* Keep cost, art, description and traits in separate bands. */
+#battle #cmd #hand .card{container-type:size;display:flex;flex-direction:column}
+#battle #cmd #hand .card .cn{flex:none;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#battle #cmd #hand .card .ct{min-height:0;flex:1 1 auto;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+#battle #cmd #hand .cardNotes{display:flex;justify-content:space-evenly;align-items:center;flex:none;margin-top:2px;background:#141027ad;border-radius:4px;color:#eee2ff;font:700 10px/15px system-ui;letter-spacing:0;white-space:nowrap}
+#battle #cmd #hand .cardNotes span:first-child{font-weight:900}
+@container (max-height:134px){
+ #battle #cmd #hand .card .runeArt{height:26px;margin:15px 0 2px}
+ #battle #cmd #hand .card .ct{font-size:10px;line-height:1.3;-webkit-line-clamp:2}
+ #battle #cmd #hand .card .cn{margin:0 0 1px;font-size:11px}
+}
+#veilCard .dtIcon .runeArt{position:relative;display:grid;place-items:center;width:100%;height:40px;font-size:26px;color:var(--ink)}
+#veilCard .dtIcon .runeArt:before,#veilCard .dtIcon .runeArt:after{display:none}
+#veilCard:has(.dtPanel){max-height:94dvh;overflow-y:auto;overscroll-behavior:contain}
+#veilCard .dtRow .dtK{flex-shrink:0}
+#veilCard .dtRow .dtV,#veilCard .dtText,#veilCard .dtName{overflow-wrap:anywhere}
+@media(max-width:520px){
+ #veilCard .dtGrid{grid-template-columns:1fr}
+ #veilCard .dtRow{font-size:13px}
+}
+
+/* Fusion glow stays on the rim so the description remains readable. */
+#battle #hand .card:is(.fuse2,.fuse3)::before,#battle #hand .card.fuse3:not(.exact)::after{content:none}
+#battle #hand .card.fuse3.exact::after{content:"";animation:none}
+#battle #cmd #hand .card.fused{background:linear-gradient(155deg,#433358,#231c3c 70%);border-color:var(--rc)}
+#battle #cmd #hand .card.fused.exact{border-color:#94f3cf}
+#battle #cmd #hand .card .ct em{color:#f1aafb}
+#battle #cmd #hand .card .runeArt{filter:none}
+@media(prefers-reduced-motion:reduce){#battle #hand .card.fuse3 .runeArt{animation:none}}
+/* Hit-local feedback never intercepts target selection. */
+#field .battleCue{position:absolute;pointer-events:none;z-index:52;width:46px;height:44px;margin:-22px 0 0 -23px;display:grid;justify-items:center;align-content:center;color:#a8f7ff;font:900 11px/15px system-ui;white-space:nowrap}
+.battleCue svg{width:30px;height:30px;overflow:visible;filter:drop-shadow(0 2px 1px #080a20)}
+.battleCue b{background:#111328ed;border:1px solid currentColor;border-radius:4px;padding:0 3px}
+#field .cue-ko{color:#ffe39a}
+#field .cue-burn{color:#ffb17f}
+@media(prefers-reduced-motion:no-preference){
+ .battleCue{animation:cueFade .54s both}
+ .cue-block svg{animation:cueGuard .37s ease-out both}
+ .cue-shatter .leftHalf{--dx:-9px;--turn:-28deg}
+ .cue-shatter .rightHalf{--dx:9px;--turn:28deg}
+ .cue-shatter path{animation:cueShard .42s ease-in both;transform-origin:center}
+ .cue-burn svg{animation:cueEmber .48s ease-out both}
+ .cue-ko svg{animation:cueKnock .43s ease-out both}
+}
+@keyframes cueFade{0%,75%{opacity:1}100%{opacity:0}}
+@keyframes cueGuard{0%{transform:scale(.62)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes cueShard{20%{transform:translate(0)}100%{transform:translate(var(--dx),6px) rotate(var(--turn));opacity:0}}
+@keyframes cueEmber{from{transform:translateY(5px) scale(.75)}to{transform:translateY(-10px) scale(1.1);opacity:.4}}
+@keyframes cueKnock{from{transform:scale(.6)}to{transform:scale(1.65) rotate(35deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ #battle #field :is(.foe.dying,.foe.hurt,.dmgNum.fountain),#battle .pnum{animation:none!important;transition:none!important}
+ #battle #field .foe.dying{visibility:hidden}
+}
+
+#field .enemyBolt{position:absolute;z-index:50;pointer-events:none;width:21px;height:6px;margin:-3px 0 0 -10px;background:linear-gradient(90deg,transparent,currentColor 65%,#fffadd);box-shadow:5px 0 10px currentColor;border-radius:0 5px 5px 0}
+#field .enemyBolt:after{content:"";position:absolute;right:0;top:-1px;background:#fff1ce;width:8px;height:8px;transform:rotate(45deg)}
+@media(prefers-reduced-motion:reduce){#battle #field :is(.foe.attack,.foe.windup,#battleActor.hurt){animation:none!important}}
 </style>
 <style>.lg-hero{display:flex;align-items:center;justify-content:center;gap:12px;color:#ebdefd;font:700 14px/1.7 sans-serif}
 .lg-hero b{color:#ffe198;font-size:17px}.lg-hero img{width:55px;height:68px;image-rendering:pixelated}
@@ -2143,7 +2318,7 @@ button.qopt.lg-sent{outline:3px solid #ffdb8b}#veilCard{overscroll-behavior:cont
         <div id="comboBig" class="px">0</div>
         <div id="comboLbl">連 擊</div>
         <div id="multBig">×1.00</div>
-        <div id="stepGuide" aria-live="polite"></div>
+        <button type="button" id="stepGuide" aria-live="polite"></button>
         <div id="milestone2"></div>
         <div id="battleLootHud"><span id="battleGold">◉ 0</span><div id="battleXpWrap">
           <b id="battleLv">Lv.1</b><div id="battleXpBar"><i id="battleXpFill"></i><span id="battleXpText">0/3</span></div>
@@ -3486,7 +3661,7 @@ function queueCardAnim(o,targetUid,hits,chain){
   // 擊倒後原節點會被移除，保留出牌瞬間的落點。
   const locate=uid=>{
     const el=document.getElementById(uid);
-    return el?{x:el.offsetLeft+el.offsetWidth/2,y:el.offsetTop+Math.min(47,el.offsetWidth*.44)}:null;
+    return el?{uid,x:el.offsetLeft+el.offsetWidth/2,y:el.offsetTop+Math.min(47,el.offsetWidth*.44)}:null;
   };
   animQ.push({o,targetUid,owner:B,point:locate(targetUid),
     hits:(hits||[]).map(h=>({...h,point:locate(h.uid)})),chain:chain||1});
@@ -3510,12 +3685,12 @@ function renderAnimQ(){
   const cnt=$('animCnt');
   if(cnt){ cnt.textContent=animQ.length>1?('×'+animQ.length):''; }
 }
-let animActive=0, animPaused=false;
+let animActive=0;
 /* 前一版把動畫壓到 70ms 以「跟上手速」，結果佇列瞬間清空、看不到累積效果。
    正確做法是解耦：輸入永遠即時，動畫拉長到看得清楚，
    但允許同時播 3 個並錯開launch → 連點後會看到一整串連續演出。 */
 function runAnimQ(){
-  if(animPaused) return;
+
   let launched=0;
   while(animActive<3 && animQ.length){
     const item=animQ.shift();
@@ -3566,9 +3741,14 @@ function flyCard(item,dur,done){
 /* ═══════════════ 出牌瞬間的卡片飛出 ═══════════════
    點下去的那張卡會化成殘影衝向戰場 —— 把「我打了這張」的因果連起來。 */
 function cardLaunch(el,done){
-  if(!el){done&&done();return;}
+  if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches){done&&done();return;}
   const field=$('field'); if(!field){done&&done();return;}
   const r=el.getBoundingClientRect(), fr=field.getBoundingClientRect();
+  // A short wind-up stays inside the hand even in split-screen landscape.
+  if(el.querySelector('.runeArt')&&el.animate){
+    el.animate([{filter:'brightness(1)'},{filter:'brightness(1.45)',offset:.4},{filter:'brightness(1.12)',opacity:.45}],{duration:150});
+    setTimeout(done,150);return;
+  }
   const ghost=el.cloneNode(true);
   ghost.className='cardGhost';
   ghost.style.left=(r.left-fr.left)+'px';
@@ -3624,6 +3804,12 @@ function cardPower(o){
   const costFactor=c.wild?1:(1+(c.c||0)*0.15);
   return Math.round(pw*100/costFactor);
 }
+// Replace only the explicit base damage token, never formula constants.
+function cardEffectText(o,c){
+  const base=CARDS[o.id];
+  if(!base?.dmg||base.dmg===c.dmg)return c.t;
+  return c.t.replace('<b>'+base.dmg+'</b>','<b>'+c.dmg+'</b>');
+}
 function cardDetail(o,from){
   // from: 'deck' 從牌組畫面開啟／'battle' 戰鬥中長按／其他＝迷宮中
   // 關閉行為必須回到原畫面，不能誤把玩家踢出戰鬥
@@ -3643,7 +3829,7 @@ function cardDetail(o,from){
   add('回復法力', c.manaGain||null);
   add('灼燒', c.burn||null);
   add('吸血', c.drain?'造成傷害的 12%':null);
-  add('序列效果', c.wild?'重置回 0（連擊不斷）':c.neg?'不推進序列（並回魔）':'需接續 '+c.c+' 費');
+  add('序列效果', c.wild?'接續費用不變（連擊不斷）':c.neg?'不推進序列（並回魔）':'需接續 '+c.c+' 費');
   add('稀有度', R.n);
   add('品質能力',rarityAbilityText(c)||null);
   if(c.EVO) add('狀態','★ 已進化');
@@ -3661,7 +3847,7 @@ function cardDetail(o,from){
           <div class="dtMeta">層級：${c.FUSE?'合成 第'+c.FUSE+'層':c.r==='L'?'傳說':'基礎'}</div>
         </div>
         <div class="dtIcon" style="border-color:${R.col}">
-          <span>${cardIcon(c,o.id)}</span>
+          ${battleGlyph(o,c)}
           <i style="color:${R.col}">${cardCostText(c)}</i>
         </div>
       </div>
@@ -3680,7 +3866,7 @@ function cardDetail(o,from){
         </div>`
         :'<div class="dtNone">尚未鑲嵌寶石</div>'}
       <div class="dtSec">［卡面說明］</div>
-      <div class="dtText">${c.t}</div>
+      <div class="dtText">${cardEffectText(o,c)}</div>
     </div>
     <button class="go" id="ok">關閉</button>`, closeFn);
 }
@@ -3743,10 +3929,23 @@ function mkFx(cls,style){
   return e;
 }
 /* 主特效播放器 */
+function contactCues(hit){
+  const el=document.getElementById(hit.uid);
+  if(hit.blocked>0)battleCues.show(hit.broken?'shatter':'block',el,hit.blocked,hit.point);
+  if(hit.ko)battleCues.show('ko',el,0,hit.point);
+}
 function playFx(item,dur,done){
   const field=$('field');
-  if(!field||item.owner!==B){ done&&done(); return; }
+  if(!field||item.owner!==B||B.over||$('battle').classList.contains('hide')){ done&&done(); return; }
   const o=item.o, c=effCard(o), st=fxStyle(o);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    for(const hit of item.hits||[]){
+      contactCues(hit);
+      const foe=B.foes.find(f=>f.uid===hit.uid);
+      if(foe&&hit.d>0&&!B.over)popDmg(foe,hit.d,hit.crit,'',hit.point);
+    }
+    done?.();return;
+  }
   const rare=(c.r==='L'||c.r==='E'||c.FUSE);
   const fw=field.clientWidth, fh=field.clientHeight;
   let tx=fw*0.5, ty=fh*0.42;
@@ -3946,25 +4145,32 @@ function playFx(item,dur,done){
     shake();
   }
   setTimeout(()=>{
-    if(!B||B!==item.owner||B.over){done&&done();return;}
+    if(!B||B!==item.owner||B.over||$('battle').classList.contains('hide')){done&&done();return;}
     // 命中衝擊：光環 + 停格（傷害越大停越久）
     const totalDmg=(item.hits||[]).reduce((a,h)=>a+h.d,0);
     if((t||item.point)&&totalDmg>0){
       const imp=mkFx('fx-impact',{left:tx+'px',top:ty+'px',borderColor:col});
       add(imp);
+      if(chainN>=3&&field.animate&&animQ.length<2){
+        const diamond=mkFx('chain-sigil',{left:tx+'px',top:ty+'px',color:chainN>=5?'#ffda71':'#7ceeff'});
+        add(diamond);
+        const burst=diamond.animate([{transform:'rotate(0deg) scale(.35)',opacity:0},{transform:'rotate(45deg) scale(1)',opacity:1,offset:.32},{transform:'rotate(90deg) scale(1.5)',opacity:0}],{duration:300,easing:'ease-out'});
+        burst.onfinish=()=>diamond.remove();
+      }
       if(totalDmg>=40) hitStop(chainN>=8?110:70);
       else if(totalDmg>=18) hitStop(45);
     }
     // 把傷害拆成連續多段跳出 —— 連擊越長段數越多，打擊感越爆
     // 重要：各段數字加總必須等於實際傷害（學生可能會去加）
     for(const h of (item.hits||[])){
+      contactCues(h);
       const f=B&&B.foes?B.foes.find(x=>x.uid===h.uid):null;
       if(!f||h.d<=0)continue;
       const ticks=splitDamage(h.d,item.chain,(effCard(item.o).hits||1));
       const gap=Math.max(45,Math.round(span*0.35/Math.max(1,ticks.length)));
       ticks.forEach((v,k)=>{
         setTimeout(()=>{
-          if(!B||B!==item.owner||B.over)return;
+          if(!B||B!==item.owner||B.over||$('battle').classList.contains('hide'))return;
           popDmg(f,v,h.crit&&k===ticks.length-1,k===0?(h.pre||''):'',h.point);
         }, k*gap);
       });
@@ -6479,14 +6685,10 @@ function rollCaptureCandidate(){
   return null;
 }
 
-function acceptCompanion(kind,released,personalityId){
+function acceptCompanion(kind,_unused,personalityId){
   cleanCompanions();
-  if(released){
-    S.followers=S.followers.filter(k=>k!==released);
-    S.monsterDex=S.monsterDex.filter(k=>k!==released);
-    if(S.monsterTraits)delete S.monsterTraits[released];
-  }
-  if(!S.monsterDex.includes(kind))S.monsterDex.push(kind);
+  if(!FOES[kind]||S.monsterDex.includes(kind))return false;
+  S.monsterDex.push(kind);
   S.monsterTraits=S.monsterTraits||{};S.monsterTraits[kind]=PERSONALITY_BY_ID[personalityId]?personalityId:randomMonsterPersonality();
   if(!S.followers.includes(kind)&&S.followers.length<MAX_FOLLOWERS)S.followers.push(kind);
   cleanCompanions();saveChar();updBar();
@@ -6495,24 +6697,21 @@ function acceptCompanion(kind,released,personalityId){
 function capturePrompt(candidate,done){
   if(!candidate){done();return;}
   const d=candidate,rate=Math.round((d.boss?COMPANION_RATE.boss:COMPANION_RATE.normal)*100),per=PERSONALITY_BY_ID[d.personalityId]||MONSTER_PERSONALITIES[0];
-  if(S.followers.length<MAX_FOLLOWERS){
-    overlay(`<div class="kicker">MONSTER FRIEND</div><h1>${d.ic} ${hesc(d.n)}</h1>
-      <div class="rank">${d.boss?'頭目':'一般怪物'}收服率 ${rate}%</div>
-      <div class="desc">戰鬥後，<b>${hesc(d.n)}</b>願意成為夥伴。<br>${d.groupMeta.ic} <b style="color:${d.groupMeta.color}">${d.groupMeta.n}</b>：<b>${hesc(d.skill)}</b>（${hesc(d.detail)}）<br>個性：<b>${per.icon} ${hesc(per.n)}</b>・${hesc(per.desc)}<br><i>「${hesc(per.lines[0])}」</i><br><br>要同意牠加入隊伍嗎？</div>
-      <button class="go" id="captureYes">同意加入</button>
-      <button class="go" id="captureNo" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">婉拒</button>`,null,el=>{
-        if(el.id==='captureYes'){acceptCompanion(d.kind,null,d.personalityId);toast(d.n+'加入隊伍！性格：'+per.n,1800);setTimeout(done,10);return true;}
-        if(el.id==='captureNo'){setTimeout(done,10);return true;}return false;
-      });
-    return;
-  }
-  overlay(`<div class="kicker">PARTY FULL</div><h1>${d.ic} ${hesc(d.n)}</h1>
-    <div class="desc">${hesc(d.n)}想加入，但隨從已滿 ${MAX_FOLLOWERS} 隻。<br>請選擇要和哪一位舊夥伴說再見；放生後未來仍有機會再次遇見。</div>
-    <div class="comp-list">${S.followers.map(k=>{const o=companionDef(k);return `<div class="comp-row active" data-release="${hesc(k)}"><div class="ci">${o.ic}</div><div><b>和 ${hesc(o.n)} 說再見</b><span>${hesc(o.skill)}</span></div><em>更換</em></div>`;}).join('')}</div>
-    <button class="go" id="captureNo" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">不更換</button>`,null,el=>{
-      const row=el.closest('[data-release]');
-      if(row){const old=row.dataset.release,oldName=companionDef(old).n;acceptCompanion(d.kind,old,d.personalityId);toast(oldName+'離隊，'+d.n+'（'+per.n+'）加入！',2200);setTimeout(done,10);return true;}
-      if(el.id==='captureNo'){setTimeout(done,10);return true;}return false;
+  const full=S.followers.length>=MAX_FOLLOWERS;
+  let settled=false;
+  overlay(`<div class="kicker">戰後相遇 · ${d.boss?'頭目':'一般怪物'}收服率 ${rate}%</div>
+    <h1>牠願意加入！</h1>
+    ${scoutPortrait(d.kind,per.icon+' '+per.n+' · '+per.desc,'befriended')}
+    <div class="desc">${full?'同行已滿，收下後會在圖鑑待命。原有夥伴全部保留。':'收下後會加入同行隊伍。'}可在研究所調整編隊。</div>
+    <div class="scout-actions"><button class="go" id="captureYes">${full?'收進圖鑑待命':'加入同行'}</button>
+    <button class="go" id="captureNo">婉拒</button></div>`,null,el=>{
+      if(settled||!['captureYes','captureNo'].includes(el.id))return false;
+      settled=true;
+      if(el.id==='captureYes'){
+        acceptCompanion(d.kind,null,d.personalityId);
+        toast(d.n+(full?' 已加入圖鑑':' 加入隊伍！'),1800);
+      }
+      setTimeout(done,10);return true;
     });
 }
 
@@ -6877,20 +7076,32 @@ function finishScoutEncounter(session){
   else backToDungeon();
 }
 
+function scoutPortrait(kind,note,state=''){
+  const d=companionDef(kind),zone=ZONES[S.zone||0]||ZONES[0];
+  return `<div class="scout-hero ${state}" style="--habitat:${zone.col}">
+    <div class="scout-medallion"><img src="${petCardArtData(kind)}" alt="${hesc(d.n)}"></div>
+    <div><small>${hesc(zone.n)} · ${hesc(d.groupMeta.n)}</small><b>${hesc(d.n)}</b>
+    <span>${hesc(d.skill)} · ${hesc(d.detail)}</span><span>${hesc(note)}</span></div></div>`;
+}
+
 function scoutScreen(message=''){
   const session=activeScout;if(!session||session.resolved)return;
   if(!scoutSessionValid(session)){finishScoutEncounter(session);return;}
-  const selected=session.targets[session.target],d=companionDef(selected.kind);
+  const selected=session.targets[session.target];
+  const left=SCOUT_RULES.questions-session.answered;
+  const next=scoutChance(session.correct+1,session.helper);
+  const limit=scoutChance(session.correct+left,session.helper);
   const chance=scoutChance(session.correct,session.helper);
   const helpers=(S.monsterDex||[]).filter(k=>FOES[k]);
-  overlay(`<div class="kicker">SCOUT · 答題交朋友</div><h1>戰鬥前，試著交朋友</h1>
-    <div class="scout-hero"><img src="${petCardArtData(selected.kind)}" alt="${hesc(d.n)}"><div><b>${hesc(d.n)}</b><span>收服後整支隊伍會和平離開</span></div></div>
+  overlay(`<div class="kicker">野外相遇 · 戰前收服</div><h1>答題交朋友</h1>
+    ${scoutPortrait(selected.kind,S.followers.length>=MAX_FOLLOWERS?'同行已滿，收服後進圖鑑待命':'收服後自動同行')}
     ${message?`<div class="scout-message" role="status">${hesc(message)}</div>`:''}
     <div class="scout-controls"><label>收服目標<select id="scoutTarget" ${session.answered?'disabled':''}>${session.targets.map((t,i)=>`<option value="${i}" ${i===session.target?'selected':''}>${hesc(FOES[t.kind].n)}</option>`).join('')}</select></label>
     <label>指派協助夥伴<select id="scoutHelper" ${session.answered?'disabled':''}><option value="">自己嘗試（沒有夥伴也能收服）</option>${helpers.map(k=>`<option value="${hesc(k)}" ${session.helper===k?'selected':''}>${hesc(FOES[k].n)} · +10%</option>`).join('')}</select></label></div>
-    <div class="scout-rate"><b>收服機率 ${chance}%</b><progress max="100" value="${chance}" aria-label="收服機率"></progress><span>基礎 20%${session.helper?' ＋ 夥伴 10%':''} ＋ 答對 ${session.correct} 題 ×20%（最高 85%）</span></div>
-    <div class="desc">已答 ${session.answered}/${SCOUT_RULES.questions} 題。答錯可看解說，仍可挑戰下一題。每次遭遇只有一次收服判定；失敗就進入戰鬥。${helpers.length?'同行已滿時，新夥伴會先在圖鑑待命。':'先收服第一隻，下次就能指派夥伴協助。'}</div>
-    <div class="scout-actions"><button class="go" id="scoutQuiz" ${session.answered>=SCOUT_RULES.questions?'disabled':''}>📚 答題提升機率</button><button class="go" id="scoutAttempt">🐾 嘗試收服 ${chance}%</button><button class="go" id="scoutFight">⚔ 直接戰鬥</button></div>`,null,el=>{
+    <div class="scout-rate" aria-live="polite"><b>收服機率 ${chance}%</b><progress max="100" value="${chance}" aria-label="收服機率"></progress>
+      <span>${session.helper?'夥伴協助 +10% · ':''}已答 ${session.answered}/${SCOUT_RULES.questions} 題，答對 ${session.correct} 題 · ${left?'本次最高 '+limit+'%':'答題結束'}</span></div>
+    <div class="desc">每次相遇可嘗試一次。答對一題增加 20 個百分點，最高 85%。${session.answered?'':'開始答題後不能更換目標或幫手。'}失敗後進入戰鬥。</div>
+    <div class="scout-actions"><button class="go" id="scoutQuiz" ${session.answered>=SCOUT_RULES.questions?'disabled':''}>${left?'答對升至 '+next+'%':'已答完三題'}</button><button class="go" id="scoutAttempt">🐾 嘗試收服 ${chance}%</button><button class="go" id="scoutFight">⚔ 直接戰鬥</button></div>`,null,el=>{
       if(!scoutSessionValid(session)){finishScoutEncounter(session);return false;}
       if(session.locked)return false;
       if(el.id==='scoutFight'){session.locked=true;finishScoutEncounter(session);return false;}
@@ -6938,11 +7149,11 @@ function scoutAttempt(session){
     acceptCompanion(target.kind,null,randomMonsterPersonality());
     mob.alive=0;mob.inBattle=0;fbMarkMobs([mob.id]);
   }
-  const name=FOES[target.kind].n;
+  const more=session.list.some(m=>m.alive);
   overlay(`<div class="kicker">${success?'NEW FRIEND':'SCOUT RESULT'}</div><h1>${success?'🐾 收服成功！':'怪物還不願意加入'}</h1>
-    <div class="scout-hero"><img src="${petCardArtData(target.kind)}" alt="${hesc(name)}"><div><b>${hesc(name)}</b><span>本次收服機率 ${chance}% · 答對 ${session.correct}/${session.answered} 題</span></div></div>
-    <div class="desc">${success?'已加入怪物圖鑑；同行有空位就會自動加入隊伍。和平收服不發放擊殺金幣或經驗。':'這次收服失敗，接下來用卡牌與數學戰術應戰。'}</div>
-    <button class="go" id="scoutContinue">${success?'繼續探索':'進入戰鬥'}</button>`,null,el=>{
+    ${scoutPortrait(target.kind,'收服率 '+chance+'% · '+(session.answered?'答對 '+session.correct+'/'+session.answered+' 題':'直接嘗試'),success?'befriended':'')}
+    <div class="desc">${success?(S.followers.includes(target.kind)?'已加入同行隊伍。':'已加入圖鑑待命。')+'性格為「'+hesc(monsterPersonality(target.kind).n)+'」。可在夥伴選單調整編隊。和平收服不發放擊殺獎勵。':'這次收服失敗，接下來用卡牌與數學戰術應戰。'}</div>
+    <button class="go" id="scoutContinue">${more?'進入戰鬥':'繼續探索'}</button>`,null,el=>{
       if(el.id!=='scoutContinue')return false;
       finishScoutEncounter(session);return false;
     });
@@ -8379,13 +8590,22 @@ function monsterSay(f,trigger,force=false){
   B.selTalkAt=now;setTimeout(()=>d.remove(),2850);
 }
 
-function monsterFullFx(f,label){
-  const host=$('battleFullFx');if(!host||!f)return;
-  host.className='';host.innerHTML='';host.appendChild(foeArt(f.art));
-  const n=document.createElement('div');n.className='fxName';n.textContent=label||f.n+' 出手';host.appendChild(n);
-  host.classList.add('motion-'+monsterMotionProfile(f.art));host.classList.toggle('boss',!!f.boss);
-  void host.offsetWidth;host.classList.add('go');
-  clearTimeout(monsterFullFx._t);monsterFullFx._t=setTimeout(()=>{host.className='';host.innerHTML='';},720);
+function monsterStrikeTrail(f,el){
+  const actor=$('battleActor'),field=$('field');
+  if(!el||!actor||!field||!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const x=el.offsetLeft+el.offsetWidth*.5,y=el.offsetTop+el.offsetWidth*.4;
+  const dx=actor.offsetLeft+actor.offsetWidth*.5-x,dy=actor.offsetTop+actor.offsetHeight*.5-y;
+  const bolt=document.createElement('span');
+  bolt.className='enemyBolt';bolt.setAttribute('aria-hidden','true');
+  Object.assign(bolt.style,{left:x+'px',top:y+'px',color:f.act==='curse'?'#be8dff':'#ff8e54'});
+  field.appendChild(bolt);
+  const angle=' rotate('+Math.atan2(dy,dx)+'rad)';
+  const motion=bolt.animate([
+    {transform:'scale(.25)'+angle,opacity:0},
+    {transform:'scale(1)'+angle,opacity:1,offset:.32},
+    {transform:'translate('+dx+'px,'+dy+'px)'+angle,opacity:1}
+  ],{duration:360,easing:'ease-in'});
+  motion.onfinish=()=>bolt.remove();
 }
 
 function monsterAbilityTriggered(f){
@@ -8396,6 +8616,7 @@ function monsterAbilityTriggered(f){
 }
 
 function monsterAbilityFx(f){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return false;
   if(!monsterAbilityTriggered(f))return false;
   const field=$('field'),el=document.getElementById(f.uid),meta=MONSTER_SKILL_VISUAL[f.battleType];
   if(!field||!el||!meta)return false;
@@ -8459,22 +8680,47 @@ function foeScale(n,idx){
   return base*(1-off*.05);
 }
 
+function bossBeamDamage(f){return Math.round(f.atk*2.2*enemyAttackScale());}
+function foePlan(f){
+  if(f.boss){
+    const left=Math.max(1,(f.eyes||6)-(f.open||0)),power=bossBeamDamage(f);
+    return {label:'剩'+left+'張',power,urgent:left===1,
+      detail:'再出 '+left+' 張會觸發光束，威力 '+power+'。每達五連擊可優先打斷蓄力。'};
+  }
+  if(B.skipEnemy>0)return {label:'先制',detail:'本回合敵方跳過行動。'};
+  if(f.frozen>0)return {label:'凍結',detail:'本回合無法行動。'};
+  if(f.act==='def')return {label:'盾+'+f.intent,detail:'將獲得 '+f.intent+' 點護盾。'};
+  if(f.act==='buff')return {label:'強化',detail:'將提高敵方攻擊力。'};
+  if(f.act==='curse')return {label:'詛咒',detail:'將施放詛咒。'};
+  return {label:'攻 '+f.intent,detail:'預告攻擊力 '+f.intent+'，實際扣血依場地、防禦與護盾結算。'};
+}
+
 function layoutFoes(){
   const field=$('field'),W=field.clientWidth,H=field.clientHeight;
   for(const row of [0,1]){
     const line=B.foes.filter(f=>!f.dead&&f.row===row);
     const n=line.length;
     if(!n)continue;
-    const gap=Math.min(row?96:112,(W-40)/Math.max(1,n));
+    // Reserve a separate band for each active row and keep the hero's corner clear.
+    const split=rowOf(0).length>0&&rowOf(1).length>0;
+    const top=split&&!row?Math.floor(H*.48):0;
+    const bottom=split&&row?Math.floor(H*.48):H;
+    const actor=$('battleActor');
+    const inset=!row&&n>=3?Math.min(actor?.offsetWidth||0,W*.21):0;
+    const gap=Math.min(n===1?190:128,(W-inset-8)/n);
     line.forEach((f,i)=>{
       const el=document.getElementById(f.uid);
       if(!el)return;
-      const sc=foeScale(n,i)*(f.boss?1.55:f.teacherBoss?1.45:1)*(row?.74:1);   // 教師與頭目保留大型輪廓
-      const w=Math.round(Math.min(92*sc,gap*1.03,H*(row?.28:.40)));
-      const off=i-(n-1)/2;
-      const x=W/2+off*gap-w/2+(row?gap*.32:0);              // 後排錯開，不被前排完全擋住
-      const depth=Math.abs(off);
-      const y=(row?H*0.24:H*0.46)-w*0.5+depth*(row?4:7);
+      const sc=foeScale(n,i)*(f.boss?1.55:f.teacherBoss?1.45:1)*(row?.74:1);
+      const ratio=f.teacherBoss?1.5:1;
+      const meta=f.boss?66:49;
+      const room=bottom-top-meta-28;
+      const w=Math.max(16,Math.floor(Math.min(92*sc,gap-4,room/ratio)));
+      const off=i-(n-1)/2,depth=Math.abs(off);
+      const x=(W+inset)/2+off*gap-w/2;
+      const y=top+21+Math.max(0,Math.floor((room-w*ratio)*.52));
+      el.style.setProperty('--infoWidth',Math.floor(Math.min(130,gap-3))+'px');
+      el.classList.toggle('compactPlan',gap<80);
       el.style.width=w+'px';
     el.style.setProperty('--r',Math.round(w*0.55)+'px');
       el.style.left=Math.round(x)+'px';
@@ -8497,6 +8743,56 @@ function layoutFoes(){
   }
 }
 
+// Layered chapter ornaments drawn once when the battle backdrop changes.
+function paintArena(g,W,H,zone){
+  const palette=['#82efbf','#79ccff','#ffa978','#ffe892','#eb91ff','#ffbd58'];
+  const light=palette[zone]||palette[0];
+  const sigils=[
+    'M0 -13L9 0 0 13 -9 0Z M0 -6V6 M-5 0H5',
+    'M-10 -10L10 10 M10 -10L-10 10 M-12 0H-6 M6 0H12',
+    'M0 -12L12 9H-12Z M-6 -1H6L0 9Z',
+    'M-11 9V4H-5V-2H1V-8H7V-12H12 M-4 8H11V-3',
+    'M0 -12A12 12 0 1 1 -0.1 -12 M0 -6A6 6 0 1 0 .1 -6 M-12 6L12 -6',
+    'M-12 -7L-6 0 0 -11 6 0 12 -7 9 8H-9Z M-8 12H8'
+  ];
+  const crest=new Path2D(sigils[zone]||sigils[0]);
+  const unit=Math.min(W/340,H/280,1.65);
+  g.save();
+  const haze=g.createLinearGradient(0,0,0,H);
+  haze.addColorStop(0,light+'35');haze.addColorStop(.45,'#1c163000');haze.addColorStop(1,'#0a061d77');
+  g.fillStyle=haze;g.fillRect(0,0,W,H);
+  for(const side of [-1,1]){
+    g.save();g.translate(side===-1?0:W,0);g.scale(side===-1?unit:-unit,unit);
+    const length=H/unit;
+    g.fillStyle='#0b1026aa';g.fillRect(0,0,10,length);
+    g.fillStyle=light+'88';g.fillRect(6,0,1,length);
+    g.fillStyle='#15122dee';g.strokeStyle=light+'99';g.lineWidth=1.5;
+    const flag=new Path2D('M10 -3H46V60L28 79 10 60Z');
+    g.fill(flag);g.stroke(flag);
+    g.strokeStyle=light+'66';g.stroke(new Path2D('M14 0V57L28 72 42 57V0 M14 14H42 M14 18H42'));
+    g.translate(28,39);g.lineWidth=2;g.strokeStyle=light;
+    g.shadowColor=light;g.shadowBlur=6;g.stroke(crest);g.shadowBlur=0;
+    g.fillStyle=light;g.fillRect(-1,20,3,3);
+    g.restore();
+  }
+  // Floor inlay, behind the sprites and their selection markers.
+  g.save();g.translate(W*.5,H*.8);g.scale(1,.24);
+  const radius=Math.min(W*.39,H*.68);
+  g.strokeStyle=light+'64';g.lineWidth=1.6;
+  for(const r of [radius,radius*.91]){
+    g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.stroke();
+  }
+  for(let i=0;i<12;i++){
+    g.rotate(Math.PI/6);g.save();g.translate(0,radius*.78);g.scale(radius/165,radius/165);g.stroke(crest);g.restore();
+  }
+  g.restore();
+  for(let i=0;i<26;i++){
+    const x=(i*47+zone*31)%101/101*W,y=(i*i*7+zone*11)%79/100*H;
+    g.fillStyle=light+(i%3?'68':'bc');g.fillRect(x,y,2,2);
+    if(i%5===0){g.fillRect(x-2,y,6,1);g.fillRect(x,y-2,1,6)}
+  }
+  g.restore();
+}
 function drawFieldBg(){
   const c=$('fieldBg'),f=$('field');
   const W=c.width=f.clientWidth,H=c.height=f.clientHeight;
@@ -8534,6 +8830,7 @@ function drawFieldBg(){
   const v=g.createRadialGradient(W/2,H*.5,H*.25,W/2,H*.5,H*.9);
   v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');
   g.fillStyle=v;g.fillRect(0,0,W,H);
+  paintArena(g,W,H,S.zone||0);
 }
 
 function startReinforceClock(){ renderReinf(); }
@@ -8576,12 +8873,56 @@ function renderReinf(){
   }).join('');
 }
 
+// Each cue is a receipt of a resolved action. Rendering cannot apply damage.
+const battleCues=(()=>{
+  const icons={
+    block:'<path fill="#2c739e" stroke="#a0faff" stroke-width="2" d="M4 6L16 2l12 4v11l-4 7-8 6-8-6-4-7z"/><path fill="#afffff" d="M15 6h3v7h6v3h-6v8h-3v-8H8v-3h7z"/>',
+    shatter:'<g fill="#66deff" stroke="#daffff"><path class="leftHalf" d="M2 6l12-4-4 10 5 2-7 11-6-9z"/><path class="rightHalf" d="M19 3l11 4v10l-9 11-7-2 7-14-6-2z"/></g>',
+    burn:'<path fill="#ff622e" d="M4 18l6-10 2 5L17 1l6 12 3-4 3 11-6 10H10z"/><path fill="#ffeb80" d="M10 22l6-9 1 6 4-4 2 9-5 6h-4z"/>',
+    ko:'<path fill="#ffe599" d="M15 0h3v10h-3zM15 22h3v10h-3zM0 15h10v3H0zM22 15h10v3H22zM5 5h4v4H5zM23 5h4v4h-4zM5 23h4v4H5zM23 23h4v4h-4z"/>'
+  };
+  let owner;
+  function clear(){
+    $('field')?.querySelectorAll('.battleCue,.chain-sigil,.enemyBolt').forEach(el=>el.remove());
+    owner=null;
+  }
+  function sync(){
+    if(owner!==B){clear();owner=B;}
+  }
+  function show(kind,el,amount,point){
+    const field=$('field');
+    if(!field||!B||B.over||(!point&&!el)||$('battle').classList.contains('hide'))return;
+    sync();
+    const x=point?.x??(el.offsetLeft+el.offsetWidth/2);
+    const y=point?.y??(el.offsetTop+(el.querySelector('canvas')?.offsetHeight||el.offsetHeight)*.48);
+    const cue=document.createElement('span');
+    cue.className='battleCue cue-'+kind;
+    cue.setAttribute('aria-hidden','true');
+    cue.style.left=clamp(x,24,field.clientWidth-24)+'px';
+    // Keep paired break/burn and knockout labels on separate lines.
+    const paired=kind==='ko'&&[...field.querySelectorAll('.battleCue')].some(n=>n.dataset.target===String(point?.uid||el?.id));
+    cue.dataset.target=String(point?.uid||el?.id);
+    cue.style.top=clamp(y+(paired?(y>75?-42:42):0),24,field.clientHeight-24)+'px';
+    const label={block:'擋 '+amount,shatter:'破盾',burn:'燃燒',ko:'擊倒'}[kind];
+    cue.innerHTML='<svg viewBox="0 0 32 32">'+icons[kind]+'</svg><b>'+label+'</b>';
+    field.appendChild(cue);
+    setTimeout(()=>cue.remove(),560);
+  }
+  return {clear,sync,show};
+})();
+
 function renderFoes(){
+  battleCues.sync();
   const field=$('field');
   if(window.DungeonCombatArt)DungeonCombatArt.renderBattleActor();
   // 移除已消失的
   for(const el of [...field.querySelectorAll('.foe')]){
-    if(!B.foes.some(f=>f.uid===el.id&&!f.dead)) { el.classList.add('dying'); setTimeout(()=>el.remove(),450); }
+    if(el.classList.contains('dying'))continue;
+    const foe=B.foes.find(f=>f.uid===el.id);
+    if(!foe||foe.dead){
+      if(foe?.dead&&!foe.hitQueued)battleCues.show('ko',el);
+      el.classList.add('dying');setTimeout(()=>el.remove(),450);
+    }
   }
   for(const f of B.foes){
     if(f.dead)continue;
@@ -8647,12 +8988,16 @@ function renderFoes(){
       ring.classList.toggle('full',(f.open||0)>=(f.eyes||6));
     }
     el.querySelector('.rowTag').textContent=f.row?'後':'前';
+    const plan=foePlan(f);
+    el.classList.toggle("urgentPlan",!!plan.urgent);
     // 卡面只留最關鍵資訊：血量與下一步意圖，其餘點 ⓘ 才展開
     el.querySelector('.inf').innerHTML=
       `<div class="fbar"><i style="width:${Math.max(0,f.hp/f.max*100)}%"></i>
         <div class="fnum">${f.hp}/${f.max}</div></div>
-       <div class="fint ${f.act||'atk'}">${f.frozen?'❄ 凍結中':INTENT_TXT(f)}${f.burn?' 🔥':''}${f.shield?' 🛡'+f.shield:''}</div>
-       <div class="finfo">ⓘ 詳情</div>`;
+       <button type="button" class="finfo" aria-label="${hesc(f.n)}，${hesc(plan.detail)} 查看詳情">
+         <span class="fint ${f.act||'atk'}">${plan.label}</span>${f.boss?'<span class="beamPower">光束 '+plan.power+'</span>':''}
+         <span class="inspectLabel">${f.burn||f.shield?'<span class="infoWord">ⓘ 詳情 </span>':'ⓘ<span class="infoWord"> 詳情</span>'}${f.burn?'🔥':''}${f.shield?'盾'+f.shield:''}</span>
+       </button>`;
     const chip=el.querySelector('.finfo');
     if(chip) chip.onclick=ev=>{ ev.stopPropagation(); foeDetail(f); };
   }
@@ -8666,8 +9011,7 @@ function foeDetail(f){
     <div class="rank">HP ${f.hp}/${f.max}${f.shield?'　🛡 護盾 '+f.shield:''}</div>
     <div class="mathbox">
       ${f.expr?`<div class="ml">生命算式：<b>${f.expr}</b>（解出來就知道牠的血量）</div>`:''}
-      <div class="ml">下一步：<b>${INTENT_TXT(f)}</b>${f.act==='atk'?`　—— 將造成 <b>${f.intent}</b> 點傷害`
-        :f.act==='def'?'　—— 將獲得護盾':f.act==='buff'?'　—— 將強化我方攻擊':f.act==='curse'?'　—— 將施放詛咒':''}</div>
+      <div class="ml">下一步：<b>${hesc(foePlan(f).detail)}</b></div>
       ${f.burn?'<div class="ml">狀態：🔥 燃燒中（每回合扣血）</div>':''}
       ${f.frozen?'<div class="ml">狀態：❄ 凍結中（下一次敵方行動跳過）</div>':''}
       ${f.boss?`<div class="ml">👁 蓄力之眼 <b>${f.open||0}/${f.eyes||6}</b> —— 每出一張牌就睜眼；<b>達 5 連會破勢、歸零集氣</b></div><div class="ml">🛡 BOSS 鎧甲：5 連前只承受 35% 傷害；5 連後破甲增傷</div>`:''}
@@ -8736,6 +9080,7 @@ function addBattleHandLimit(n){
 }
 
 function clearBattleTemporaryState(){
+  battleCues.clear();
   if(!B)return;
   B.capBonus=0;B.manaBonus=0;B.block=0;B.nextMul=1;B.dmgPenalty=0;B.supBoost=0;
   B.followerPower=0;B.followerWeaken=0;B.followerMana=0;B.followerRegen=0;B.followerTotals=null;B.followersApplied=false;
@@ -8818,7 +9163,7 @@ function _playCard(i){
   const o=B.hand[i],c=effCard(o);
   if(!legal(o))return;
   const aim=targetFoe();
-  const aliveBefore=B.foes.filter(f=>!f.dead).map(f=>f.uid);
+  const battleOwner=B;
   const cont=chainable(o);
   B.played=(B.played||0)+1;
   B.lastCosts=(B.lastCosts||[]).concat(c.c);
@@ -8888,15 +9233,16 @@ function _playCard(i){
       const areaCut=c.all?.68:1;              // 全體卡以範圍換取威力，避免全面勝過單體卡
       // 分數護盾：擋下固定比例
       const fracCut = 1;
-      const before=t.hp;
+      const before=t.hp,shieldBefore=t.shield||0;
       let sub=0;
       for(let h=0;h<(c.hits||1);h++){
         let d=Math.max(1,Math.round(c.dmg*mul*rowCut*primeCut*fracCut*bossChainCut*areaCut));
         if(t.shield){ const ab=Math.min(t.shield,d); t.shield-=ab; d-=ab; }
-        t.hp-=d;tot+=d;sub+=d;
-        if(t.hp<=0){t.hp=0;t.dead=true;}
+        const dealt=Math.min(t.hp,d);
+        t.hp-=dealt;tot+=dealt;sub+=dealt;
+        if(t.hp<=0){t.hp=0;t.dead=true;break;}
       }
-      fxHits.push({uid:t.uid,d:Math.min(before,sub),crit:big||B.chain>=8,pre:(c.hits>1)?(c.hits+'× '):''});
+      fxHits.push({uid:t.uid,d:Math.min(before,sub),blocked:shieldBefore-(t.shield||0),broken:shieldBefore>0&&!t.shield,crit:big||B.chain>=8,pre:(c.hits>1)?(c.hits+'× '):''});
     }
     if(tot){ creditDamage(tot); if(DUEL&&!DUEL.done) DUEL.myDmg+=tot; }
     if(c.drain){const dr=Math.min(Math.round(tot*.12),S.maxhp-S.hp);S.hp+=dr;
@@ -8947,7 +9293,7 @@ function _playCard(i){
     if(c.dmgDown){ B.dmgPenalty=c.dmgDown; toast('本回合傷害 −'+Math.round(c.dmgDown*100)+'%',1500); }
     if(c.addCurse||c.dmgDown)triggerFollowerSkills('assist',{status:c.addCurse?'curse':'weaken'});
     if(c.selfDmg&&S.hp/S.maxhp<.70)triggerFollowerSkills('recovery',{status:'lowHp'});
-    toast('回收 '+Math.abs(c.c)+' 點法力（序列重置回 0）',1400);
+    toast('回收 '+Math.abs(c.c)+' 點法力（接續費用不變）',1400);
   }
   // Boss 反制延後到 8 連以後，先讓學生有公平機會完成五連破勢。
   for(const f of B.foes){
@@ -8974,15 +9320,17 @@ function _playCard(i){
   const teacherFoe=(B.teacherFinal||B.teacherPrologue)&&B.foes.find(f=>f.teacherBoss);
   if(teacherFoe&&teacherFoe.hp<=0&&!B.teacherFinalFinishing){teacherFoe.hp=1;teacherFoe.dead=false;}
   const teacherFinisher=teacherFinalSequenceOnCard(o);
-  // 集中偵測擊殺 → 子彈時間
-  const killed=aliveBefore.filter(u=>{const f=B.foes.find(x=>x.uid===u);return f&&f.dead;});
+  for(const hit of fxHits){
+    const foe=B.foes.find(f=>f.uid===hit.uid);
+    if(foe?.dead){hit.ko=true;foe.hitQueued=true;}
+  }
   queueCardAnim(o,fxHits.length===1?fxHits[0].uid:aim?.uid,fxHits,B.chain);
   targetFoe();
-  if(killed.length) setTimeout(()=>bulletTime(killed[0]),150);
+
   B.best=Math.max(B.best,B.chain);
   creditChain(B.chain);
   ultimateCheck();
-  if(advanceRows()) setTimeout(renderAll,60);
+  if(advanceRows()) setTimeout(()=>{if(B===battleOwner&&!B.over)renderAll()},60);
   popCombo();renderAll();
   if(teacherFinisher)return;
   if(B.foes.every(f=>f.dead)){queueBattleVictory();return;}
@@ -9013,15 +9361,18 @@ function endTurn(){
     duelSendTurn(); return;
   }
   // 灼燒結算
+  let burned=false;
   for(const f of B.foes){
     if(f.dead||!f.burn)continue;
-    const b=f.burn;
-    f.hp-=b;f.burn=Math.max(0,f.burn-2);
+    const b=Math.min(f.hp,f.burn);
+    battleCues.show("burn",document.getElementById(f.uid),b);
+    burned=true;f.hp-=b;f.burn=Math.max(0,f.burn-2);
     popDmg(f,b,false,'🔥');
     if(f.hp<=0){f.hp=0;f.dead=true;}
   }
   if(B.foes.every(f=>f.dead)){renderAll();queueBattleVictory();return;}
   advanceRows();
+  if(burned)renderFoes();
   if(B.skipEnemy>0){                       // 先制：敵人這回合來不及反應
     B.skipEnemy--;
     toast('先制中 — 敵人無法行動',1200);
@@ -9050,7 +9401,7 @@ function enemyPhase(i,done){
   monsterSay(f,f.hp/f.max<=.3?'low':(f.act||'atk'));
   const usedSpeciesFx=monsterAbilityFx(f);
   if(f.teacherBoss)teacherTextbookAttackFx(f,'奧義・課本演算連擊');
-  else if(!usedSpeciesFx&&(f.act==='atk'||f.act==='curse'))monsterFullFx(f,f.act==='curse'?'情緒迷霧':'勇敢出手');
+  else if(!usedSpeciesFx&&(f.act==='atk'||f.act==='curse'))monsterStrikeTrail(f,el);
   if(f.act==='def'){                       // 上盾：自己獲得護盾
     f.shield=(f.shield||0)+f.intent;
     let regen=0;if(f.battleType==='regen'&&f.hp<f.max){regen=Math.min(6,f.max-f.hp);f.hp+=regen;}
@@ -9090,9 +9441,10 @@ function enemyPhase(i,done){
     absorbed=Math.min(B.block,shieldable);
     toHp=pierce+(shieldable-absorbed);
   }
+  const enemyOwner=B;
   setTimeout(()=>{
-    if(!B||B.over)return;
-    if(absorbed){B.block-=absorbed;popPlayer('🛡 -'+absorbed,'shield',0);}
+    if(B!==enemyOwner||B.over)return;
+    if(absorbed){B.block-=absorbed;battleCues.show(B.block?'block':'shatter',$('battleActor'),absorbed);popPlayer('🛡 -'+absorbed,'shield',0);}
     if(toHp){
       S.hp-=toHp;
       if(window.DungeonCombatArt)DungeonCombatArt.playerHurt(toHp);
@@ -9104,7 +9456,7 @@ function enemyPhase(i,done){
     if(el)el.classList.remove('acting');
     refreshStatus();
     if(S.hp<=0){S.hp=0;refreshStatus();B.busy=false;setTimeout(loseGame,650);return;}
-    setTimeout(()=>enemyPhase(i+1,done),absorbed&&toHp?430:340);
+    setTimeout(()=>{if(B===enemyOwner&&!B.over)enemyPhase(i+1,done)},absorbed&&toHp?430:340);
   },f.teacherBoss?820:360);
 }
 
@@ -9125,7 +9477,9 @@ function finishEnemyPhase(){
 }
 
 function popPlayer(text,cls,delay){
+  const owner=B;
   setTimeout(()=>{
+    if(B!==owner||$('battle').classList.contains('hide'))return;
     const w=$('pFx');if(!w)return;
     const d=document.createElement('div');
     d.className='pnum '+cls;d.textContent=text;
@@ -9180,8 +9534,72 @@ function refreshVitals(){
   }
   if(mn){ mn.textContent=B.mana; mn.classList.toggle('over',B.mana>turnMana(B)); }
 }
+// Hand art uses a 24-unit pixel grid. Cost and rarity stay outside the illustration.
+// Small hand and long-press view share the same cut-paper silhouettes.
+const stationeryArt={
+  whip:['#ffbc51',`
+    <path fill="#fff1aa" d="M2 14h20v6H2z"/><path fill="#76483d" d="M4 14h1v3H4zm3 0h1v2H7zm3 0h1v3h-1zm3 0h1v2h-1z"/>
+    <path fill="currentColor" d="M11 3h8v2h2v2h2v12H10v-2H8V6h3z"/>
+    <path fill="#b36237" d="M9 13h2v2h9v-2h2v5H10v-2H9z"/>
+    <path fill="#303054" d="M13 6h5v2h2v4h-2v2h-5v-2h-2V8h2z"/>
+    <path fill="#fff7c3" d="M14 8h3v4h-3zM1 13h2v9H1z"/>`],
+  bible:['#6dbaef',`
+    <path fill="currentColor" d="M1 5h22v15H14v2h-4v-2H1z"/>
+    <path fill="#fff4cb" d="M2 3h7v1h2v2h2V4h2V3h7v14h-7v1h-2v1h-2v-1H9v-1H2z"/>
+    <path fill="#ac7a59" d="M11 6h2v12h-2zM4 7h5v1H4zm0 3h5v1H4zm0 3h4v1H4zm11-6h5v1h-5zm0 3h5v1h-5z"/>
+    <path fill="#e05256" d="M16 12h3v9h-1v-1h-1v1h-1z"/>`],
+  cross:['#61efcf',`
+    <path fill="currentColor" fill-rule="evenodd" d="M2 2h2l18 18v2H2zM7 12v5h5z"/>
+    <path fill="#f8ffdb" d="M3 3h1v17H3zm1 17h16v1H4z"/>
+    <path fill="#205571" d="M4 6h2v1H4zm0 3h3v1H4zm0 3h2v1H4zm0 3h2v1H4zm3 3h1v2H7zm4 0h1v2h-1zm4 0h1v2h-1z"/>`],
+  pasqua:['#ff8896',`
+    <path fill="#d9edff" d="M2 2h3l13 13h-4L2 4zM22 2h-3L6 15h4L22 4z"/>
+    <path fill="#8d9bcc" d="M4 5l12 12h-3L4 7zM20 5 8 17H5L20 3z"/>
+    <path fill="currentColor" fill-rule="evenodd" d="M3 14h6v1h2v6H9v1H3v-1H1v-6h2zM4 16v4h4v-4zM15 14h6v1h2v6h-2v1h-6v-1h-2v-6h2zM16 16v4h4v-4z"/>
+    <path fill="#ffdc71" d="M10 10h4v4h-4z"/>`]
+};
+for(const glyph of Object.values(stationeryArt))glyph[1]='<svg viewBox="0 0 24 24" shape-rendering="crispEdges">'+glyph[1]+'</svg>';
+function battleGlyph(o,c){
+  const stationery=stationeryArt[({bloody:'whip',vespers:'bible'})[o.id]||o.id];
+  if(stationery)return '<div class="cicon runeArt" aria-hidden="true" style="--ink:'+stationery[0]+'">'+stationery[1]+'</div>';
+  const style=fxStyle(o);
+  const symbols={
+    marker:'M2 15h2v-3h3v-2h2V8h2V6h2V4h2V2h4v2h2v2h2v4h-2v2h-2v2h-2v2h-2v2h-2v2H9v-2H7v2H5v2H2z',
+    pen:'M2 21v-6h2v-3h3v-2h4V8h2V6h2V4h2V2h4v2h2v3h-2v2h-2v2h-2v2h-2v3h-2v3h-3v2z',
+    pencil:'M3 16h2v-2h2v-2h2v-2h2V8h2V6h2V4h2V2h3v2h2v3h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2H8v2H3z',
+    shield:'M3 4h5V3h3V1h2v2h3v1h5v10h-2v3h-2v2h-3v2h-4v-2H7v-2H5v-3H3z',
+    time:'M9 1h6v2h-2v2h4v2h2v2h2v9h-2v2h-3v2H8v-2H5v-2H3V9h2V7h2V5h4V3H9z',
+    flame:'M5 19H3v-8h2V8h2v4h2V7h2V2h2v2h2v3h2v5h2V9h2v10h-2v2h-3v1H8v-1H5z',
+    compass:'M9 2h6v2h-1v3h2v3h1v3h2v4h2v5h-3v-3h-2v-4H8v4H6v3H3v-5h2v-4h2v-3h1V7h2V4H9z',
+    star:'M11 1h2v4h2v3h3v2h4v3h-4v2h-3v3h-2v4h-2v-4H9v-3H6v-2H2v-3h4V8h3V5h2z'
+  };
+  const kind=({garlic:'compass',clock:'time',guard:'shield',knife:'pencil',dagger:'marker',wand:'pen'})[o.id]||
+    (c.block&&!c.dmg?'shield':c.burn?'flame':c.sp?'star':'');
+  const tone=c.neg?'#ff90ba':kind==='flame'?'#ff8759':kind==='shield'?'#70dfeb':c.wild?'#8ef3bb':o.id==='dagger'?'#cda0ff':style==='beam'?'#78bbff':c.all?'#84f3d7':'#ffd077';
+  const details={marker:'M5 13h3v2h2v2h2v2H9v-2H7v-2H5zM11 8h2V6h2V4h2v3h-2v2h-2v2h-2zM15 14h2v-2h2v-2h2v2h-2v2h-2v2h-2z',pen:'M3 20v-4h2v-3h3v-2h2v2H8v2H6v2h2v-2h2v-2h2v4h-2v2H5v1zM11 9h2V7h2V5h2v2h-2v2h-2v2h-2z',pencil:'M4 16h4v4H4zM8 13h2v-2h2V9h2V7h2v2h-2v2h-2v2h-2v2H8zM16 5h2V3h2v4h-4z',time:'M11 7h2v6h4v2h-6z',shield:'M11 5h2v5h4v2h-4v5h-2v-5H7v-2h4z',compass:'M10 6h4v3h-4zM9 11h6v2H9z',flame:'M10 19v-4h2v-4h2v4h2v4z',star:'M10 9h4v5h-4z'};
+  const art=kind?'<svg viewBox="0 0 24 24" shape-rendering="crispEdges"><path stroke="#120f26" stroke-width="2" fill="currentColor" d="'+symbols[kind]+'"/><path fill="'+(kind==='time'||kind==='shield'?'#20284e':'#fffbd1')+'" d="'+details[kind]+'"/></svg>':cardIcon(c,o.id);
+  return '<div class="cicon runeArt" aria-hidden="true" style="--ink:'+tone+'">'+art+'</div>';
+}
+function updateChainGuide(){
+  const guide=$('stepGuide'),hand=$('hand');
+  const matches=B.hand.map((o,i)=>({o,i,c:effCard(o)})).filter(({o})=>legal(o)&&chainable(o));
+  matches.sort((a,b)=>Number(!!(a.c.neg||a.c.wild))-Number(!!(b.c.neg||b.c.wild)));
+  guide.disabled=!matches.length;
+  guide.textContent=matches.length?'接 '+B.step+' 費 · 找牌 '+matches.length:'接 '+B.step+' 費 · 無牌可接';
+  guide.setAttribute('aria-label',matches.length?'下一張 '+B.step+' 費，定位可接續手牌，共 '+matches.length+' 張':guide.textContent);
+  guide.title='定位可接續的手牌，不會自動出牌';
+  let at=0;
+  guide.onclick=()=>{
+    const pick=matches[at++%matches.length],el=hand.children[pick.i];
+    if(!el||B.hand[pick.i]!==pick.o)return;
+    const box=el.getBoundingClientRect(),row=hand.getBoundingClientRect();
+    hand.scrollLeft+=box.left-row.left+(box.width-row.width)/2;
+    hand.querySelector('.located')?.classList.remove('located');
+    el.classList.add('located');setTimeout(()=>el.classList.remove('located'),1100);
+  };
+}
 function renderHandAndCombo(){
-  $('stepGuide').textContent='接續 '+B.step+' 費';
+
   const m=chainMul()*B.nextMul*S.dmgMul;
   $('multBig').innerHTML='×'+m.toFixed(2)+(B.nextMul>1?` <span class="nx">下張×${B.nextMul}</span>`:'');
   const ms=$('milestone2');
@@ -9202,6 +9620,7 @@ function renderHandAndCombo(){
     const cont=ok&&chainable(o);
     const shownCost=previewManaCost(o);
     const exact=cont&&!c.wild;
+    const tag=!ok?'缺 '+(shownCost-B.mana)+' 魔':c.neg?'回魔 '+Math.abs(c.c):c.wild?'通用 '+shownCost:cont?'接續 '+shownCost:B.chain?'重算 '+shownCost:'起手 '+shownCost;
     const isNeg=!!c.neg;
     const isNew=!o._dealt; o._dealt=1;          // 新抽的牌從下方介面滑出
     el.className='card r'+(c.r||'C')+(c.FUSE?' fused fuse'+c.FUSE:'')+(c.EVO?' evolved':'')+(o.id==='coin'?' coinc':'')+(c.wild?' wild':'')
@@ -9209,18 +9628,21 @@ function renderHandAndCombo(){
       +(ok&&!cont?' resets':'')+(isNew?' dealIn':'');
     if(isNew) el.style.animationDelay=(i*45)+'ms';
     el.style.setProperty('--rc',RARITY[c.r||'C'].col);
+    const rank=RARITY[c.r||'C'],gem=o.gem&&GEMS[o.gem],description=cardEffectText(o,c);
+    const upgrade=c.FUSE?'合成 '+c.FUSE:c.EVO?'進化':'';
     el.innerHTML=`<div class="cost${exact?' need':''}${c.neg?' neg':''}">${cardCostText(c)}</div>
-      ${(c.r==='L'||c.r==='E')?`<div class="rgem" style="background:${RARITY[c.r].col}"></div>`:''}
-      ${ok?`<div class="chip ${cont?'go':isNeg?'ng':'rs'}">${cont?(c.wild?'通用·耗'+c.c:(!c.neg?'接續·耗'+shownCost:'接續')):isNeg?'回魔':'重算'}</div>`:''}
-      ${c.EVO?'<div class="badge">EVOLVED</div>':''}
-      ${o.gem?`<div class="socket" style="border-color:${GEMS[o.gem].col}">${GEMS[o.gem].ic}</div>`:''}
-      <div class="cicon">${cardIcon(c,o.id)}</div>
-      <div class="cn">${c.n}</div><div class="ct">${c.t}</div>
-      ${rarityAbilityText(c)?`<div class="rspec">${c.r==='L'?'🌟 靈感突破':'🔷 精準文具'}</div>`:''}
-      ${o.gem?`<div class="gtx" style="color:${GEMS[o.gem].col}">${GEMS[o.gem].d.replace(/<\/?b>/g,'')}</div>`:''}`;
+      <div class="chip ${!ok?'short':isNeg?'ng':cont?'go':'rs'}">${tag}</div>
+      ${battleGlyph(o,c)}
+      <div class="cn">${c.n}</div><div class="ct">${description}</div>
+      <div class="cardNotes"><span style="color:${rank.col}">${rank.n}</span>
+       ${upgrade?'<span>'+upgrade+'</span>':''}
+       ${gem?'<span style="color:'+gem.col+'">◆'+(o.perfect?'+3':'')+'</span>':''}
+      </div>`;
     DungeonCombatUI.bindCard(el,o,i,c);
+    el.setAttribute('aria-disabled',String(!ok));el.setAttribute('aria-label',c.n+'，'+rank.n+upgrade+(gem?'，'+gem.n:'')+'，'+tag+'，'+description.replace(/<[^>]+>/g,''));
     h.appendChild(el);
   });
+  updateChainGuide();
   refreshBattleLootHud();
   emitUnclaimedKillLoot();
 }
@@ -9362,7 +9784,7 @@ function bossBreakCharge(f){
 }
 
 function bossEyeBlast(f){
-  if(!B||B.over||f.dead)return;
+  if(!B||B.over||f.dead||!B.foes.includes(f))return;
   const el=document.getElementById(f.uid);
   if(el){ el.classList.remove('blast'); void el.offsetWidth; el.classList.add('blast'); }
   const field=$('field');
@@ -9383,12 +9805,12 @@ function bossEyeBlast(f){
     fl.className='fx-flash'; fl.style.background='#ff3b3b';
     field.appendChild(fl); setTimeout(()=>fl.remove(),400);
   }
-  const raw=Math.round(f.atk*2.2*enemyAttackScale());
+  const raw=bossBeamDamage(f);
   cineBoss(f.n,raw);          // 全畫面毀滅演出
   shake(4);
   const ab=Math.min(B.block,raw), toHp=raw-ab;
   B.block-=ab;
-  if(ab) popPlayer('🛡 -'+ab,'shield',0);
+  if(ab){battleCues.show(B.block?'block':'shatter',$('battleActor'),ab);popPlayer('🛡 -'+ab,'shield',0);}
   if(toHp){
     if(B.pvp||(DUEL&&!DUEL.done)) B.myHp-=toHp; else S.hp-=toHp;
     popPlayer('-'+toHp,'hurt',ab?150:0);
@@ -9399,36 +9821,6 @@ function bossEyeBlast(f){
   renderAll();
   const hp=(B.pvp||(DUEL&&!DUEL.done))?B.myHp:S.hp;
   if(hp<=0){ if(B.pvp||(DUEL&&!DUEL.done))B.myHp=0; else S.hp=0; setTimeout(loseGame,600); }
-}
-
-function bulletTime(uid){
-  const b=$('battle'); if(!b)return;
-  const el=uid?document.getElementById(uid):null;
-  b.classList.add('bullet');
-  if(el) el.classList.add('ko');
-  animPaused=true;
-  // 白閃 + 放射線
-  const field=$('field');
-  if(field){
-    const ko=document.createElement('div');
-    ko.className='ko-burst';
-    if(el){ ko.style.left=(parseFloat(el.style.left)+parseFloat(el.style.width)/2)+'px';
-            ko.style.top=(parseFloat(el.style.top)+34)+'px'; }
-    else { ko.style.left='50%'; ko.style.top='42%'; }
-    for(let i=0;i<12;i++){
-      const r=document.createElement('i');
-      r.style.transform=`rotate(${i*30}deg) translateX(18px)`;
-      ko.appendChild(r);
-    }
-    field.appendChild(ko);
-    setTimeout(()=>ko.remove(),800);
-  }
-  shake();
-  setTimeout(()=>{
-    b.classList.remove('bullet');
-    animPaused=false;
-    runAnimQ();
-  },560);
 }
 
 function killLootValue(f){
@@ -9566,6 +9958,7 @@ function breakCombo(){
 function popCombo(){const n=$('comboBig');n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');}
 
 function flash(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const f=$('field');f.style.filter='brightness(2.2) saturate(.4)';
   setTimeout(()=>f.style.filter='',150);
 }
@@ -9866,6 +10259,7 @@ function toast(t,ms=1700){
 }
 
 function backToDungeon(){
+  battleCues.clear();
   clearInterval(rTimer);
   if(B&&B.over)clearBattleTemporaryState();
   const L=lead();
@@ -11291,7 +11685,12 @@ const DungeonCombatUI=(()=>{
     el.onpointerleave=()=>{if(start)cancel()};
     el.onpointercancel=cancel;
     el.oncontextmenu=e=>e.preventDefault();
+    el.setAttribute('aria-keyshortcuts','I');
+    el.title='長按或按 I 查看完整卡片';
     el.onkeydown=e=>{
+      if(e.code==='KeyI'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&ready()){
+        e.preventDefault();cancel();cardDetail(o,'battle');return;
+      }
       if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)el.click();}
     };
     el.onclick=e=>{
