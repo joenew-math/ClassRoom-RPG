@@ -1,0 +1,62 @@
+name: Dungeon monster art
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Lession/dungeon/monsters.json'
+      - 'Lession/dungeon/game.html'
+      - 'scripts/dungeon-art.cjs'
+      - '.github/workflows/dungeon-art.yml'
+concurrency:
+  group: dungeon-monster-art
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pages: write
+jobs:
+  render:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Draw and validate all species
+        run: node scripts/dungeon-art.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monster-pixels
+          path: dungeon-art/*.png
+          retention-days: 7
+          if-no-files-found: error
+      - name: Publish only the verified dungeon
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          file=Lession/dungeon/game.html
+          if ! git diff --quiet -- "$file"; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- "$file"
+            git commit -m "Render dungeon monster pixels" -- "$file"
+            git push origin HEAD:main
+          fi
+          live="https://joenew-math.github.io/ClassRoom-RPG/$file"
+          for i in $(seq 1 25); do
+            if curl -fsSL --max-time 10 "$live?v=$(git rev-parse HEAD)" -o "$RUNNER_TEMP/game.html" && cmp -s "$file" "$RUNNER_TEMP/game.html"; then
+              echo "Verified live dungeon $(git rev-parse HEAD)"
+              exit 0
+            fi
+            if [ "$i" = 2 ] || [ "$i" = 10 ]; then
+              gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Checking for an existing Pages build"
+            fi
+            sleep 10
+          done
+          echo "::error::Live dungeon did not match the verified game"
+          exit 1
