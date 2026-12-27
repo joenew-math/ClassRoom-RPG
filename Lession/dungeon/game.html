@@ -2146,6 +2146,46 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 #field .enemyBolt:after{content:"";position:absolute;right:0;top:-1px;background:#fff1ce;width:8px;height:8px;transform:rotate(45deg)}
 @media(prefers-reduced-motion:reduce){#battle #field :is(.foe.attack,.foe.windup,#battleActor.hurt){animation:none!important}}
 </style>
+<style>#veilCard:has(.star-panel){width:min(94vw,460px);background:linear-gradient(155deg,#312051,#141332 78%);border-color:#bd99ff;color:#faf4ff;text-align:center;padding:clamp(10px,3vw,21px);overflow-y:auto;touch-action:pan-y}
+#veilCard .star-head{color:#f8d783;font:bold 13px/1.45 system-ui;letter-spacing:1px;text-align:center}
+#veilCard .star-panel h1{font-size:clamp(19px,4vh,26px);margin:5px auto;color:#f9f2ff;letter-spacing:1px}
+.star-panel p{font:500 14px/1.6 system-ui;margin:6px auto;color:#e4d9ff}
+.star-sky{background:radial-gradient(ellipse,#9266ed77,transparent 67%);line-height:0}
+#starPortal{width:clamp(54px,16vh,108px);image-rendering:pixelated}
+#stonePanel #floorTag{cursor:pointer;min-height:25px;font:bold 12px system-ui;border:1px solid #fce09a;color:#30182a;white-space:nowrap}
+.drill-unit{font-size:13px;color:#a3f2dd;margin:1px 0 6px;font-weight:bold}
+.drill-return{padding:7px;min-width:58px;border:1px solid #9080a9;border-radius:7px;background:#282340;color:#ffebc4;font:700 12px system-ui;cursor:pointer}
+#veilCard #drillAgain{background:#353465;color:#fff2b8;margin-top:6px}
+#veilCard:has(.ai-panel){width:min(94vw,470px);padding:14px;background:linear-gradient(155deg,#1b3047,#191633);border-color:#87cbea;color:#eefaff}
+#veilCard .ai-panel{text-align:center}
+#veilCard .ai-panel h1{font-size:22px;margin:4px auto;color:#ffdc86}
+.ai-panel p{font-size:14px;line-height:1.6}
+.ai-panel button,#aiPause{display:block;width:100%;margin:8px auto 0;padding:8px;font:700 15px/1.4 system-ui;color:#ecf4ff;background:#2e2952;border:1px solid #9b8fcb;border-radius:9px;cursor:pointer;min-height:40px}
+.ai-panel small{display:block;font:500 13px/1.4 system-ui}
+#aiStart{background:linear-gradient(#21665a,#103d3c);border-color:#78e2b2}
+#aiStar{background:#47316a;border-color:#d69dff}
+#aiPause{width:fit-content;font-size:12px;padding:5px 12px;min-height:30px}
+#field #climbStop[aria-pressed=true]{background:#165045;color:#fff8c6}
+@media(max-height:400px){#veilCard:has(.ai-panel){padding:7px}.ai-panel button{padding:4px;margin-top:4px}.ai-panel p{font-size:12px}}
+#veilCard .star-sum{color:#fff3c1;background:#0f0c29;border:1px solid #7454a9;border-radius:8px;font:700 20px/1.6 system-ui;letter-spacing:1px;text-align:center}
+.star-actions,.star-prizes{display:grid;gap:8px;margin-top:12px}
+.star-actions{grid-template-columns:1fr 1fr}
+.star-panel button{font:700 15px/1.45 system-ui;color:#f3eaff;background:linear-gradient(#443368,#2a1c4b);border:1.5px solid #9872dc;min-height:44px;border-radius:10px;cursor:pointer;touch-action:manipulation}
+.star-panel button:is(:hover,:focus-visible){border-color:#fff1a3;box-shadow:inset 0 0 0 1px #ffe67a}
+.star-panel button:active{transform:translateY(1px)}
+#starEnter,#starGold{color:#302031;background:linear-gradient(#fff2b1,#e9b953);border-color:#ffe7a3}
+.star-prizes [data-star-pet]{display:flex;gap:12px;align-items:center;text-align:left;padding:4px 10px}
+.star-prizes img{width:52px;height:52px;image-rendering:pixelated;background:#191132;border-radius:6px}
+.star-prizes small{display:block;font-size:12px;color:#b4f4ea}
+@media(max-height:460px) and (min-width:500px){
+ #veilCard:has(.star-panel){width:min(95vw,640px);padding:10px}
+ .star-prizes{grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
+ .star-prizes img{height:40px;width:40px}
+ .star-prizes [data-star-pet]{gap:6px;padding:3px 6px}
+ .star-sky{display:none}
+ .star-panel p{margin:3px auto;font-size:13px}
+}
+</style>
 <style>.lg-hero{display:flex;align-items:center;justify-content:center;gap:12px;color:#ebdefd;font:700 14px/1.7 sans-serif}
 .lg-hero b{color:#ffe198;font-size:17px}.lg-hero img{width:55px;height:68px;image-rendering:pixelated}
 .lg-gear{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px auto}
@@ -2218,6 +2258,36 @@ button.qopt.lg-sent{outline:3px solid #ffdb8b}#veilCard{overscroll-behavior:cont
 .lab-grid small{display:block;color:#c1eddf;font-weight:400;font-size:12px;margin-top:5px}
 .lab-grid button:hover,.lab-grid button:focus-visible{outline:2px solid #ffe38a;outline-offset:1px}
 #veilCard .recipe-row em{white-space:normal;overflow-wrap:anywhere;max-width:11em}
+#veilCard .lab-secret-hint{padding:7px 9px;border-left:3px solid #ba9cff;color:#e1d4ff;background:#2e2446;font:500 13px/1.6 system-ui;text-align:left}
+#veilCard:has(.book-search){width:min(94vw,800px);padding:10px;box-sizing:border-box;max-height:96dvh;overflow:auto}
+#veilCard .book-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:6px 0}
+#bookQuery,#bookReset,#fusionFind{box-sizing:border-box;border:1px solid #8576ad;border-radius:8px;color:#f4eaff;background:#281e40;padding:6px 9px;min-height:40px;font:600 14px/1.35 system-ui;min-width:0}
+#bookQuery{background:#100c20;font-size:16px;user-select:text}
+#bookQuery::placeholder{color:#bdb3d9}
+#bookReset:disabled{opacity:.6}
+#bookReset:not(:disabled),#fusionFind{cursor:pointer;color:#b7e8ff;border-color:#70afd7;background:#19314c}
+#veilCard .comp-row.fusion-match{border-color:#77c1ed;background:#172b46}
+#veilCard .comp-row.fusion-match :is(em,span){color:#aff0ff;font-size:12px}
+#veilCard .fusion-tree{max-height:min(55dvh,calc(96dvh - 260px));min-height:164px;overscroll-behavior:contain}
+#veilCard .fusion-tree .fusion-tier-block{min-width:0}
+#veilCard .recipe-row .ingredients{display:grid;gap:4px;text-align:left}
+#veilCard .recipe-row .ingredients>span{margin:0;border-radius:6px;padding:4px 7px;background:#261f3c}
+#veilCard .recipe-row .ingredients small{display:block;color:#d8cbf7;font:500 12px/1.5 system-ui}
+#veilCard .ingredients button{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#2e2347;border:1px solid #896aae;color:#ffcca7;font-size:12px;text-align:left;min-height:40px;padding:4px 7px}
+#veilCard .ingredients button strong{color:#bde3ff;white-space:nowrap}
+#veilCard :is(.book-search,.book-tabs,.recipe-row) :focus-visible,#fusionFind:focus-visible{outline:2px solid #ffe38a;outline-offset:1px}
+@media(min-height:456px){
+ #veilCard:has(.book-search){display:flex;flex-direction:column}
+ #veilCard:has(.book-search)>:not(.fusion-tree){flex:none}
+ #veilCard:has(.book-search) #fusionBack{align-self:center;margin:6px auto 0;padding:8px 18px}
+}
+@media(max-height:455px){
+ #veilCard:has(.book-search){padding:6px 9px}
+ #veilCard:has(.book-search) h1{display:none}
+ #veilCard .book-search{margin-top:0}
+ #veilCard:has(.book-search) .book-note{margin:3px 0;font-size:11px;line-height:1.4}
+ #veilCard:has(.book-search) .fusion-tree{min-height:120px;max-height:calc(95dvh - 163px)}
+}
 #veilCard:has(#labExit) .desc{line-height:1.55}
 @media(max-width:440px){#veilCard:has(.lg-hero) button.go:is(#ok,#labOpen,#menuOpen){padding-inline:6px;font-size:13px}}
 
@@ -2254,7 +2324,7 @@ button.qopt.lg-sent{outline:3px solid #ffdb8b}#veilCard{overscroll-behavior:cont
     <div id="swipeHint">上滑前進 · 下滑後退 · 左右滑轉向</div>
   </div>
   <div id="stonePanel">
-    <div class="tag px" id="floorTag">1F</div><div id="charTag">—</div>
+    <button type="button" class="tag px" id="floorTag" title="練習本層基本運算">1F 練習</button><div id="charTag">—</div>
     <div class="meter"><div class="l">生命</div><div class="bar"><i class="hpf" id="dhp"></i><b id="dhpt"></b></div></div>
     <div class="meter"><div class="l">經驗</div><div class="bar"><i class="xpf" id="dxp"></i><b id="dxpt"></b></div></div>
     <div id="lvl">Lv.1</div>
@@ -2265,7 +2335,7 @@ button.qopt.lg-sent{outline:3px solid #ffdb8b}#veilCard{overscroll-behavior:cont
   <div id="exploreActions" role="group" aria-label="探索操作">
     <button type="button" id="strafeL" aria-label="向左平移"><span class="ar">◀</span><span class="lb">平移</span></button>
     <button id="deckBtn">牌組</button><button id="waitBtn">等待</button>
-    <button type="button" id="climbSwitch" class="climb-action">自動重爬</button>
+    <button type="button" id="climbSwitch" class="climb-action">AI 爬塔</button>
     <button id="mapBtn">🗺 地圖</button>
     <button type="button" id="strafeR" aria-label="向右平移"><span class="lb">平移</span><span class="ar">▶</span></button>
   </div>
@@ -2288,7 +2358,7 @@ button.qopt.lg-sent{outline:3px solid #ffdb8b}#veilCard{overscroll-behavior:cont
 <div id="battle" class="hide">
   <div id="field">
     <canvas id="fieldBg"></canvas>
-    <button type="button" id="climbStop" class="climb-action" hidden>Ⅱ　停止重爬</button>
+    <button type="button" id="climbStop" class="climb-action" hidden>▶ AI 出牌</button>
     <div id="reinfBar">
       <div class="rh"><b id="rTick">援軍接近</b></div>
       <div id="rList"></div>
@@ -4538,6 +4608,374 @@ function startDungeonHealthGuard(){
 }
 
 </script>
+<script>// 與 ZONES 的四幕一一對應，每幕三層。區域、樓層都從 0 起算。
+// 只產生練習題，不接觸角色、教師派題、獎勵或存檔。
+const FloorDrills=(()=>{
+  const pick=a=>a[rand(a.length)];
+  const n=(lo=2,hi=9)=>lo+rand(hi-lo+1);
+  const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+  const fraction=(num,den)=>{
+    const g=gcd(num,den);
+    return den===g?String(num/g):(num/g)+'/'+(den/g);
+  };
+  const signed=x=>x<0?'('+x+')':String(x);
+  const triple=()=>{
+    const k=n(1,4);
+    return pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]).map(x=>x*k);
+  };
+
+  // 所有選項均從不同的整數產生。分數題使用同一分母再各自約分，
+  // 避免「1/2」和「2/4」同時出現在選項。先採用常見誤算，再補鄰近值。
+  function item(q,value,steps,mistakes=[],format=String,low=-Infinity,high=Infinity){
+    const candidates=new Set([value]);
+    const add=x=>{if(x>=low&&x<=high&&Number.isInteger(x))candidates.add(x);};
+    for(const x of shuffle(mistakes))add(x);
+    for(let gap=1;candidates.size<4&&gap<=6;gap++)
+      for(const x of shuffle([value-gap,value+gap]))add(x);
+    const ans=format(value);
+    return {q,ans,opts:shuffle([...candidates].slice(0,4).map(format)),sol:steps+' ＝ '+ans+'。'};
+  }
+  const part=(q,num,den,steps,wrong=[],max=Infinity)=>
+    item(q,num,steps,wrong,x=>fraction(x,den),0,max);
+  const course=[
+    [
+      // 正負石窟
+      ['異號整數相加',()=>{
+        const a=n(2,18),b=n(2,16);
+        return item('−'+a+' ＋ '+b+' ＝ ？',b-a,'從 0 往左走 '+a+' 格，再往右走 '+b+' 格，位置是 '+b+' − '+a,[a-b,a+b,-a-b]);
+      }],
+      ['減去負數',()=>{
+        const a=n(2,18),b=n(2,16);
+        return item('−'+a+' − (−'+b+') ＝ ？',b-a,'減去負數相當於加上它的相反數，−'+a+' ＋ '+b,[-a-b,a-b,a+b]);
+      }],
+      ['整數乘除',()=>{
+        const a=n(),b=n(),c=n(2,6);
+        return item('(−'+a+') × '+(b*c)+' ÷ (−'+c+') ＝ ？',a*b,'兩個負號抵消，'+a+' × ('+(b*c)+' ÷ '+c+')',[-a*b,a*b*c,a+b]);
+      }],
+      // 因數菌林
+      ['因數與倍數',()=>{
+        const a=n(3,12),b=n(3,14);
+        return item(a+' × □ ＝ '+a*b+'，□ 是多少？',b,a*b+' ÷ '+a,[a,a*b-a]);
+      }],
+      ['最大公因數',()=>{
+        const d=n(2,12),k=n(2,6);
+        return item(d*k+' 和 '+d*(k+1)+' 的最大公因數是多少？',d,'兩數相差 '+d+'，且兩數都能被它整除。最大公因數為 '+d*(k+1)+' − '+d*k,[d*k,d*(k+1),1]);
+      }],
+      ['最小公倍數',()=>{
+        const d=n(2,9),k=n(2,6),a=d*k,b=d*(k+1);
+        return item(a+' 和 '+b+' 的最小公倍數是多少？',a*b/d,'最大公因數為 '+d+'，所以最小公倍數為 '+a+' × '+b+' ÷ '+d,[a*b,a+b,d]);
+      }],
+      // 分數雲台
+      ['異分母相加',()=>{
+        const d=n(3,10),a=n(1,d-1),b=n(1,d);
+        return part(a+'/'+d+' ＋ '+b+'/'+(2*d)+' ＝ ？',2*a+b,2*d,'通分後為 ('+2*a+' ＋ '+b+')/'+2*d,[a+b,2*a+2*b]);
+      }],
+      ['異分母相減',()=>{
+        const d=n(3,10),a=n(2,d-1),b=n(1,a);
+        return part(a+'/'+d+' − '+b+'/'+(2*d)+' ＝ ？',2*a-b,2*d,'通分後為 ('+2*a+' − '+b+')/'+2*d,[a-b,2*a+b,2*(a-b)]);
+      }],
+      ['分數除法',()=>{
+        const a=n(1,7),b=n(2,8),c=n(2,9);
+        return part(a+'/'+b+' ÷ '+c+'/5 ＝ ？',5*a,b*c,'除以分數要乘倒數，'+a+'/'+b+' × 5/'+c,[a*c,5*b,a]);
+      }],
+      // 整數星庭
+      ['負數的乘方',()=>{
+        const a=n(2,10),k=n(2,3),v=(-a)**k;
+        return item('(−'+a+') 的 '+k+' 次方是多少？',v,Array(k).fill('(−'+a+')').join(' × '),[-v,-a*k,a*k]);
+      }],
+      ['同底數的指數律',()=>{
+        const b=n(2,8),a=n(2,7),k=n(2,7);
+        return item(b+'^'+a+' × '+b+'^'+k+' ＝ '+b+'^x，求 x。',a+k,'同底數相乘，指數相加。x ＝ '+a+' ＋ '+k,[a*k,a-k,b]);
+      }],
+      ['整數四則混合',()=>{
+        const a=n(5,24),b=n(),c=n(),d=n();
+        return item(a+' − '+b+' × '+c+' ＋ '+d+' ＝ ？',a-b*c+d,'先乘後加減，'+a+' − '+b*c+' ＋ '+d,[(a-b)*c+d,a-b*c-d,a+b*c+d]);
+      }]
+    ],[
+      // 等式水道
+      ['二元式代入',()=>{
+        const a=n(),x=n(),y=n();
+        return item('x ＝ '+x+'、y ＝ '+y+'，求 '+a+'x − y。',a*x-y,'代入後先乘再減，'+a+' × '+x+' − '+y,[a*(x-y),a*x+y,x+y]);
+      }],
+      ['代入消去法',()=>{
+        const x=n(),a=n(1,6),total=2*x+a;
+        return item('x ＋ y ＝ '+total+'，y ＝ x ＋ '+a+'，求 x。',x,'代入得 2x ＋ '+a+' ＝ '+total+'，故 x ＝ ('+total+' − '+a+') ÷ 2',[2*x,x+a,total]);
+      }],
+      ['加減消去法',()=>{
+        const y=n(),x=y+n();
+        return item('x ＋ y ＝ '+(x+y)+'，x − y ＝ '+(x-y)+'，求 x。',x,'兩式相加消去 y，x ＝ ('+(x+y)+' ＋ '+(x-y)+') ÷ 2',[y,2*x,x-y]);
+      }],
+      // 坐標庭園
+      ['坐標平移',()=>{
+        const x=n(-8,8),y=n(-6,6),d=n();
+        return item('點 ('+x+', '+y+') 向左移 '+d+' 格，新的 x 坐標是多少？',x-d,'左移只改變 x 坐標，'+x+' − '+d,[x+d,y-d,y]);
+      }],
+      ['水平線段長',()=>{
+        const a=n(),b=n(),y=n(-5,5);
+        return item('A(−'+a+', '+y+') 與 B('+b+', '+y+') 的距離是多少？',a+b,'兩點同高，距離為 '+b+' − (−'+a+')',[Math.abs(b-a),a,b]);
+      }],
+      ['直線上的點',()=>{
+        const a=n(2,6),b=n(),x=n(-5,6);
+        return item('點 ('+x+', y) 在直線 '+a+'x ＋ y ＝ '+b+' 上，求 y。',b-a*x,'移項後 y ＝ '+b+' − '+a+' × '+signed(x),[b+a*x,a*x-b,b-x]);
+      }],
+      // 比例雲橋
+      ['比值',()=>{
+        const a=n(),b=n(),k=n(2,5);
+        return part(a*k+'：'+b*k+' 的比值是多少？',a,b,'前項除以後項，'+a*k+' ÷ '+b*k,[a*k,a+b,b]);
+      }],
+      ['正比例',()=>{
+        const a=n(2,6),b=a+n(),k=n();
+        return item('每本同價，'+a+' 本書共 '+a*k+' 元。'+b+' 本多少元？',b*k,'先算每本價格，'+a*k+' ÷ '+a+' × '+b,[a*k,k,b+k]);
+      }],
+      ['反比例',()=>{
+        const a=n(2,5),b=a+n(1,4),k=n(2,5);
+        return item('每人效率相同，'+a+' 人做 '+b*k+' 天完成。改成 '+b+' 人需幾天？',a*k,'工作量固定，天數為 '+a+' × '+b*k+' ÷ '+b,[b*k,b*k+1,k]);
+      }],
+      // 代數天廊
+      ['不超過的整數',()=>{
+        const a=n(),b=n(3,15);
+        return item('x ＋ '+a+' ≤ '+(a+b)+'，整數 x 最大是多少？',b,'兩邊同減 '+a+'，上限為 '+(a+b)+' − '+a,[b+1,b-1,b+2*a]);
+      }],
+      ['一次不等式',()=>{
+        const a=n(2,6),b=n(),x=n();
+        return item(a+'x ＋ '+b+' ＞ '+(x*a+b)+'，整數 x 最小是多少？',x+1,'移項再除以 '+a+' 得 x ＞ '+x+'，最小整數為 '+x+' ＋ 1',[x,x-1,a*x]);
+      }],
+      ['負係數不等式',()=>{
+        const a=n(2,7),x=n(2,12);
+        return item('−'+a+'x ≥ −'+a*x+'，整數 x 最大是多少？',x,'兩邊除以負數，不等號反向，x 的上限為 (−'+a*x+') ÷ (−'+a+')',[-x,x-1,x+1]);
+      }]
+    ],[
+      // 多項式長廊
+      ['和的平方',()=>{
+        const a=n(2,14);
+        return item('展開 (x ＋ '+a+')²，x 的係數是多少？',2*a,'一次項為 2 × x × '+a+'，係數為 2 × '+a,[a,a*a,-2*a]);
+      }],
+      ['合併同類項',()=>{
+        const a=n(2,13),b=n(2,11),c=n();
+        return item('化簡 '+a+'x² ＋ '+b+'x − '+c+'x²，x² 的係數是多少？',a-c,'只合併二次項，係數為 '+a+' − '+c,[a+b-c,a+c,b]);
+      }],
+      ['平方差速算',()=>{
+        const a=10*n(1,4),b=n(1,8);
+        return item((a+b)+' × '+(a-b)+' ＝ ？',a*a-b*b,'利用平方差，('+a+' ＋ '+b+')('+a+' − '+b+') ＝ '+a+'² − '+b+'²',[a*a+b*b,a*a-2*b,a*a]);
+      }],
+      // 根式岩殿
+      ['正平方根',()=>{
+        const x=n(3,20);
+        return item('√'+x*x+' ＝ ？',x,'因為 '+x+'² ＝ '+x*x+'，取非負平方根，√'+x*x,[-x,x*2]);
+      }],
+      ['根式化簡',()=>{
+        const x=n(2,9),a=pick([2,3,5,7]);
+        return item('√'+x*x*a+' ＝ □√'+a+'，求 □。',x,'提出平方因數，√('+x+'² × '+a+') ＝ '+x+'√'+a+'，故 □',[x*x,a,x*a]);
+      }],
+      ['同類根式加減',()=>{
+        const a=pick([2,3,5,7]),x=n(4,11),y=n(1,x-1);
+        return item(x+'√'+a+' − '+y+'√'+a+' ＝ □√'+a+'，求 □。',x-y,'根號內相同，係數相減，'+x+' − '+y,[x+y,x*y,a]);
+      }],
+      // 畢氏空園
+      ['直角三角形斜邊',()=>{
+        const [a,b,c]=triple();
+        return item('直角三角形兩股長 '+a+'、'+b+'，斜邊多長？',c,'斜邊長 ＝ √('+a+'² ＋ '+b+'²) ＝ √'+c*c,[a+b,b-a,b]);
+      }],
+      ['直角三角形求股',()=>{
+        const [a,b,c]=triple();
+        return item('直角三角形斜邊長 '+c+'，一股長 '+a+'，另一股多長？',b,'另一股長 ＝ √('+c+'² − '+a+'²) ＝ √'+b*b,[c-a,c+a,a]);
+      }],
+      ['坐標平面距離',()=>{
+        const [a,b,c]=triple(),x=n(),y=n();
+        return item('點 ('+x+', '+y+') 和 ('+(x+a)+', '+(y+b)+') 相距多少？',c,'水平距離 '+a+'，垂直距離 '+b+'，兩點距離為 √('+a+'² ＋ '+b+'²)',[a+b,b-a,b]);
+      }],
+      // 因式聖壇
+      ['提出公因式',()=>{
+        const a=n(),b=n();
+        return item(a+'x² ＋ '+a*b+'x ＝ '+a+'x(x ＋ □)，求 □。',b,'一次項除以公因式，'+a*b+' ÷ '+a,[a*b,a+b,a]);
+      }],
+      ['平方差分解',()=>{
+        const a=n(2,16);
+        return item('x² − '+a*a+' ＝ (x ＋ □)(x − □)，□ 是哪個正數？',a,'兩格填相同數值，□² ＝ '+a*a+'，所以 □ ＝ √'+a*a,[a*a,a*2]);
+      }],
+      ['十字交乘法',()=>{
+        const a=n(),b=n();
+        return item('x² ＋ '+(a+b)+'x ＋ '+a*b+' ＝ (x ＋ '+a+')(x ＋ □)，求 □。',b,'常數相乘得到 '+a*b+'，所以 □ ＝ '+a*b+' ÷ '+a,[a+b,a*b,a]);
+      }]
+    ],[
+      // 等差階梯
+      ['等差數列',()=>{
+        const a=n(),d=n(1,6),k=n(4,10);
+        return item('等差數列首項 '+a+'，公差 '+d+'，求第 '+k+' 項。',a+(k-1)*d,'從首項加 '+(k-1)+' 次公差，'+a+' ＋ '+(k-1)+' × '+d,[a+k*d,(k-1)*d,a+k]);
+      }],
+      ['等差級數',()=>{
+        const a=n(),d=n(1,5),k=n(4,10),b=a+d*(k-1);
+        return item('等差數列首項 '+a+'，末項 '+b+'，共 '+k+' 項，求總和。',(a+b)*k/2,'首末項和乘以項數再除以 2，('+a+' ＋ '+b+') × '+k+' ÷ 2',[a+b,(a+b)*k,(b-a)*k]);
+      }],
+      ['等比數列',()=>{
+        const a=n(),r=n(2,5),k=n(3,5);
+        return item('等比數列首項 '+a+'，公比 '+r+'，求第 '+k+' 項。',a*r**(k-1),'從首項乘 '+(k-1)+' 次公比，'+a+' × '+r+'^'+(k-1),[a+(k-1)*r,a*r**k,a*r]);
+      }],
+      // 函數機房
+      ['一次函數值',()=>{
+        const a=n(2,6),b=n(),x=n(-6,6);
+        return item('f(x) ＝ '+a+'x ＋ '+b+'，求 f('+x+')。',a*x+b,'把 x 換成 '+x+'，得 '+a+' × '+signed(x)+' ＋ '+b,[a*x-b,a+x+b,a*(x+b)]);
+      }],
+      ['直線的斜率',()=>{
+        const a=n(),x=n(),m=n(2,7);
+        return item('直線通過 (0, '+a+') 與 ('+x+', '+(a+m*x)+')，求斜率。',m,'縱坐標差除以橫坐標差，('+(a+m*x)+' − '+a+') ÷ '+x,[a,m*x,x]);
+      }],
+      ['求一次函數常數項',()=>{
+        const x=n(),a=n(),b=n(-7,7);
+        return item('y ＝ '+a+'x ＋ b 通過 ('+x+', '+(a*x+b)+')，求 b。',b,'代入已知點，b ＝ '+(a*x+b)+' − '+a+' × '+x,[a*x+b,a*x,-b]);
+      }],
+      // 三角雲海
+      ['三角形內角和',()=>{
+        const a=5*n(4,15),b=5*n(5,16);
+        return item('三角形兩內角為 '+a+'° 與 '+b+'°，第三角幾度？',180-a-b,'內角和為 180°，第三角的度數為 180 − '+a+' − '+b,[a+b,180-a,180-b]);
+      }],
+      ['三角形外角',()=>{
+        const a=5*n(5,16),b=5*n(4,15);
+        return item('三角形的一個外角與兩個不相鄰內角 '+a+'°、'+b+'° 對應，外角幾度？',a+b,'外角等於兩個不相鄰內角的和，度數為 '+a+' ＋ '+b,[180-a-b,180-a,180-b]);
+      }],
+      ['三角形邊長',()=>{
+        const a=n(3,12),b=n(3,14);
+        return item('三角形兩邊長 '+a+' 和 '+b+'，第三邊是整數，最長是多少？',a+b-1,'第三邊小於兩邊和，最大整數為 '+a+' ＋ '+b+' − 1',[a+b,Math.abs(a-b)+1,a+b+1]);
+      }],
+      // 四邊天台
+      ['平行線同側內角',()=>{
+        const a=5*n(5,30);
+        return item('兩平行線被截，其中一個內角為 '+a+'°，它的同側內角幾度？',180-a,'同側內角互補，度數為 180 − '+a,[a,Math.abs(90-a),180]);
+      }],
+      ['平行四邊形周長',()=>{
+        const a=n(3,15),b=n(2,12);
+        return item('平行四邊形相鄰邊長 '+a+' 和 '+b+'，求周長。',2*(a+b),'兩組對邊分別等長，周長為 2 × ('+a+' ＋ '+b+')',[a+b,a*b,2*a+b]);
+      }],
+      ['梯形面積',()=>{
+        const a=n(),b=a+n(),h=2*n(1,5);
+        return item('梯形上底 '+a+'、下底 '+b+'、高 '+h+'，求面積。',(a+b)*h/2,'兩底和乘高再除以 2，('+a+' ＋ '+b+') × '+h+' ÷ 2',[(a+b)*h,a*b,b*h]);
+      }]
+    ],[
+      // 相似鏡窟
+      ['相似形對應邊',()=>{
+        const a=n(),b=n(),k=n(2,6);
+        return item('兩圖形相似，甲乙邊長比 '+a+'：'+b+'。甲的一邊長 '+a*k+'，乙對應邊多長？',b*k,'每份長 '+k+'，所以乙對應邊為 '+k+' × '+b,[a*k,a*b,b]);
+      }],
+      ['相似形周長比',()=>{
+        const a=n(3,16),k=n(2,6);
+        return item('圖形周長為 '+a+'，各邊放大為原來的 '+k+' 倍，求新周長。',a*k,'周長與邊長同倍放大，'+a+' × '+k,[a+k,a*k*k,a]);
+      }],
+      ['相似形面積比',()=>{
+        const a=n(2,15),k=n(2,5);
+        return item('圖形面積為 '+a+'，各邊放大為原來的 '+k+' 倍，求新面積。',a*k*k,'面積比是邊長比的平方，'+a+' × '+k+'²',[a*k,a+k*k,a*a*k]);
+      }],
+      // 圓弧深井
+      ['圓周角',()=>{
+        const a=5*n(3,18);
+        return item('同一段弧的圓心角為 '+2*a+'°，圓周角幾度？',a,'圓周角是同弧圓心角的一半，度數為 '+2*a+' ÷ 2',[2*a,180-a]);
+      }],
+      ['弧長',()=>{
+        const k=pick([2,3,4,6]),a=n(2,10),r=k*a;
+        return item('半徑 '+r+'、圓心角 '+360/k+'° 的弧長是幾倍的 π？',2*a,'這段弧占全圓的 1/'+k+'，π 的倍數為 2 × '+r+' ÷ '+k,[r,2*r,a]);
+      }],
+      ['扇形面積',()=>{
+        const k=pick([2,3,4,6]),r=k*n(1,5);
+        return item('半徑 '+r+'、圓心角 '+360/k+'° 的扇形面積是幾倍的 π？',r*r/k,'扇形占全圓的 1/'+k+'，π 的倍數為 '+r+'² ÷ '+k,[r*r,2*r/k,r]);
+      }],
+      // 拋物雲環
+      ['二次函數值',()=>{
+        const a=n(2,5),b=n(),x=n(2,7);
+        return item('f(x) ＝ '+a+'x² ＋ '+b+'，求 f(−'+x+')。',a*x*x+b,'先平方再乘係數，'+a+' × (−'+x+')² ＋ '+b,[-a*x*x+b,a*x+b,a*x*x]);
+      }],
+      ['拋物線平移',()=>{
+        const a=n(),b=n();
+        return item('y ＝ (x − '+a+')² 的圖形向左平移 '+b+' 格，頂點的 x 坐標是多少？',a-b,'頂點原本的 x 坐標為 '+a+'，左移後為 '+a+' − '+b,[a+b,-a-b,b-a]);
+      }],
+      ['二次函數最小值',()=>{
+        const a=n(2,6),b=n(),k=n(1,12);
+        return item('y ＝ '+a+'(x ＋ '+b+')² − '+k+'，求 y 的最小值。',-k,'平方項最小為 0，最小值為 0 − '+k,[k,-b,a*b*b-k]);
+      }],
+      // 切線月庭
+      ['切線與半徑',()=>{
+        const a=n(2,16)*5;
+        return item('PA 在 A 點與圓 O 相切，∠APO ＝ '+a+'°，∠AOP 幾度？',90-a,'OA 垂直 PA，另外兩角互餘，度數為 90 − '+a,[a,180-a,90+a]);
+      }],
+      ['兩切線段等長',()=>{
+        const x=n(),b=n(),a=n(2,6);
+        return item('同一外點到同一圓的兩切線段長為 '+a+'x ＋ '+b+' 和 '+(a*x+b)+'，求 x。',x,'兩段等長，x ＝ ('+(a*x+b)+' − '+b+') ÷ '+a,[a*x,a*x+b,b]);
+      }],
+      ['切線長',()=>{
+        const [r,t,d]=triple();
+        return item('圓半徑為 '+r+'，外點到圓心距離為 '+d+'，求切線段長。',t,'半徑與切線垂直，切線段長為 √('+d+'² − '+r+'²)',[d-r,d+r,r]);
+      }]
+    ],[
+      // 資料書庫
+      ['算術平均數',()=>{
+        const a=n(5,18),d=n(1,4);
+        return item('求 '+[a-d,a,a+d].join('、')+' 的平均數。',a,'總和除以筆數，'+(3*a)+' ÷ 3',[a-d,a+d,3*a]);
+      }],
+      ['中位數',()=>{
+        const a=n(6,20),d=n(1,4),values=[a-d-1,a-d,a,a+d,a+d+3];
+        return item('求 '+shuffle(values.slice()).join('、')+' 的中位數。',a,'由小到大排列為 '+values.join('、')+'，第 3 筆',[a-d,a+d,a+d+3]);
+      }],
+      ['全距',()=>{
+        const a=n(2,14),b=a+n(5,18),values=[a,b,a+1,b-2];
+        return item('求 '+shuffle(values).join('、')+' 的全距。',b-a,'最大值減最小值，'+b+' − '+a,[a+b,b,a]);
+      }],
+      // 機率賭城
+      ['等可能機率',()=>{
+        const a=n(),b=n(),t=a+b;
+        return part('袋中有 '+a+' 顆紅球和 '+b+' 顆白球。每球等機會抽出，抽一顆是紅球的機率？',a,t,'紅球數除以總數，'+a+' ÷ ('+a+' ＋ '+b+')',[b,1,t],t);
+      }],
+      ['餘事件機率',()=>{
+        const t=n(6,16),a=n(1,t-2);
+        return part('抽中獎品的機率為 '+a+'/'+t+'，未中獎的機率是多少？',t-a,t,'總機率為 1，未中獎機率為 1 − '+a+'/'+t,[a,1,t],t);
+      }],
+      ['兩階段機率',()=>{
+        const a=n(2,6),b=n(2,6),t=a*b;
+        return part('兩個轉盤各有 '+a+'、'+b+' 個等大區塊，各有一格星號。各獨立轉一次，都停在星號的機率？',1,t,'獨立事件機率相乘，1/'+a+' × 1/'+b,[a,b,a+b],t);
+      }],
+      // 立體雲城
+      ['柱體的頂點數',()=>{
+        const a=n(3,14);
+        return item('一個 '+a+' 角柱共有幾個頂點？',a*2,'上下底面各有 '+a+' 個頂點，共 '+a+' × 2',[a+2,3*a,a]);
+      }],
+      ['長方體體積',()=>{
+        const a=n(),b=n(),c=n(2,6);
+        return item('長方體長 '+a+'、寬 '+b+'、高 '+c+'，求體積。',a*b*c,'長乘寬再乘高，'+a+' × '+b+' × '+c,[a+b+c,a*b,b*c]);
+      }],
+      ['正方體表面積',()=>{
+        const a=n(2,16);
+        return item('正方體邊長為 '+a+'，求表面積。',6*a*a,'六個相同正方形的面積和為 6 × '+a+'²',[a**3,6*a,a*a]);
+      }],
+      // 統計王座
+      ['相對次數',()=>{
+        const t=pick([10,20,25,50]),a=n(1,t-1),v=a*(100/t);
+        return item('共 '+t+' 票，甲得 '+a+' 票，得票率是多少？',v,'得票數除以總票數，'+a+' ÷ '+t+' × 100%',[100-v,a,t],x=>x+'%',0,100);
+      }],
+      ['加權平均數',()=>{
+        const a=n(4,15),d=n(1,4);
+        return item('三次得分中，'+a+' 分有 2 次，'+(a+3*d)+' 分有 1 次，平均幾分？',a+d,'各分數乘次數後相加，再除以總次數，('+a+' × 2 ＋ '+(a+3*d)+') ÷ 3',[a,a+3*d,3*(a+d)]);
+      }],
+      ['平均數反推',()=>{
+        const a=n(6,19),d=n(1,5),b=a+d,c=a+1;
+        return item('三個數的平均是 '+a+'，其中兩數為 '+b+' 和 '+c+'，第三個數是多少？',3*a-b-c,'總和減去已知兩數，'+a+' × 3 − '+b+' − '+c,[a,b,c]);
+      }]
+    ]
+  ];
+
+  // 每層保留最近四題，避免短時間內同題連發。重抽次數設上限。
+  const recent=new Map();
+  const unit=(zi,fi)=>course[zi][fi][0];
+  function make(zi,fi){
+    const [tag,generate]=course[zi][fi],prior=recent.get(tag)||[];
+    let next;
+    for(let i=0;i<24;i++){
+      next=generate();
+      if(!prior.includes(next.q))break;
+    }
+    recent.set(tag,[next.q,...prior].slice(0,4));
+    return {...next,tag,v:zi+1,tier:1};
+  }
+  return Object.freeze({make,unit});
+})();
+
+</script>
 <script>// 地城的本機題、複習與伺服器試煉共用同一套選答介面。
 function dqMath(value){
   // 題庫只需要換行、強調及上標。先跳脫，避免選項中的引號、比較符號變成 HTML。
@@ -4559,10 +4997,11 @@ function dqEmblem(kind){
 }
 function dqFrame(q,title,badge,body,mode='book'){
   const diagram=q.fig?'<div class="dq-figure">'+q.fig+'</div>':'';
+  const topic=q.floorUnit&&q.sceneProfile!=='practice'?'<div class="drill-unit">'+(fl+1)+'F　'+hesc(q.tag)+'</div>':'';
   return '<section class="dq-panel dq-'+mode+'" aria-labelledby="dq-title">'+
     '<div class="dq-head">'+dqEmblem(mode)+'<strong id="dq-title">'+hesc(title)+'</strong>'+
     '<span class="dq-rule"></span><span class="dq-badge">'+hesc(badge)+'</span></div>'+
-    '<div class="dq-layout"><div class="dq-left"><div class="dq-question">'+dqMath(q.q)+'</div>'+diagram+
+    '<div class="dq-layout"><div class="dq-left">'+topic+'<div class="dq-question">'+dqMath(q.q)+'</div>'+diagram+
     '</div><div class="dq-right">'+body+'</div></div></section>';
 }
 function dqOpen(html,cb,pick){
@@ -4965,6 +5404,7 @@ function rememberTrapQuestion(q){
 }
 
 function chooseTrapQuestion(T){
+  if(!classroomBankActive())return {q:floorArithmetic('trap'),course:true};
   const forceCourse=classroomBankActive();
   for(let i=0;i<8;i++){
     const useCourse=forceCourse||Math.random()<.6;
@@ -6136,14 +6576,14 @@ function doorPuzzle(){
     const q=dungeonSceneQuestion('challenge',null)||dungeonActionQuestion(null);
     if(q)q.sceneProfile=q.sceneProfile||'challenge';
     quizAsk(q,ok=>{
-      if(ok){S.key=true;fbMarkDoor();updBar();toast('答對！封印解除，門開了',2000);}
+      if(ok){S.key=true;fbMarkDoor();toast('答對！封印解除，門開了',2000);updBar();}
       else toast('答錯了，封印門仍然關閉',1800);
       backToDungeon();
     },dungeonActionLabel('封印門複習'));
     return;
   }
   stepPuzzleAsk(ok=>{
-    if(ok){ S.key=true; fbMarkDoor(); updBar(); toast('封印解除！門開了',2000); }
+    if(ok){ S.key=true; fbMarkDoor(); toast('封印解除！門開了',2000); updBar(); }
     else toast('符文沒有反應…再試一次',1600);
     backToDungeon();
   },'封印門');
@@ -6444,6 +6884,32 @@ function classroomBankActive(){
   return !!(classroomLaunch&&Array.isArray(classroomLaunch.questionBank)&&classroomLaunch.questionBank.length&&Array.isArray(QBANK)&&QBANK.length);
 }
 
+function floorArithmetic(scene){
+  return {...FloorDrills.make(S.zone||0,fl),floorUnit:true,sceneProfile:scene};
+}
+
+// 自主練習不發放獎勵，也不動用村莊試煉、教師作業或作答紀錄。
+$('floorTag').onclick=()=>{
+  if(!running||busy||restSave||bigMapOn||encounterLocked())return;
+  if(DungeonClimb.active())DungeonClimb.stop();
+  running=false;
+  function next(){
+    const q=floorArithmetic('practice');
+    showDungeonQuiz(q,(fl+1)+'F '+q.tag,idx=>{
+      showDungeonResult(q,dqMatches(q,idx),idx,backToDungeon,{badge:q.tag,next:'返回迷宮'});
+      const again=document.createElement('button');
+      again.className='dq-next';again.id='drillAgain';again.textContent='再練一題';
+      again.onclick=e=>{e.stopPropagation();next();};
+      $('ok').after(again);
+    },{badge:'自主練習'});
+    const exit=document.createElement('button');
+    exit.className='drill-return';exit.textContent='返回迷宮';
+    exit.onclick=e=>{e.stopPropagation();backToDungeon();};
+    $('veilCard').querySelector('.dq-head').appendChild(exit);
+  }
+  next();
+};
+
 function dungeonSceneBankQuestion(scene){
   const picked=Number(volPick),zone=typeof zoneOf==='function'?zoneOf():null;
   const want=Number.isFinite(picked)&&picked>=1?picked:Number(zone&&zone.vol)||Number(classroomLaunch&&classroomLaunch.volume)||1;
@@ -6456,6 +6922,7 @@ function dungeonSceneBankQuestion(scene){
 function dungeonSceneQuestion(scene,fallback){if(lgDeck.length)return lgQuestion(scene);
   const fromBank=classroomBankActive()?dungeonSceneBankQuestion(scene):null;
   if(fromBank)return fromBank;
+  if(!classroomBankActive())return floorArithmetic(scene);
   const q=typeof fallback==='function'?fallback():fallback;
   return q?visualizeGeometryQuestion(Object.assign({},q,{sceneProfile:scene})):null;
 }
@@ -6466,6 +6933,7 @@ function dungeonActionQuestion(fallback){if(lgDeck.length)return lgQuestion();
     const q=nextFromBank(want)||nextFromBank(Number(classroomLaunch.volume)||1);
     if(q)return q;
   }
+  if(!classroomBankActive())return floorArithmetic('action');
   const q=typeof fallback==='function'?fallback():fallback;
   return q?visualizeGeometryQuestion(q):null;
 }
@@ -6475,9 +6943,7 @@ function dungeonActionLabel(name){return name+(classroomBankActive()?' · 教師
 function mediumFacilityQuestion(){if(lgDeck.length)return lgQuestion('facility');
   /* 教師指定章節永遠優先；自由探索才暫時鎖定標準（中）難度。 */
   if(classroomBankActive())return dungeonSceneQuestion('facility',null)||dungeonActionQuestion(null);
-  const old=forceTier;forceTier=2;
-  let q=null;try{q=pickQ(Number((zoneOf()||{}).vol)||1);if(q){q.tier=2;q.sceneProfile='facility';}}finally{forceTier=old;}
-  return q;
+  return floorArithmetic('facility');
 }
 
 function facilityGate(pr,label,open){
@@ -6724,11 +7190,12 @@ function monsterLab(){
     <div class="rank">收藏 ${S.monsterDex.length} 種　・　路線 ${S.fusionBook.length}/${FUSION_RECIPES.length}　・　地城金幣 ${S.gold}</div>
     <div class="lab-grid">
       <button id="labFuse">怪物合成<small>可合成 ${ready.length} 組 · 每次 20 金幣</small></button>
-      <button id="labTree">七階合成樹<small>查看配方與缺少的素材</small></button>
+      <button id="labTree">七階合成樹<small>搜配方、查素材出處</small></button>
       <button id="labTeam">編隊與培育<small>同行 ${S.followers.length}/5 · 點能力培育性格</small></button>
       <button id="labDex">怪物圖鑑<small>查看物種與技能</small></button>
     </div>
     <div class="desc">${S.monsterDex.length?'研究所與地城共用這台裝置的夥伴和合成紀錄。':'進入地城戰鬥，勝利後有機會收服第一隻夥伴。'}<br>各區 5F、11F 找綠色「合」神殿，答對題目免金幣，第七階限定在神殿合成。</div>
+    <div class="lab-secret-hint">★ 星紋密室 · 各區 2F、8F 拿到鑰匙或解封後，跟著小地圖上的紫星走。解謎可補素材或領 20 金幣。</div>
     <button class="go" id="labExit">返回入口</button>`,null,el=>{
     const action={labFuse:()=>beastShrineScreen({lab:true}),labTree:()=>fusionBookScreen({hub:true}),labTeam:companionScreen,labDex:()=>petCodexScreen(),labExit:()=>{villageLab=false;introScreen()}}[el.closest('button')?.id];
     if(!action)return false;
@@ -6877,7 +7344,19 @@ function beastShrineScreen(pr,msg=''){
   const owned=S.monsterDex.filter(k=>ingredients.has(k)).sort((a,b)=>monsterTier(b)-monsterTier(a));
   const rec=currentFusionRecipe(),already=rec&&S.monsterDex.includes(rec.result);
   const pick=k=>{const d=k?companionDef(k):null;return `<div class="fusion-pick">${d?`<div>${d.ic}<b>${hesc(d.n)}</b><small>${hesc(FUSION_TIER_LABEL[d.tier])}</small></div>`:'選擇怪物'}</div>`;};
-  const rows=owned.map(k=>{const d=companionDef(k),on=monsterFusionSel.includes(k);return `<div class="comp-row${on?' fusion-selected':''}" data-fusion-kind="${hesc(k)}"><div class="ci">${d.ic}</div><div><b>${hesc(d.n)}</b><span>${hesc(FUSION_TIER_LABEL[d.tier])}・${hesc(d.detail)}</span></div><em>${on?'已選':'選擇'}</em></div>`;}).join('');
+  const matches=new Map();
+  if(monsterFusionSel.length===1){
+    for(const k of owned){
+      const pair=FUSION_BY_PAIR.get(fusionPairKey(monsterFusionSel[0],k));
+      if(pair&&!S.monsterDex.includes(pair.result))matches.set(k,pair);
+    }
+    owned.sort((a,b)=>Number(matches.has(b))-Number(matches.has(a)));
+  }
+  const rows=owned.map(k=>{
+    const d=companionDef(k),on=monsterFusionSel.includes(k),pair=matches.get(k);
+    const hint=pair?'可合成 '+FOES[pair.result].n+(pr?.lab&&pair.tier===7?'（限神殿）':''):FUSION_TIER_LABEL[d.tier]+'・'+d.detail;
+    return `<div class="comp-row${on?' fusion-selected':pair?' fusion-match':''}" data-fusion-kind="${hesc(k)}"><div class="ci">${d.ic}</div><div><b>${hesc(d.n)}</b><span>${hesc(hint)}</span></div><em>${on?'已選':pair?'配對':'選擇'}</em></div>`;
+  }).join('');
   const topTier=Math.max(1,...S.monsterDex.map(monsterTier));
   overlay(`<div class="kicker">BEAST SHRINE</div><h1>🧬 ${pr?.lab?"研究所合成台":"怪物神殿"}</h1>
     <div class="rank">${pr?.lab?"每次 20 地城金幣 · 持有 "+S.gold+" · 七階限神殿":"答題通過 · 免金幣"}</div><div class="rank">最高 ${hesc(FUSION_TIER_LABEL[topTier])}・已使用路線 ${S.fusionBook.length}/${FUSION_RECIPES.length}</div>
@@ -6885,12 +7364,14 @@ function beastShrineScreen(pr,msg=''){
     <div class="desc">選擇兩種<b>同一階、不同物種</b>的怪物逐階融合。低階物種可供多條高階路線利用；同一對素材的正反順序只登記一次。融合後素材消失。</div>
     <div class="fusion-picks">${pick(monsterFusionSel[0])}<div class="fusion-plus">＋</div>${pick(monsterFusionSel[1])}</div>
     ${rec?`<div class="fusion-preview"><b>咦？好像有新的寵物誕生！</b><br>${hesc(FUSION_TIER_LABEL[rec.tier])}${rec.alternate?'・替代路線':''}：🧬 ${hesc(FOES[rec.result].n)}${already?'（已擁有，不能重複融合）':''}</div>`:monsterFusionSel.length===2?'<div class="desc" style="color:#ff9a8a;text-align:center">必須選擇合成樹中同一階的指定配對。</div>':''}
+    ${monsterFusionSel.length===1?`<button type="button" id="fusionFind">${matches.size?'可配對 '+matches.size+' 隻，已置頂':'目前沒有可配對的夥伴'} · 查看相關配方</button>`:''}
     <div class="comp-list">${rows||'<div class="pempty">尚未收服可作為融合素材的怪物。</div>'}</div>
     <button class="go" id="fusionDo"${fusionBlock(rec,pr?.lab)?' disabled style="filter:grayscale(1);opacity:.45"':''}>${rec? hesc(fusionBlock(rec,pr?.lab))||"開始融合":"開始融合"}</button>
     <button class="go" id="fusionBook">📜 查看完整合成表</button>
     <button class="go" id="beastLeave" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">${pr?.lab?"返回研究所":"離開神殿"}</button>`,null,el=>{
       if(el.id==='beastLeave'){monsterFusionSel=[];if(pr?.lab)setTimeout(monsterLab,10);else backToDungeon();return true;}
       if(el.id==='fusionBook'){setTimeout(()=>fusionBookScreen(pr),10);return true;}
+      if(el.id==='fusionFind'){fusionBookScreen(pr,'all',FOES[monsterFusionSel[0]].n);return false;}
       if(el.id==='fusionDo'&&rec&&!already){setTimeout(()=>fusionConfirm(rec,pr),10);return true;}
       const row=el.closest('[data-fusion-kind]');if(!row)return false;
       const k=row.dataset.fusionKind,at=monsterFusionSel.indexOf(k);
@@ -6901,45 +7382,90 @@ function beastShrineScreen(pr,msg=''){
     });
 }
 
-function fusionBookScreen(pr,filter='all'){
+function fusionIngredientSource(k){
+  const region=FLOOR_MONSTER_LOOK[k]?.region;
+  if(Number.isInteger(region)){
+    // loadFloor 每三層擴充一次可遭遇的區域生態群。
+    const index=REGION_MONSTERS[region].findIndex(o=>o.k===k);
+    const floor=1+3*Math.max(0,Math.floor((index-2)/2));
+    return ZONES[region].n+' '+floor+'F 起';
+  }
+  const zone=ZONES.find(z=>z.squads.some(s=>SQUADS[s]?.icon===k));
+  return zone?.n||'地城探索';
+}
+
+function fusionBookScreen(pr,filter='all',initialQuery=''){
   cleanCompanions();
   const lab=!!(pr?.hub||pr?.lab),viewer=!!pr?.team;
+  const history=[],owned=new Set(S.monsterDex),results=new Set(FUSION_RECIPES.map(r=>r.result));
   const routes=FUSION_RECIPES.map((rec,index)=>{
-    const missing=[rec.a,rec.b].filter(k=>!S.monsterDex.includes(k));
-    return {rec,index,missing,done:S.fusionBook.includes(rec.key),block:fusionBlock(rec,lab)};
+    const missing=[rec.a,rec.b].filter(k=>!owned.has(k));
+    const search=[rec.result,rec.a,rec.b].map(k=>FOES[k].n).join(' ').toLowerCase();
+    return {rec,index,search,missing,done:S.fusionBook.includes(rec.key),block:fusionBlock(rec,lab)};
   });
   const filters=[
     ['all','全部',()=>true],
     ['ready','素材齊全',x=>!x.missing.length],
-    ['near','缺一隻',x=>x.missing.length===1&&!S.monsterDex.includes(x.rec.result)],
+    ['near','缺一隻',x=>x.missing.length===1&&!owned.has(x.rec.result)],
     ['done','已合成',x=>x.done]
   ];
-  const tabs=filters.map(([id,label,match])=>`<button type="button" data-book-filter="${id}" aria-pressed="${id===filter}">${label} ${routes.filter(match).length}</button>`).join('');
-  const visible=routes.filter(filters.find(f=>f[0]===filter)[2]);
-  const blocks=[];
-  for(let tier=2;tier<=7;tier++){
-    const group=visible.filter(x=>x.rec.tier===tier);
-    if(!group.length)continue;
-    const rows=group.map(({rec,index,done,block})=>{
-      const result=companionDef(rec.result);
-      const ingredient=k=>`<span class="${S.monsterDex.includes(k)?'owned':'missing'}">${S.monsterDex.includes(k)?'✓ ':'缺 '}${hesc(FOES[k].n)}</span>`;
-      const action=block?hesc(block):viewer?'前往研究所或神殿':`<button type="button" data-fill-recipe="${index}">帶入合成台</button>`;
-      return `<div class="recipe-row${done?' done':''}${rec.alternate?' alt':''}">
-        <img class="fusion-mon-art" loading="lazy" src="${petCardArtData(rec.result)}" alt="">
-        <div><b>${hesc(result.n)}${done?' · 已合成':''}${rec.alternate?' · 替代':''}</b>
-        <span>${hesc(result.detail)}</span></div>
-        <div class="ingredients">${ingredient(rec.a)} ＋ ${ingredient(rec.b)}</div>
-        <em>${action}</em></div>`;
-    }).join('');
-    blocks.push(`<section class="fusion-tier-block tier-${tier}"><div class="fusion-tier-head">${hesc(FUSION_TIER_LABEL[tier])}<span>${group.length} 條路線</span></div><div class="fusion-tier-nodes">${rows}</div></section>`);
-  }
+  const ingredient=k=>{
+    const name=hesc(FOES[k].n);
+    if(owned.has(k))return `<span class="owned">✓ ${name}${S.followers.includes(k)?' · 同行中':''}</span>`;
+    if(results.has(k))return `<button type="button" data-book-source="${hesc(k)}">缺 ${name}<strong>查配方 ›</strong></button>`;
+    return `<span class="missing">缺 ${name}<small>${hesc(fusionIngredientSource(k))} · 戰後收服</small></span>`;
+  };
+  const row=x=>{
+    if(x.html)return x.html;
+    const {rec,index,done,block,missing}=x,result=companionDef(rec.result);
+    const action=block?(missing.length&&!owned.has(rec.result)?'':hesc(block)):viewer?'前往研究所或神殿':`<button type="button" data-fill-recipe="${index}">帶入合成台</button>`;
+    return x.html=`<div class="recipe-row${done?' done':''}${rec.alternate?' alt':''}">
+      <img class="fusion-mon-art" loading="lazy" src="${petCardArtData(rec.result)}" alt="">
+      <div><b>${hesc(result.n)}${done?' · 已合成':''}${rec.alternate?' · 替代':''}</b>
+      <span>${hesc(result.detail)}</span></div>
+      <div class="ingredients">${ingredient(rec.a)}${ingredient(rec.b)}</div>
+      ${action?`<em>${action}</em>`:''}</div>`;
+  };
+  let source='';
+  const render=(scroll=0)=>{
+    const terms=input.value.trim().toLowerCase().split(/\s+/);
+    const found=routes.filter(x=>source?x.rec.result===source:terms.every(t=>x.search.includes(t)));
+    const visible=found.filter(filters.find(f=>f[0]===filter)[2]);
+    for(const [id,label,match] of filters){
+      const button=tabs.querySelector(`[data-book-filter="${id}"]`);
+      button.setAttribute('aria-pressed',String(id===filter));
+      button.textContent=label+' '+found.filter(match).length;
+    }
+    const blocks=[];
+    for(let tier=2;tier<=7;tier++){
+      const group=visible.filter(x=>x.rec.tier===tier);
+      if(group.length)blocks.push(`<section class="fusion-tier-block tier-${tier}"><div class="fusion-tier-head">${hesc(FUSION_TIER_LABEL[tier])}<span>${group.length} 條路線</span></div><div class="fusion-tier-nodes">${group.map(row).join('')}</div></section>`);
+    }
+    tree.innerHTML=blocks.join('')||`<div class="desc">${found.length?'這個分類沒有符合的配方，請切換到「全部」。':'查無配方，請換一個怪物名稱。'}</div>`;
+    tree.scrollTop=scroll;
+    input.readOnly=!!source;
+    $('bookReset').textContent=source?'← 上一層':'清除';
+    $('bookReset').disabled=!source&&!input.value;
+  };
   overlay(`<div class="kicker">怪物研究所 · ${S.fusionBook.length} / ${routes.length}</div><h1>🌳 七階怪物合成樹</h1>
-    <div class="book-tabs">${tabs}</div>
+    <div class="book-search"><input id="bookQuery" type="search" aria-label="搜尋成品或素材" placeholder="搜尋成品或素材" maxlength="60" autocomplete="off"><button type="button" id="bookReset">清除</button></div>
+    <div class="book-tabs">${filters.map(([id])=>`<button type="button" data-book-filter="${id}"></button>`).join('')}</div>
     <div class="book-note">${viewer?'探索中可查看配方。到 5F、11F 神殿答題合成。':lab?'每次 20 地城金幣 · 持有 '+S.gold+' · 第七階限神殿':'神殿合成免金幣'}　確認融合才會消耗兩隻素材。</div>
-    <div class="fusion-tree">${blocks.join('')||'<div class="desc">這一頁還沒有配方。挑選「全部」看看可以收服哪些素材。</div>'}</div>
+    <div class="fusion-tree"></div>
     <button class="go" id="fusionBack">${viewer?'返回夥伴':pr?.hub?'返回研究所':lab?'返回合成台':'返回怪物神殿'}</button>`,null,el=>{
     const tab=el.closest('[data-book-filter]');
-    if(tab){fusionBookScreen(pr,tab.dataset.bookFilter);return false;}
+    if(tab){filter=tab.dataset.bookFilter;render();return false;}
+    const jump=el.closest('[data-book-source]');
+    if(jump){
+      history.push({source,filter,query:input.value,scroll:tree.scrollTop});
+      source=jump.dataset.bookSource;filter='all';input.value='製作 '+FOES[source].n;
+      render();$('bookReset').focus({preventScroll:true});return false;
+    }
+    if(el.id==='bookReset'){
+      const prev=history.pop();
+      source=prev?.source||'';input.value=prev?.query||'';filter=prev?.filter||filter;
+      render(prev?.scroll);return false;
+    }
     const fill=el.closest('[data-fill-recipe]');
     if(fill&&!viewer){
       const rec=FUSION_RECIPES[Number(fill.dataset.fillRecipe)];
@@ -6951,6 +7477,12 @@ function fusionBookScreen(pr,filter='all'){
     if(el.id==='fusionBack'){setTimeout(viewer?companionScreen:pr?.hub?monsterLab:()=>beastShrineScreen(pr),10);return true;}
     return false;
   });
+  const card=$('veilCard'),input=$('bookQuery'),tabs=card.querySelector('.book-tabs'),tree=card.querySelector('.fusion-tree');
+  input.value=initialQuery;
+  input.onkeydown=e=>e.stopPropagation();
+  input.oninput=()=>render();
+  card.scrollTop=0;
+  render();
 }
 function petCodexScreen(filter='all'){
   cleanCompanions();filter=String(filter||'all');const owned=new Set(S.monsterDex||[]),defeated=new Set(S.meta.defeatedMonsters||[]),preview=monsterCodexPreviewMode();
@@ -7830,6 +8362,130 @@ return {raster,roster};
 })();
 
 </script>
+<script>// 星門用原有存檔的 meta 紀錄每區各層領獎狀態。迷宮快照只保留在本次探索。
+const StarRoom=(()=>{
+  const key=()=>(S.zone||0)+':'+fl;
+  const claimed=()=>!!S.meta?.starRooms?.[key()];
+  function reveal(){
+    const gate=props.find(p=>p.t==='stargate');
+    if(!gate||gate.alive||claimed())return;
+    gate.alive=1;
+    toast('封印解除！地圖上的紫色 ★ 是星門',3000);
+  }
+  function puzzle(){
+    const deep=fl===7,answer=2+rand(7),a=2+rand(4),b=1+rand(6),c=a*answer+b;
+    const values=shuffle([answer,answer-1,answer+1]);
+    return {name:deep?'星紋密室・天秤':'星紋密室・星階',answer,values,
+      question:deep?a+' × □ ＋ '+b+' ＝ '+c:'□ ＋ '+b+' ＝ '+(answer+b),
+      clue:deep?'先從 '+c+' 減去 '+b+'，再除以 '+a+'。':'從 '+(answer+b)+' 往回數 '+b+' 格。',
+      layout:deep?['WWWWWWWWW','WW.....WW','W...2...W','W.W...W.W','W.1...3.W','W.......W','WW.....WW','WE......W','WWWWWWWWW']:
+        ['WWWWWWWWW','W.......W','W.1.2.3.W','W.......W','WW.....WW','W.......W','W.W...W.W','W......EW','WWWWWWWWW']};
+  }
+  function offer(gate){
+    if(restSave||!S.key||claimed()||!gate.alive)return;
+    $('toast').classList.remove('on');
+    running=false;
+    const star=gate.puzzle||(gate.puzzle=puzzle());
+    overlay('<div class="star-panel"><div class="star-head">★　'+zoneOf().n+'　／　'+(fl+1)+'F</div><h1>'+star.name+'</h1>'+
+      '<div class="star-sky"><canvas width="32" height="32" id="starPortal"></canvas></div>'+
+      '<p class="star-sum">'+star.question+'</p><p>走到正確數字的水晶。答錯可重試。<br>解開後選一隻合成素材或 20 金幣。</p>'+
+      '<div class="star-actions"><button id="starStay">先留在迷宮</button><button id="starEnter">進入密室</button></div></div>',null,el=>{
+      if(el.id==='starStay'){backToDungeon();return true;}
+      if(el.id!=='starEnter')return false;
+      enterRest(star);return true;
+    });
+    $('starPortal').getContext('2d').drawImage(artOf('p','stargate',0).lv[0],0,0);
+    $('starEnter').focus({preventScroll:true});
+  }
+  // 優先補齊只有一種缺料的配方，再挑同區域的素材。不抽已擁有或不能合成的一階怪。
+  function prizes(){
+    const owned=new Set(S.monsterDex),choices=new Map();
+    for(const rec of FUSION_RECIPES){
+      if(rec.tier!==2||owned.has(rec.result))continue;
+      for(const id of [rec.a,rec.b]){
+        if(owned.has(id))continue;
+        const partner=id===rec.a?rec.b:rec.a;
+        const ready=owned.has(partner),local=FLOOR_MONSTER_LOOK[id]?.region===(S.zone||0);
+        const score=(ready?10:0)+(local?2:0);
+        if(!choices.has(id)||choices.get(id).score<score)choices.set(id,{id,score,ready,result:rec.result,partner});
+      }
+    }
+    return [...choices.values()].sort((a,b)=>b.score-a.score).slice(0,3);
+  }
+  function step(stone){
+    const star=restSave?.star;
+    if(!star||star.taken||claimed())return;
+    running=false;
+    if(stone.value!==star.answer){
+      overlay('<div class="star-head">星紋密室</div><h1>'+stone.value+' 沒有點亮星紋</h1><div class="star-sum">'+star.question+'</div>'+
+      '<div class="desc">'+star.clue+'<br>再走到另一顆水晶，不扣生命。</div><button class="go" id="ok">再試一次</button>',backToDungeon);
+      return;
+    }
+    const options=prizes();
+    const cards=options.map(({id,ready,result,partner})=>
+      '<button data-star-pet="'+id+'"><img alt="" src="'+petCardArtData(id)+'"><span><b>'+hesc(FOES[id].n)+'</b>'+
+      '<small>'+(ready?'素材齊全':'再找 '+hesc(FOES[partner].n))+' → '+hesc(FOES[result].n)+'</small></span></button>').join('');
+    overlay('<div class="star-panel"><div class="star-head">★　'+star.question.replace('□',star.answer)+'　★</div><h1>星紋點亮了</h1>'+
+      '<p>每座密室限領一份。'+(options.length?(S.followers.length>=MAX_FOLLOWERS?'新夥伴會在圖鑑待命。':'新夥伴會加入同行。'):'已無缺少的一階合成素材。')+'</p>'+
+      '<div class="star-prizes">'+cards+'<button id="starGold">◉　領取 20 地城金幣</button></div></div>',null,el=>{
+      const btn=el.closest('button');
+      if(!btn||star!==restSave?.star||star.taken||claimed())return false;
+      const id=btn.dataset.starPet;
+      if(btn.id!=='starGold'&&(!options.some(o=>o.id===id)||S.monsterDex.includes(id)))return false;
+      star.taken=true;
+      S.meta.starRooms=S.meta.starRooms||{};
+      S.meta.starRooms[key()]=1;
+      restSave.props.find(p=>p.t==='stargate').alive=0;
+      props.forEach(p=>{if(p.t==='starstone')p.alive=0;});
+      if(id)acceptCompanion(id);
+      else{S.gold+=20;saveChar();updBar();}
+      overlay('<div class="star-head">星紋密室　／　已領取</div><h1>'+(id?hesc(FOES[id].n)+' 加入！':'金幣 ＋20')+'</h1>'+
+        '<div class="desc">'+(id?'可在研究所查詢牠的合成配方。':'可在研究所支付一次合成費用。')+'<br>走到綠色「出」回到原樓層。</div><button class="go" id="ok">繼續探索</button>',backToDungeon);
+      return true;
+    });
+  }
+  function hint(){
+    const star=restSave.star;
+    return star.taken?'走到綠色「出」返回':star.question+'　走向正解';
+  }
+  function paint(R,kind){
+    const gate=kind==='stargate';
+    R(2,28,28,3,'#201638');R(4,26,24,3,'#7251bb');R(6,25,20,2,'#d7b5ff');
+    if(gate){
+      R(6,9,20,16,'#271857');R(9,5,14,20,'#3a247c');R(11,8,10,17,'#5339aa');
+      for(const x of [4,23]){
+        R(x,8,5,17,'#463284');R(x+1,9,2,15,'#b18bff');R(x-1,7,7,3,'#ffd575');
+        R(x-1,22,7,3,'#906edf');R(x+1,4,2,3,'#ffefa4');
+      }
+      R(8,4,16,4,'#906edf');R(11,2,10,3,'#dabfff');R(14,1,4,6,'#ffcf60');
+    }else{
+      R(9,21,14,4,'#503880');R(11,19,10,3,'#ae87ff');
+      for(let i=0;i<9;i++){
+        const w=Math.min(i+1,7);
+        R(16-w,1+i,w*2,18-2*i,'#7454ff');R(16-w,1+i,w,18-2*i,'#c5a1ff');
+      }
+    }
+    const y=gate?16:10;
+    R(15,y-5,2,11,'#ffdd70');R(11,y-1,10,3,'#ffd161');R(14,y-2,4,5,'#fffdcf');
+    R(1,15,2,2,'#8ff5ff');R(29,10,2,2,'#ffe377');R(25,1,1,1,'white');
+  }
+  function mark(g,x,y,r,value){
+    g.save();g.translate(Math.round(x),Math.round(y));
+    g.fillStyle=value==='出'?'#094941':'#382262';g.strokeStyle=value==='出'?'#80ffd0':'#dfa4ff';g.lineWidth=1.5;
+    g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();g.stroke();
+    g.fillStyle='#fff5b9';g.textAlign='center';g.textBaseline='middle';g.font='bold '+Math.round(r*1.5)+'px sans-serif';g.fillText(String(value),0,.5);g.restore();
+  }
+  function markMap(g,s,ox,oy,mini){
+    for(const p of props){
+      if(!p.alive)continue;
+      const value=p.t==='stargate'?'★':p.t==='starstone'?p.value:restSave?.star&&p.t==='restout'?'出':null;
+      if(value!==null)mark(g,ox+(p.x+.5)*s,oy+(p.y+.5)*s,mini?7:Math.max(10,s*.48),value);
+    }
+  }
+  return {claimed,reveal,offer,step,paint,mark,markMap,hint};
+})();
+
+</script>
 <script>/*
  * math-dungeon-gameplay：樓層、移動、戰鬥、卡牌、怪物動畫、掉落、結算與主選單控制器。
  * 本檔沿用 classic script 全域依賴，必須在資料模組之後、math-dungeon 相容 runtime 之前載入。
@@ -8072,6 +8728,7 @@ function hiddenTeacherVictory(){
 }
 
 function loadFloor(i){
+  restSave=null;
   activeScout=null;
   const Z=zoneOf();
   fl=i;
@@ -8134,6 +8791,9 @@ function loadFloor(i){
      神殿 3/9F、融合工坊 4/10F、隱藏房入口 6/11F。 */
   const facilityFloors={shrine:[2,8],forge:[3,9],beastshrine:[4,10],numline:[5,10]};
   props=props.filter(p=>!facilityFloors[p.t]||facilityFloors[p.t].includes(i));
+  // 2F、8F 使用其他樓層為數線門保留的角落，解封後才現形。
+  if((i===1||i===7)&&spots.numline&&!StarRoom.claimed())
+    props.push({t:'stargate',x:spots.numline[0],y:spots.numline[1],alive:0});
   // 每層只有一座升級神殿；本輪已使用過就不再生成。
   const usedShrine=(S.shrineUses||{})[(S.zone||0)+':'+fl];
   if(usedShrine)props.forEach(p=>{if(p.t==='shrine')p.alive=0;});
@@ -8218,12 +8878,13 @@ function loadFloor(i){
   seen=Array.from({length:MSZ},()=>new Uint8Array(MSZ));
   P.x=start[0];P.y=start[1];P.ax=P.x;P.ay=P.y;P.dir=rand(4);
   P.ang=P.dir*Math.PI/2;P.aang=P.ang;
-  turnNo=0;$('floorTag').textContent=(i+1)+'F・'+actName;
+  turnNo=0;$('floorTag').textContent=(i+1)+'F 練習';
+  $('floorTag').title=(i+1)+'F・'+actName+'　'+FloorDrills.unit(S.zone||0,i);
   S.key=false;                       // 每層都要重新找鑰匙
   spawnRivals(i);   // 需在 P 定位後呼叫，才能避開玩家附近
   if(FB.ready&&FB.room){ fbWatchWorld(); fbPush({floor:i}); fbPushDeck(); }
   markSeen();
-  toast(F.n+'　先找到鑰匙',2600);
+  toast((i+1)+'F・'+FloorDrills.unit(S.zone||0,i)+'　先找到鑰匙',2600);
   DungeonClimb.onFloor();
   if(prologue&&!S.meta.prologueSupplySeen)setTimeout(prologueSupplyScreen,180);
 }
@@ -8407,7 +9068,7 @@ function afterMove(){
   for(const p of props){
     if(!p.alive||p.x!==P.x||p.y!==P.y)continue;
     if(DungeonClimb.skip(p))continue;
-    if(p.t==='key'){p.alive=0;fbMarkProp(p);S.key=true;fbMarkDoor();updBar();toast('取得鑰匙 — 封印門解除',2000);}
+    if(p.t==='key'){p.alive=0;fbMarkProp(p);S.key=true;fbMarkDoor();toast('取得鑰匙 — 封印門解除',2000);updBar();}
     else if(p.t==='chest'){p.alive=0;fbMarkProp(p);running=false;B_quizDone=0;chestLucky=false;openChest();return;}
     else if(p.t==='npc'){npcEnter(p);return;}
     else if(p.t==='shrine'){running=false;enterShrineFacility(p);return;}
@@ -8417,6 +9078,8 @@ function afterMove(){
     else if(p.t==='beastshrine'){running=false;enterBeastShrine(p);return;}
     else if(p.t==='wraith'){p.alive=0;wrongEvent(p.w);return;}
     else if(p.t==='numline'){lineEvent(p);return;}
+    else if(p.t==='stargate'){StarRoom.offer(p);return;}
+    else if(p.t==='starstone'){StarRoom.step(p);return;}
     else if(p.t==='bed'){bedRest(p);return;}
     else if(p.t==='gemchest'){gemChest(p);return;}
     else if(p.t==='cardchest'){cardChest(p);return;}
@@ -9118,6 +9781,7 @@ function startBattle(list,byPlayer,contact){
   fbPush({inBattle:1});
   $('dungeon').classList.add('hide');
   const bt=$('battle');
+  DungeonClimb.paint();
   bt.classList.remove('hide');bt.classList.remove('enter');void bt.offsetWidth;bt.classList.add('enter');
   $('veil').classList.add('hide');
   drawFieldBg();
@@ -10776,15 +11440,15 @@ function openChest(rare){
       ()=>cardId?offerCard(cardId,backToDungeon):backToDungeon());
     return;
   }
-  // 3) 一般寶箱：先解機率題，答對提升掉落品質
+  // 3) 一般寶箱優先使用派題，其餘依當層單元練習。
   if(!B_quizDone){
     B_quizDone=1;
-    (classroomBankActive()?cb=>quizAsk(dungeonActionQuestion(genChestQ),cb,dungeonActionLabel('寶箱試煉')):(Math.random()<0.5?errorSpotAsk:cb=>quizAsk(genChestQ(),cb,'寶箱試煉')))(ok=>{
+    quizAsk(dungeonActionQuestion(genChestQ),ok=>{
       const charm=(S.luckChest||0)>0;if(charm)S.luckChest--;
       chestLucky=ok||charm;
       if(chestLucky)toast(charm?'🍀 幸運星生效：掉落品質提升':'答對！掉落品質提升',1500);
       openChest(false);
-    },'寶箱機率');
+    },dungeonActionLabel('寶箱試煉'));
     return;
   }
   const roll=Math.random(),goldCut=chestLucky?.32:.42,itemCut=chestLucky?.68:.80,gemCut=chestLucky?.90:.95;
@@ -10912,6 +11576,7 @@ function backToDungeon(){
 }
 
 function updBar(){
+  if(S.key)StarRoom.reveal();
   const p=S.hp/S.maxhp*100,f=$('dhp');
   f.style.width=p+'%';f.classList.toggle('low',p<35);
   $('dhpt').textContent=S.hp+'/'+S.maxhp;
@@ -11098,6 +11763,7 @@ function artOf(t,kind,alert){
       R(6,6,4,5,'#6a4030');R(22,6,4,5,'#6a4030');
       R(14,2,4,5,'#ff6a3a');R(15,0,2,3,'#ffb37a');
     }
+    if(kind==='stargate'||kind==='starstone')StarRoom.paint(R,kind);
     if(kind==='numline'){
       R(2,20,28,3,'#8fd0ff');
       for(let i=0;i<7;i++) R(3+i*4,17,2,9,'#bfe8ff');
@@ -11158,6 +11824,7 @@ function fusionMark(g,x,y,r){
   g.textAlign='center';g.textBaseline='middle';g.fillText('合',0,0);g.restore();
 }
 function mapLessons(g,s,ox,oy,mini){
+  StarRoom.markMap(g,s,ox,oy,mini);
   const shrine=props.find(p=>p.alive&&p.t==='beastshrine');
   if(shrine)fusionMark(g,ox+(shrine.x+.5)*s,oy+(shrine.y+.5)*s,mini?7:Math.max(10,s*.65));
   for(const p of props){
@@ -11232,7 +11899,7 @@ function render(){
   }
   cx2.putImageData(imgD,0,0);
   const list=[];
-  for(const p of props)if(p.alive)list.push({x:p.x+.5,y:p.y+.5,t:'p',k:p.t==='npc'?'npc_'+p.k:p.t,al:0});
+  for(const p of props)if(p.alive)list.push({x:p.x+.5,y:p.y+.5,t:'p',k:p.t==='npc'?'npc_'+p.k:p.t,al:0,value:p.value});
   // 一格 = 一支隊伍：畫成疊在一起的小群，一眼看出人數
   const CLUSTER=[[0,0,1],[-.28,.09,.86],[.27,.13,.83],[-.14,.2,.78]];
   if(!render.staticBattleBackdrop){
@@ -11277,6 +11944,11 @@ function render(){
       if(ok&&run<0)run=x;
       if((!ok||x===hi)&&run>=0){cx2.drawImage(src,(run-x0)*sxs,0,(x-run)*sxs,32,run,y0,x-run,h);run=-1;}
     }
+    if((e.k==='starstone'||e.k==='stargate')&&scr>=0&&scr<RW&&tY<zb[scr]){
+      const r=Math.max(8,Math.min(14,h*.23));
+      StarRoom.mark(cx2,scr,Math.max(r+2,y0-r-2),r,e.value??'★');
+      if(e.k==='stargate'&&tY<2.1&&Math.abs(tX)<.15&&!busy)hint='★ 星紋密室　前進調查';
+    }
     if(e.k==='beastshrine'&&scr>=0&&scr<RW&&tY<zb[scr]){
       const r=Math.max(7,Math.min(13,h*.18));
       fusionMark(cx2,scr,Math.max(r+2,y0-r-2),r);
@@ -11290,12 +11962,13 @@ function render(){
         hint='📖 '+tutor.name.split(' · ').pop()+'　'+(tY<1.2?'再前進一格看教學':'往前走，看單元教學');
     }
   }
+  if(restSave?.star)hint=StarRoom.hint();
   const label=$('lessonHint');
   if(label.textContent!==hint){
     label.textContent=hint;
     if(hint&&$('toast').textContent.endsWith('先找到鑰匙'))$('toast').classList.remove('on');
   }
-  drawWeapon(cx2,RW,RH);
+  if(!restSave?.star)drawWeapon(cx2,RW,RH);
   cx2.fillStyle='rgba(0,0,0,.3)';cx2.fillRect(0,0,RW,4);cx2.fillRect(0,RH-4,RW,4);
 }
 
@@ -11472,6 +12145,8 @@ function buildMapLegend(){
     ['#ffbd35','金書・課程嚮導'],['#54e7f9','藍書・導師'],['#ecc24e','鑰匙／上鎖門'],['#c98a3c','寶箱'],['#c9a8f0','商店'],['#63ffae','合・怪物神殿 5F／11F'],
     ['#e05a5a','怪物'],['#ff3b3b','警戒中'],['#ff8a3b','頭目'],
     ['rgba(255,200,80,.5)','怪物視野'],['rgba(255,60,60,.5)','警戒視野'],['#0b0718','未探索']];
+  if(restSave?.star)items.splice(1,items.length,['#cc93ff','數字水晶'],['#80ffd0','出・回原樓層']);
+  else items.splice(1,0,['#cc93ff','★ 星紋密室 2F／8F 解封後'],['#8fd0ff','數線門 6F／11F']);
   $('bigMapLegend').innerHTML=items.map(([c,n])=>
     `<span class="li"><i class="sw" style="background:${c}"></i>${n}</span>`).join('');
 }
@@ -11581,7 +12256,7 @@ function drawBigMap(){
   bmg.moveTo(s*.42,0);bmg.lineTo(-s*.3,-s*.3);bmg.lineTo(-s*.14,0);bmg.lineTo(-s*.3,s*.3);
   bmg.closePath();bmg.fill();bmg.stroke();
   bmg.restore();
-  $('bigMapPct').textContent='探索 '+Math.round(seenFloor/Math.max(1,totFloor)*100)+'%　'+$('floorTag').textContent;
+  $('bigMapPct').textContent='探索 '+Math.round(seenFloor/Math.max(1,totFloor)*100)+'%　'+(restSave?$('floorTag').textContent:(fl+1)+'F '+FloorDrills.unit(S.zone||0,fl));
 }
 
 function loop(){if(!running)return;render();drawMini();if(bigMapOn)drawBigMap();requestAnimationFrame(loop);}
@@ -11938,6 +12613,7 @@ function zoneEntryScreen(i){
   const cp=Math.max(0,Math.min(limit-1,Number((S.zoneProgress||{})[Z.k])||0));
   overlay(`<div class="kicker">${hesc(Z.n)}</div><h1 style="color:${Z.col}">${Z.ic} 第 ${Z.vol} 冊冒險</h1>
     <div class="rank">已突破 ${depth} / ${Z.floors} 層</div>
+    <div class="desc">點金色樓層鈕練習運算。1F 從<b>${hesc(FloorDrills.unit(i,0))}</b>開始。序章後可開 AI 爬塔與自動出牌。</div>
     <div class="desc">📖 地圖上的<b>金色書本</b>是本冊課程嚮導，藍色書本是導師。走到角色所在的格子就能看教學。</div>
     <div class="desc">${hesc(Z.d)}<br><br><b>找到鑰匙就能繼續爬塔，倒下才會輪迴。</b></div>
     ${cp>0?`<button class="go" id="zoneContinue">從 ${cp+1}F 檢查點繼續</button>`:''}
@@ -12163,140 +12839,192 @@ function zoneScreen(msg){
 }
 
 </script>
-<script>// 已擊敗守衛的區域可以重爬。只發出遊戲原有的移動、出牌與領取操作。
+<script>// 本機策略控制器。只使用玩家可執行的移動、點牌與回合操作。
 const DungeonClimb=(()=>{
-  const toggle=document.getElementById('climbSwitch');
-  const stopButton=document.getElementById('climbStop');
-  const optional=new Set(['npc','shop','shrine','forge','beastshrine','numline','waypoint']);
+  const toggle=$('climbSwitch'), battleToggle=$('climbStop');
+  const optional=new Set(['npc','shop','shrine','forge','beastshrine','numline','stargate','waypoint']);
   let run=null,timer=0,shown=null,shownAt=0;
-  function limit(zi){
-    const z=ZONES[zi];
-    if(!z)return 0;
-    const depth=rebirthDepth(zi);
-    const won=(S.meta.defeatedMonsters||[]).includes(ZONE_BOSS[zi]);
-    // 舊存檔與村莊的完整通關紀錄也能證明曾經擊敗此區的守衛。
-    if(!won&&depth<z.floors&&Number(S.zoneBest?.[z.k]?.floor||0)<z.floors)return 0;
-    return depth;
-  }
-  function allowed(){
-    return !firstDungeonPrologueActive()&&!restSave&&fl<limit(S.zone||0);
-  }
+  function allowed(){return !firstDungeonPrologueActive()&&!restSave&&!encounterLocked();}
+  function canFight(){return B&&!B.over&&!B.pvp&&!B.teacherPrologue&&!B.teacherFinal&&!DUEL&&allowed();}
   function paint(){
-    const unlocked=allowed();
-    toggle.classList.toggle('locked',!unlocked);
+    toggle.classList.toggle('locked',!allowed());
     toggle.setAttribute('aria-pressed',String(!!run));
-    toggle.textContent=run?'Ⅱ　停止重爬':unlocked?'▶　自動重爬':'🔒 自動重爬';
-    stopButton.hidden=!run;
+    toggle.textContent=run?'Ⅱ 停止 AI':allowed()?'▶ AI 爬塔':'🔒 AI 爬塔';
+    battleToggle.hidden=!run&&!canFight();
+    battleToggle.textContent=run?'Ⅱ 停止 AI':'▶ AI 出牌';
+    battleToggle.setAttribute('aria-pressed',String(!!run));
+    battleToggle.title=run?'停止自動操作':'這場戰鬥自動選敵、出牌與結束回合';
     $('swipeHint').classList.toggle('hide',!!run);
   }
   function stop(msg){
     clearTimeout(timer);run=null;shown=null;
-    paint();
-    if(msg)toast(msg,2000);
+    $('aiPause')?.remove();
+    paint();if(msg)toast(msg,1800);
   }
   function onFloor(){
-    if(run&&(run.zone!==(S.zone||0)||fl>=run.end||!allowed()))stop('到達新樓層，換你探索！');
+    if(run&&(run.zone!==(S.zone||0)||!allowed()||run.battleOnly))stop();
     else paint();
   }
   function later(ms){
-    clearTimeout(timer);
-    if(run&&!document.hidden)timer=setTimeout(tick,ms);
+    clearTimeout(timer);if(run&&!document.hidden)timer=setTimeout(tick,ms);
+  }
+  function start(mode){
+    if(!allowed())return;
+    run={zone:S.zone||0,battleOnly:mode==='battle'?B:null,star:mode==='star',last:'',stuck:0};
+    paint();later(420);
   }
   toggle.onclick=()=>{
-    if(run){stop();return;}
-    const zone=S.zone||0;
-    if(!allowed()){toast('先擊敗本區守關 BOSS，才能自動重爬已通關樓層。',2750);return;}
-    if(!running||encounterLocked())return;
-    run={zone,end:limit(zone)};
-    paint();later(150);
+    if(run){stop('已切換手動');return;}
+    if(!allowed()){toast(restSave?'請先離開密室':'完成序章後開放 AI 爬塔',2000);return;}
+    if(!running||busy||bigMapOn)return;
+    running=false;
+    const star=props.find(p=>p.t==='stargate')&&!StarRoom.claimed();
+    overlay('<div class="ai-panel"><div class="kicker">'+zoneOf().n+'　／　'+(fl+1)+'F</div>'+
+      '<h1>AI 自動爬塔</h1><p>遇怪直接戰鬥，自動選敵、接連擊、出牌與結束回合。<br>答題、收下夥伴與選獎勵時等你操作。</p>'+
+      '<button id="aiStart"><b>▶　自動爬塔</b><small>找鑰匙、走樓梯，直到本區通關</small></button>'+
+      (star?'<button id="aiStar"><b>★　尋找星紋密室</b><small>自動戰鬥，抵達星門就停下</small></button>':'')+
+      '<button id="aiCancel">保持手動</button></div>',null,el=>{
+        const id=el.closest('button')?.id;
+        if(!['aiStart','aiStar','aiCancel'].includes(id))return false;
+        backToDungeon();
+        if(id!=='aiCancel')start(id==='aiStar'?'star':'climb');
+        return true;
+      });
+    $('aiStart').focus({preventScroll:true});
   };
-  stopButton.onclick=()=>stop('已切換手動');
+  battleToggle.onclick=()=>{
+    if(run){stop('已切換手動');return;}
+    if(canFight()&&$('veil').classList.contains('hide'))start('battle');
+  };
   document.addEventListener('visibilitychange',()=>later(400));
   window.addEventListener('pagehide',()=>{if(run)stop()});
-  // 只搜尋抵達下一個目標的路。牆、鎖門與未開通格完全沿用地圖規則。
+  document.addEventListener('keydown',e=>{if(run&&e.key==='Escape')stop('已切換手動')});
+  // 已看見的巡邏隊和視野需額外成本。不可通過牆壁、未開門或直接越過戰鬥。
   function route(goal){
-    const paths=[{x:P.x,y:P.y,first:-1}];
-    const seen=new Set([P.y*MW+P.x]);
-    for(let i=0;i<paths.length;i++){
-      const at=paths[i];
+    const id=(x,y)=>y*MW+x;
+    const risk=new Map(),dist=new Map();
+    for(const m of mobs){
+      if(!m.alive||m===goal||!seen[m.y]?.[m.x])continue;
+      risk.set(id(m.x,m.y),S.hp<S.maxhp*.4?10:4);
+      for(const [x,y] of coneTiles(m))if(!risk.has(id(x,y)))risk.set(id(x,y),1);
+    }
+    const paths=[{x:P.x,y:P.y,first:-1,cost:0}];
+    dist.set(id(P.x,P.y),0);
+    while(paths.length){
+      let best=0;
+      for(let i=1;i<paths.length;i++)if(paths[i].cost<paths[best].cost)best=i;
+      const at=paths.splice(best,1)[0];
+      if(at.cost!==dist.get(id(at.x,at.y)))continue;
+      if(at.x===goal.x&&at.y===goal.y)return at.first;
       for(let d=0;d<4;d++){
-        const dir=(P.dir+d)%4;
-        const x=at.x+DIRV[dir][0],y=at.y+DIRV[dir][1],id=y*MW+x;
-        if(!walkable(x,y)||seen.has(id))continue;
-        const first=at.first<0?dir:at.first;
-        if(x===goal.x&&y===goal.y)return first;
-        seen.add(id);paths.push({x,y,first});
+        const dir=(P.dir+d)%4,x=at.x+DIRV[dir][0],y=at.y+DIRV[dir][1];
+        if(!walkable(x,y))continue;
+        const pos=id(x,y),cost=at.cost+1+(risk.get(pos)||0);
+        if(cost>=(dist.get(pos)??Infinity))continue;
+        dist.set(pos,cost);
+        paths.push({x,y,first:at.first<0?dir:at.first,cost});
       }
     }
     return -1;
   }
+  function stuck(key){
+    if(key===run.last)run.stuck++;else{run.stuck=0;run.last=key;}
+    if(run.stuck<4)return false;
+    stop('AI 無法繼續，已切回手動');return true;
+  }
   function walk(){
     if(!running||busy||bigMapOn)return 160;
-    const guardian=mobs.find(m=>m.alive&&m.boss);
-    const goal=!S.key?props.find(p=>p.alive&&p.t==='key'):
-      guardian||props.find(p=>p.alive&&(p.t==='stair'||p.t==='exit'));
-    const dir=goal?route(goal):-1;
+    const find=t=>props.find(p=>p.alive&&p.t===t);
+    const goal=!S.key?find('key'):run.star?find('stargate'):
+      mobs.find(m=>m.alive&&m.boss)||find('stair')||find('exit');
+    if(!goal){stop('請手動探索');return;}
+    if(P.x===goal.x&&P.y===goal.y){
+      if(goal.t==='stargate'){stop();StarRoom.offer(goal);return;}
+      if(goal.t==='stair'||goal.t==='exit'){afterMove();return 420;}
+    }
+    const dir=route(goal);
     if(dir<0){stop('前方道路不通，請手動探索');return;}
+    if(stuck([fl,P.x,P.y,P.dir,goal.t].join(':')))return;
     const turn=(dir-P.dir+4)%4;
     act(turn===0?'fw':turn===3?'tl':'tr');
     return turn?TURN_MS+65:MOVE_MS+100;
   }
+  // 先排除不合法的牌，再預估連擊後可接的下一張、敵方預告傷害與擊殺收益。
+  function choose(){
+    const alive=B.foes.filter(f=>!f.dead),front=alive.filter(f=>!f.row);
+    const targets=front.length?front:alive;
+    const danger=f=>f.frozen?0:f.boss?(foePlan(f).urgent?bossBeamDamage(f):0):f.act==='atk'?Number(f.intent)||0:0;
+    const risk=Math.max(0,alive.reduce((n,f)=>n+danger(f),0)-B.block);
+    const hand=B.hand.map(effCard);
+    let best=null;
+    B.hand.forEach((o,i)=>{
+      const c=hand[i];
+      if(!legal(o)||c.CURSE)return;
+      const cont=chainable(o),chain=cont?B.chain+1:1;
+      const next=c.wild||c.neg?B.step:nextStep(c.c);
+      const mana=B.mana-previewManaCost(o)+(c.manaGain||0);
+      const follow=hand.some((v,j)=>j!==i&&!v.CURSE&&(v.wild||v.neg||v.c===next)&&
+        (chain>=3&&!v.wild&&!v.neg?Math.min(1,v.c):v.c)<=mana);
+      const mul=Math.min(3.25,1+(chain-1)*S.step)*B.nextMul*S.dmgMul;
+      const hit=Math.round(((c.dmg||0)*(c.hits||1)+(c.sp?10:0))*mul);
+      for(const f of targets){
+        const lethal=hit>=f.hp+(f.shield||0);
+        const save=Math.min(risk,c.block||0)+Math.min(S.maxhp-S.hp,c.heal||0);
+        const score=(cont?27:0)+(follow?18:0)+(chain===5&&alive.some(e=>e.boss)?75:0)+
+          Math.min(48,hit*(c.all?1+.62*(alive.length-1):1))+(lethal?45+danger(f):0)+
+          save*(risk>=S.hp?8:S.hp<S.maxhp*.4?4:1.3)+(c.draw||0)*6+(c.manaGain&&B.mana<4?15:0)+
+          (c.neg&&B.mana<3?17:0)+(c.drain&&S.hp<S.maxhp?10:0)-Math.min(9,f.hp*.045)+danger(f)*.3;
+        if(!best||score>best.score)best={i,f,score};
+      }
+    });
+    return best;
+  }
   function fight(){
     if(!B||B.over||B.busy||B.cardResolving||B.mathQuizPending||B.openingPending||B.leveling||
        B.victoryQueued||!B.turnNo||S.hp<=0||!$('bossCut').classList.contains('hide'))return 160;
-    if(B.pvp||B.teacherPrologue||B.teacherFinal){stop();return;}
-    const alive=B.foes.filter(f=>!f.dead);
-    const front=alive.filter(f=>!f.row);
-    const targets=front.length?front:alive;
-    if(!targets.length)return 180;
-    const target=targets.reduce((a,b)=>a.hp<=b.hp?a:b);
-    if(B.foes[B.target]!==target){B.target=B.foes.indexOf(target);renderFoes();}
-    const risk=alive.reduce((n,f)=>n+(f.act==='atk'&&!f.frozen?f.intent:0),0)>B.block;
-    let best=-1,score=-Infinity;
-    B.hand.forEach((o,i)=>{
-      if(!legal(o))return;
-      const c=effCard(o);
-      const power=(c.dmg||0)*(c.hits||1)*(c.all?Math.max(1,.68*alive.length):1);
-      const priority=(chainable(o)?40:0)+(c.c===B.step&&!c.wild?16:0)+Math.min(35,power)
-        +(c.draw||0)*6+(c.manaGain&&B.mana<4?18:0)+(c.block&&risk?S.hp<S.maxhp*.4?32:10:0)
-        +(c.drain||c.heal?5:0)-(c.CURSE?100:0);
-      if(priority>score){score=priority;best=i;}
-    });
-    if(best<0){
-      if(canUseBattleMath()&&B.hand.length){battleMathChallenge();return 300;}
-      endTurn();return 500;
-    }
-    const card=$('hand').children[best];
+    if(!canFight()){stop();return;}
+    if(!B.foes.some(f=>!f.dead))return 180;
+    if(stuck(['battle',B.turnNo,B.played,B.hand.length,B.mana].join(':')))return;
+    const best=choose();
+    if(!best){endTurn();return 500;}
+    if(B.foes[B.target]!==best.f){B.target=B.foes.indexOf(best.f);renderFoes();}
+    const card=$('hand').children[best.i];
     if(!card)return 220;
     card.scrollIntoView({block:'nearest',inline:'nearest'});
-    card.click();
-    return 950;
+    card.click();return 780;
   }
   function handleOverlay(){
     const root=$('veilCard');
     if(root.firstElementChild!==shown){shown=root.firstElementChild;shownAt=performance.now();}
-    // 不讀選項內容，亦不選答。只在玩家提交、顯示結果後恢復。
-    if(root.querySelector('#qopts,.dq-book,[role="alert"]'))return 450;
-    const result=root.querySelector('.dq-pass,.dq-retry');
-    const wait=result?root.querySelector('.dq-retry')?4600:2100:920;
-    if(performance.now()-shownAt<wait)return 200;
-    const next=root.querySelector('#scoutFight,#scoutContinue,#bossCoachGo,#ocKeep,#captureYes,#rvNo')||
-      root.querySelector('#captureNo')||root.querySelector('[data-climb-pick].wild')||
-      root.querySelector('[data-climb-pick],#ocDrop2,#socketCancel,.dq-next#ok')||
+    if(root.querySelector('#rvForce,#lg-local,#lg-retry,#starEnter')){stop();return;}
+    // 不替學生作答、選戰利品、確認邀請、購買或消耗資源。
+    const next=root.querySelector('#scoutFight,#bossCoachGo')||
       (root.querySelector('[data-climb-reward]')&&root.querySelector('#ok'));
-    if(next&&!next.disabled){next.click();return 250;}
-    if(root.querySelector('#rvForce,#lg-local,#lg-retry')){stop();return;}
-    return 450;
+    if(next&&!next.disabled&&!root.querySelector('#qopts,.dq-book,[role="alert"]')){
+      if(performance.now()-shownAt<1100)return 180;
+      next.click();return 350;
+    }
+    if(!$('aiPause')){
+      const btn=document.createElement('button');
+      btn.id='aiPause';btn.type='button';btn.textContent='AI 等你操作中　｜　停止 AI';
+      btn.onclick=e=>{e.stopPropagation();stop();};
+      root.appendChild(btn);
+    }
+    return 350;
   }
   function tick(){
     if(!run||document.hidden)return;
-    if(run.zone!==(S.zone||0)||fl>=run.end||encounterLocked()){stop();return;}
+    if(run.zone!==(S.zone||0)||!allowed()||(run.battleOnly&&(B!==run.battleOnly||B.over))){stop();return;}
     if(!$('veil').classList.contains('hide')){later(handleOverlay());return;}
     shown=null;
-    if(!$('battle').classList.contains('hide'))later(fight());
-    else later(walk());
+    later(!$('battle').classList.contains('hide')?fight():walk());
   }
-  return {onFloor,stop,limit,active:()=>!!run,skip:p=>!!run&&optional.has(p.t)};
+  function skip(p){
+    if(!run)return false;
+    if(p.t==='stargate'&&run.star){stop();return false;}
+    return optional.has(p.t);
+  }
+  return {onFloor,stop,paint,active:()=>!!run,skip};
 })();
 
 </script>
@@ -12600,15 +13328,18 @@ const REST_MAP=[
 "W.......W",
 "W.C...E.W",
 "W.......W",
-"WWWWDWWWW"];
-function enterRest(){
+"WWWWWWWWW"];
+function enterRest(star=null){
+  if(restSave)return;
+  const layout=star?star.layout:REST_MAP;
   restSave={grid,props,mobs,seen,murals,traps,rivals,MW,MH,
-    px:P.x,py:P.y,dir:P.dir};
-  grid=REST_MAP.map(r=>r.split(''));
-  MW=REST_MAP[0].length; MH=REST_MAP.length;
+    px:P.x,py:P.y,dir:P.dir,star,tag:$('floorTag').textContent};
+  grid=layout.map(r=>r.split(''));
+  MW=layout[0].length; MH=layout.length;
   mobs=[]; rivals=[]; murals={}; traps={};
   props=[];
-  REST_MAP.forEach((row,y)=>row.split('').forEach((ch,x)=>{
+  layout.forEach((row,y)=>row.split('').forEach((ch,x)=>{
+    if(star&&'123'.includes(ch))props.push({t:'starstone',x,y,alive:1,value:star.values[Number(ch)-1]});
     if(ch==='F') props.push({t:'forge',x,y,alive:1});
     if(ch==='G') props.push({t:'gemchest',x,y,alive:1});
     if(ch==='C') props.push({t:'cardchest',x,y,alive:1});
@@ -12616,10 +13347,15 @@ function enterRest(){
     if(ch==='E') props.push({t:'restout',x,y,alive:1});
   }));
   grid=grid.map(r=>r.map(c=>c==='W'?'W':'.'));
-  seen=Array.from({length:MH},()=>new Uint8Array(MW));
+  seen=Array.from({length:MH},()=>new Uint8Array(MW).fill(star?1:0));
   P.x=4;P.y=7;P.ax=4;P.ay=7;P.dir=0;P.ang=0;P.aang=0;
   markSeen();
   running=false;
+  DungeonClimb.onFloor();
+  if(star){
+    $('floorTag').textContent=(fl+1)+'F・'+star.name;
+    backToDungeon();return;
+  }
   overlay(`<div class="kicker">HIDDEN CHAMBER</div><h1 style="color:#ffe38a">密室</h1>
     <div class="rank">🔥 融合神殿　💎 寶石寶箱　🃏 卡牌寶箱　🛏 休息床</div>
     <div class="desc">門後是一間溫暖的密室。這裡沒有怪物。<br>
@@ -12630,10 +13366,10 @@ function enterRest(){
 function leaveRest(){
   if(!restSave){ backToDungeon(); return; }
   running=false;
+  const star=restSave.star;
   overlay(`<div class="kicker">LEAVE CHAMBER?</div><h1>離開隱藏房間？</h1>
     <div class="rank">離開後會回到原本的迷宮位置</div>
-    <div class="desc">請先確認寶石寶箱、卡牌寶箱、融合神殿與休息床是否都已使用。<br>
-      尚未取得的密室獎勵離開後就不能回頭拿取。</div>
+    <div class="desc">${star?(star.taken?'獎勵已收下，這座星門即將關閉。':'還沒領取獎勵。本層星門會保留，可以再回來。'):'請先確認寶石寶箱、卡牌寶箱、融合神殿與休息床是否都已使用。<br>尚未取得的密室獎勵離開後就不能回頭拿取。'}</div>
     <button class="go" id="restLeaveYes">確認離開</button>
     <button class="go" id="restLeaveNo" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">繼續探索密室</button>`,null,el=>{
       if(el.id==='restLeaveNo'){backToDungeon();return true;}
@@ -12644,6 +13380,7 @@ function leaveRest(){
       MW=r.MW;MH=r.MH;
       P.x=r.px;P.y=r.py;P.ax=r.px;P.ay=r.py;P.dir=r.dir;
       P.ang=P.dir*Math.PI/2;P.aang=P.ang;
+      $('floorTag').textContent=r.tag;DungeonClimb.onFloor();
       toast('回到迷宮',1400);backToDungeon();return true;
     });
     return;
@@ -15715,6 +16452,7 @@ $('compTag').onclick=e=>{e.stopPropagation();running=false;companionScreen();};
 $('swapBtn').onclick=e=>{e.stopPropagation();swapLead();};
 
 addEventListener('keydown',e=>{
+  if(e.target?.matches('input,textarea,select,[contenteditable]')||!$('veil').classList.contains('hide'))return;
   // M：切換全螢幕大地圖（只在地城畫面）；Esc 關閉
   if(e.code==='KeyM'&&!$('dungeon').classList.contains('hide')){
     e.preventDefault();toggleBigMap();return;}
