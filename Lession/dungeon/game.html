@@ -6848,11 +6848,13 @@ function fusionConfirm(rec,pr){
   overlay(`<div class="kicker">MONSTER FUSION</div><h1>🧬 ${hesc(r.n)}</h1>
     <div class="rank">${hesc(FUSION_TIER_LABEL[rec.tier])}${rec.alternate?'・替代路線':''}</div>
     <div class="fusion-picks"><div class="fusion-pick"><div>${a.ic}<b>${hesc(a.n)}</b></div></div><div class="fusion-plus">＋</div><div class="fusion-pick"><div>${b.ic}<b>${hesc(b.n)}</b></div></div></div>
-    <div class="fusion-preview">誕生：${r.ic} ${hesc(r.n)}<br>${hesc(r.detail)}</div>
+    <div class="fusion-preview result-art"><img src="${petCardArtData(rec.result)}" alt="">${hesc(r.n)} · ${hesc(r.detail)}</div>
+    <div class="book-note">${[rec.a,rec.b].map(k=>hesc(FOES[k].n)+'（'+hesc(monsterPersonality(k).n)+(S.followers.includes(k)?' · 同行中':'')+'）').join(' ＋ ')}</div>
     <div class="desc">融合後兩隻素材會從圖鑑與同行隊伍中<b>消失</b>，新物種會加入圖鑑；隊伍未滿時會自動同行。這個動作無法復原。</div>
     <button class="go" id="fusionYes">${pr?.lab?"支付 20 地城金幣並融合":"確認融合"}</button><button class="go" id="fusionNo" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">返回選擇</button>`,null,el=>{
       if(el.id==='fusionNo'){setTimeout(()=>beastShrineScreen(pr),10);return true;}
       if(el.id==='fusionYes'){
+        if(el.disabled)return false;el.disabled=true;
         const ok=performMonsterFusion(rec,!!pr?.lab);toast(ok?'🧬 '+r.n+' 誕生！':'素材已變動，沒有進行融合',2200);
         setTimeout(()=>ok?fusionBirthScreen(rec,pr):beastShrineScreen(pr,'融合取消'),10);return true;
       }return false;
@@ -6862,7 +6864,7 @@ function fusionConfirm(rec,pr){
 function fusionBirthScreen(rec,pr){
   const r=companionDef(rec.result),identity=monsterIdentity(rec.result);
   overlay(`<div class="kicker">NEW SPECIES</div><h1>咦？好像有新的寵物誕生！</h1>
-    <div class="pet-dex-hero"><img src="${petCardArtData(rec.result)}" alt="${hesc(r.n)}"></div>
+    <div class="pet-dex-hero birth-glow"><img src="${petCardArtData(rec.result)}" alt="${hesc(r.n)}"></div>
     <div class="rank">${hesc(FUSION_TIER_LABEL[r.tier])}・${r.groupMeta.ic} ${hesc(r.groupMeta.n)}</div>
     <div class="pet-dex-title">${hesc(r.n)}<br><small>${hesc(identity.title)}</small></div>
     ${r.special?`<div class="fusion-preview">🌟 專屬特技：${hesc(r.special.n)}・${hesc(followerTriggerLabel(r.special.trigger))}發動</div>`:''}
@@ -6899,20 +6901,57 @@ function beastShrineScreen(pr,msg=''){
     });
 }
 
-function fusionBookScreen(pr){
+function fusionBookScreen(pr,filter='all'){
   cleanCompanions();
-  const tierBlocks=[];
-  tierBlocks.push(`<section class="fusion-tier-block tier-1"><div class="fusion-tier-head">${hesc(FUSION_TIER_LABEL[1])}<span>${FUSION_TREE_KEYS[1].length} 種融合素材</span></div><div class="desc">探索六區地城並收服原生怪物，從這一層開始向上融合。</div></section>`);
+  const lab=!!(pr?.hub||pr?.lab),viewer=!!pr?.team;
+  const routes=FUSION_RECIPES.map((rec,index)=>{
+    const missing=[rec.a,rec.b].filter(k=>!S.monsterDex.includes(k));
+    return {rec,index,missing,done:S.fusionBook.includes(rec.key),block:fusionBlock(rec,lab)};
+  });
+  const filters=[
+    ['all','全部',()=>true],
+    ['ready','素材齊全',x=>!x.missing.length],
+    ['near','缺一隻',x=>x.missing.length===1&&!S.monsterDex.includes(x.rec.result)],
+    ['done','已合成',x=>x.done]
+  ];
+  const tabs=filters.map(([id,label,match])=>`<button type="button" data-book-filter="${id}" aria-pressed="${id===filter}">${label} ${routes.filter(match).length}</button>`).join('');
+  const visible=routes.filter(filters.find(f=>f[0]===filter)[2]);
+  const blocks=[];
   for(let tier=2;tier<=7;tier++){
-    const routes=FUSION_RECIPES.filter(r=>r.tier===tier),species=new Set(routes.map(r=>r.result));
-    const rows=routes.map(rec=>{const done=S.fusionBook.includes(rec.key),a=companionDef(rec.a),b=companionDef(rec.b),r=companionDef(rec.result),art=tier>=4?`<img class="fusion-mon-art" src="${petCardArtData(rec.result)}" alt="${hesc(r.n)}">`:`<div class="fusion-mon-icon">${r.ic}</div>`;return `<div class="recipe-row${done?' done':''}${rec.alternate?' alt':''}">${art}<div><b>${a.ic} ${hesc(a.n)} ＋ ${b.ic} ${hesc(b.n)}</b><span>→ ${r.ic} ${hesc(r.n)}・${hesc(r.detail)}</span></div><em>${done?'✓ 已融合 · ':''}${hesc(fusionBlock(rec,pr?.hub||pr?.lab)||'素材齊全')}</em></div>`;}).join('');
-    tierBlocks.push(`<section class="fusion-tier-block tier-${tier}"><div class="fusion-tier-head">${hesc(FUSION_TIER_LABEL[tier])}<span>${species.size} 種・${routes.length} 條路線</span></div><div class="fusion-tier-nodes">${rows}</div></section>`);
+    const group=visible.filter(x=>x.rec.tier===tier);
+    if(!group.length)continue;
+    const rows=group.map(({rec,index,done,block})=>{
+      const result=companionDef(rec.result);
+      const ingredient=k=>`<span class="${S.monsterDex.includes(k)?'owned':'missing'}">${S.monsterDex.includes(k)?'✓ ':'缺 '}${hesc(FOES[k].n)}</span>`;
+      const action=block?hesc(block):viewer?'前往研究所或神殿':`<button type="button" data-fill-recipe="${index}">帶入合成台</button>`;
+      return `<div class="recipe-row${done?' done':''}${rec.alternate?' alt':''}">
+        <img class="fusion-mon-art" loading="lazy" src="${petCardArtData(rec.result)}" alt="">
+        <div><b>${hesc(result.n)}${done?' · 已合成':''}${rec.alternate?' · 替代':''}</b>
+        <span>${hesc(result.detail)}</span></div>
+        <div class="ingredients">${ingredient(rec.a)} ＋ ${ingredient(rec.b)}</div>
+        <em>${action}</em></div>`;
+    }).join('');
+    blocks.push(`<section class="fusion-tier-block tier-${tier}"><div class="fusion-tier-head">${hesc(FUSION_TIER_LABEL[tier])}<span>${group.length} 條路線</span></div><div class="fusion-tier-nodes">${rows}</div></section>`);
   }
-  overlay(`<div class="kicker">FUSION CODEX</div><h1>🌳 七階怪物合成樹</h1><div class="rank">${Object.keys(FOES).length} 種圖鑑・${FUSION_RECIPES.length} 條去重路線・6 種終極怪物</div>
-    <div class="desc">由下往上逐階合成。五階以上有替代路線，可重複利用曾收服的低階物種；素材消耗後可再次收服。同一對素材的反向順序不重複列出。</div><div class="fusion-tree">${tierBlocks.join('')}</div>
-    <button class="go" id="fusionBack">${pr?.team?"返回夥伴":pr?.hub?"返回研究所":pr?.lab?"返回合成台":"返回怪物神殿"}</button>`,null,el=>{if(el.id==='fusionBack'){setTimeout(pr?.team?companionScreen:pr?.hub?monsterLab:()=>beastShrineScreen(pr),10);return true;}return false;});
+  overlay(`<div class="kicker">怪物研究所 · ${S.fusionBook.length} / ${routes.length}</div><h1>🌳 七階怪物合成樹</h1>
+    <div class="book-tabs">${tabs}</div>
+    <div class="book-note">${viewer?'探索中可查看配方。到 5F、11F 神殿答題合成。':lab?'每次 20 地城金幣 · 持有 '+S.gold+' · 第七階限神殿':'神殿合成免金幣'}　確認融合才會消耗兩隻素材。</div>
+    <div class="fusion-tree">${blocks.join('')||'<div class="desc">這一頁還沒有配方。挑選「全部」看看可以收服哪些素材。</div>'}</div>
+    <button class="go" id="fusionBack">${viewer?'返回夥伴':pr?.hub?'返回研究所':lab?'返回合成台':'返回怪物神殿'}</button>`,null,el=>{
+    const tab=el.closest('[data-book-filter]');
+    if(tab){fusionBookScreen(pr,tab.dataset.bookFilter);return false;}
+    const fill=el.closest('[data-fill-recipe]');
+    if(fill&&!viewer){
+      const rec=FUSION_RECIPES[Number(fill.dataset.fillRecipe)];
+      if(fusionBlock(rec,lab))return false;
+      monsterFusionSel=[rec.a,rec.b];
+      beastShrineScreen(lab?{lab:true}:pr,'已帶入素材，尚未扣款或消耗怪物。');
+      return false;
+    }
+    if(el.id==='fusionBack'){setTimeout(viewer?companionScreen:pr?.hub?monsterLab:()=>beastShrineScreen(pr),10);return true;}
+    return false;
+  });
 }
-
 function petCodexScreen(filter='all'){
   cleanCompanions();filter=String(filter||'all');const owned=new Set(S.monsterDex||[]),defeated=new Set(S.meta.defeatedMonsters||[]),preview=monsterCodexPreviewMode();
   const all=Object.keys(FOES).filter(k=>FOES[k]&&FOES[k].art).sort((a,b)=>monsterTier(b)-monsterTier(a)||String(FOES[a].n).localeCompare(String(FOES[b].n),'zh-Hant'));
@@ -7196,6 +7235,600 @@ function battleMathChallenge(){
 
 </script>
 <script>window.CLASS_RPG_MONSTER_ATLAS={"version":4,"image":"monster-atlas-foundation-v1.png","width":256,"height":256,"cellSize":64,"pixelScale":2,"frames":{"rm1_1":{"name":"符號芽獸","family":"plant","x":0,"y":0.0,"width":64,"height":64,"contentX":10.0,"contentY":6.0,"contentWidth":44,"contentHeight":52},"rm2_2":{"name":"方程齒狼","family":"beast","x":64,"y":0.0,"width":64,"height":64,"contentX":70.0,"contentY":10.0,"contentWidth":52,"contentHeight":48},"rm3_3":{"name":"畢氏銀蛛","family":"insect","x":128,"y":0.0,"width":64,"height":64,"contentX":134.0,"contentY":12.0,"contentWidth":52,"contentHeight":46},"rm6_5":{"name":"圓柱銀兵","family":"construct","x":192,"y":0.0,"width":64,"height":64,"contentX":200.0,"contentY":6.0,"contentWidth":48,"contentHeight":52},"rm1_10":{"name":"數線刺蝟","family":"beast","x":0,"y":64.0,"width":64,"height":64,"contentX":6.0,"contentY":76.0,"contentWidth":52,"contentHeight":46},"rm4_6":{"name":"外角金獅","family":"beast","x":64,"y":64.0,"width":64,"height":64,"contentX":70.0,"contentY":70.0,"contentWidth":50,"contentHeight":52},"rm5_7":{"name":"弦月水龍","family":"dragon","x":128,"y":64.0,"width":64,"height":64,"contentX":134.0,"contentY":70.0,"contentWidth":50,"contentHeight":52},"rm6_8":{"name":"盒狀圖甲蟲","family":"insect","x":192,"y":64.0,"width":64,"height":64,"contentX":198.0,"contentY":72.0,"contentWidth":52,"contentHeight":50},"rm3_1":{"name":"根號火狐","family":"beast","x":0,"y":128.0,"width":64,"height":64,"contentX":6.0,"contentY":134.0,"contentWidth":50,"contentHeight":52},"rm4_2":{"name":"等比翠蜥","family":"serpent","x":64,"y":128.0,"width":64,"height":64,"contentX":70.0,"contentY":146.0,"contentWidth":52,"contentHeight":40},"rm5_6":{"name":"切線紫蠍","family":"insect","x":128,"y":128.0,"width":64,"height":64,"contentX":136.0,"contentY":134.0,"contentWidth":48,"contentHeight":52},"rm1_6":{"name":"整數泥偶","family":"construct","x":192,"y":128.0,"width":64,"height":64,"contentX":200.0,"contentY":134.0,"contentWidth":48,"contentHeight":52},"rm3_8":{"name":"直角戰燕","family":"wing","x":0,"y":192.0,"width":64,"height":64,"contentX":6.0,"contentY":206.0,"contentWidth":52,"contentHeight":44},"rm6_3":{"name":"機率月兔","family":"rabbit","x":64,"y":192.0,"width":64,"height":64,"contentX":74.0,"contentY":198.0,"contentWidth":42,"contentHeight":52},"rm1_3":{"name":"分數水獺","family":"aqua","x":128,"y":192.0,"width":64,"height":64,"contentX":134.0,"contentY":206.0,"contentWidth":52,"contentHeight":44},"rm3_4":{"name":"因式花妖","family":"spirit","x":192,"y":192.0,"width":64,"height":64,"contentX":202.0,"contentY":198.0,"contentWidth":42,"contentHeight":52}}};
+</script>
+<script>/* Original indexed 64px sprites, drawn in 32 design units with half-unit details.
+   Each entry = shape, ramp, tier, variation within family, boss, motif. */
+const DungeonSprites=(()=>{
+const roster={
+"mush":["cap",0,1,0,0,-1], // 蘑菇怪
+"bat":["bat",7,1,0,0,-1], // 蝙蝠
+"skel":["skull",2,1,0,0,-1], // 骷髏
+"boss":["knight",0,1,0,1,6], // 地獄守衛
+"slime":["slime",4,1,0,0,-1], // 代數史萊姆
+"moth":["moth",11,1,0,0,0], // 符文飛蛾
+"garg":["garg",9,1,0,0,-1], // 砂岩石像鬼
+"tri":["imp",1,1,0,0,-1], // 三角小鬼
+"bird":["hawk",8,1,0,0,-1], // 發條隼
+"cloud":["cloud",5,1,0,0,4], // 雲靈
+"crab":["crab",1,1,0,0,1], // 紫晶蟹
+"ghostm":["ghost",1,1,0,0,-1], // 深淵幽魂
+"dice":["dice",1,1,0,0,-1], // 骰子魔
+"knight":["knight",0,1,1,0,2], // 緋紅騎士
+"boss2":["titan",2,2,0,1,-1], // 方程巨像
+"boss3":["titan",4,3,1,1,6], // 幾何石像王
+"boss4":["guard",4,4,0,1,4], // 級數天守
+"boss5":["eye",1,5,0,1,3], // 圓環魔眼
+"boss6":["king",4,6,0,1,6], // 機率之王
+"fmSignLamp":["lamp",5,1,0,0,-1], // 正負燈靈
+"fmFactorBug":["beetle",8,1,0,0,-1], // 因數甲蟲
+"fmFractionMouse":["mouse",3,1,0,0,-1], // 分數書鼠
+"fmMultipleSlime":["slime",11,1,1,0,-1], // 倍數史萊姆
+"fmAbsGhost":["ghost",5,1,1,0,-1], // 絕對值幽靈
+"fmIntegerStone":["golem",0,1,0,0,-1], // 整數石兵
+"fmEqualDrop":["drop",2,1,0,0,-1], // 等式水滴
+"fmCoordBee":["bee",2,1,0,0,-1], // 坐標蜂
+"fmRatioGear":["gear",9,1,0,0,7], // 比例齒輪獸
+"fmIneqWolf":["wolf",4,1,0,0,-1], // 不等式狼
+"fmSystemHound":["twin",11,1,0,0,-1], // 聯立雙頭犬
+"fmInverseBat":["bat",1,1,1,0,3], // 反比夜蝠
+"fmRootFox":["fox",1,1,0,0,-1], // 根號狐
+"fmSquareRock":["rock",9,1,0,0,-1], // 平方岩獸
+"fmPythaSpider":["spider",3,1,0,0,-1], // 畢氏蛛
+"fmFactorSprite":["fairy",5,1,0,0,-1], // 因式精靈
+"fmPolyButterfly":["moth",6,1,1,0,-1], // 多項式蝶
+"fmRadicalTurtle":["turtle",0,1,0,0,-1], // 根式石龜
+"fmArithGlow":["firefly",0,1,0,0,2], // 等差螢火
+"fmGeoLizard":["lizard",8,1,0,0,-1], // 等比蜥
+"fmFuncPuppet":["puppet",9,1,0,0,-1], // 函數傀儡
+"fmSlopeHound":["dog",4,1,0,0,-1], // 斜率獵犬
+"fmQuadGuard":["guard",0,1,1,0,-1], // 四邊形衛兵
+"fmExteriorLion":["lion",6,1,0,0,-1], // 外角獅
+"fmMirrorImp":["mirror",6,1,0,0,1], // 相似鏡妖
+"fmRatioSerpent":["snake",8,1,0,0,0], // 比例翼蛇
+"fmArcJelly":["jelly",2,1,0,0,3], // 圓弧水母
+"fmAngleDeer":["deer",10,1,0,0,3], // 圓周角鹿
+"fmParabolaCat":["cat",5,1,0,0,-1], // 拋物線貓
+"fmTangentScorp":["scorpion",0,1,0,0,-1], // 切線蠍
+"fmMeanSlime":["slime",9,1,2,0,-1], // 平均值史萊姆
+"fmQuartileBird":["bird",2,1,0,0,-1], // 四分位鳥
+"fmChanceRabbit":["rabbit",5,1,0,0,7], // 機率兔
+"fmSampleGhost":["ghost",5,1,2,0,-1], // 樣本幽靈
+"fmCylinderBot":["guard",6,1,2,0,3], // 圓柱機兵
+"fmConeGolem":["titan",1,1,2,0,3], // 圓錐魔像
+"fmSphereStar":["orb",10,1,0,0,5], // 球體星獸
+"rm1_1":["sprout",3,1,0,0,8], // 符號芽獸
+"rm1_2":["ant",3,1,0,0,6], // 質因蟻后
+"rm1_3":["otter",2,1,0,0,-1], // 分數水獺
+"rm1_4":["ram",5,1,0,0,-1], // 倍數角羊
+"rm1_5":["ray",0,1,0,0,-1], // 絕對值魟
+"rm1_6":["golem",9,1,1,0,7], // 整數泥偶
+"rm1_7":["fish",2,1,0,0,0], // 負號飛魚
+"rm1_8":["crab",10,1,1,0,-1], // 公因石蟹
+"rm1_9":["raccoon",9,1,0,0,-1], // 互質狸
+"rm1_10":["hedgehog",11,1,0,0,-1], // 數線刺蝟
+"rm2_1":["fox",2,1,1,0,-1], // 代數水狐
+"rm2_2":["wolf",2,1,1,0,7], // 方程齒狼
+"rm2_3":["gull",8,1,0,0,4], // 坐標信天翁
+"rm2_4":["lizard",4,1,1,0,6], // 比例蜥王
+"rm2_5":["mantis",10,1,0,0,-1], // 不等號螳螂
+"rm2_6":["seahorse",2,1,0,0,-1], // 聯立海馬
+"rm2_7":["cat",1,1,1,0,-1], // 反比影貓
+"rm2_8":["humming",7,1,0,0,-1], // 斜率蜂鳥
+"rm2_9":["tree",3,1,0,0,8], // 變數樹精
+"rm2_10":["scale",9,1,0,0,4], // 平衡天秤獸
+"rm3_1":["fox",0,1,2,0,2], // 根號火狐
+"rm3_2":["rhino",11,1,0,0,-1], // 平方犀牛
+"rm3_3":["spider",6,1,1,0,1], // 畢氏銀蛛
+"rm3_4":["flower",5,1,0,0,8], // 因式花妖
+"rm3_5":["moth",10,1,2,0,-1], // 多項式鳳蝶
+"rm3_6":["turtle",4,1,1,0,-1], // 根式玄龜
+"rm3_7":["dragon",10,1,0,0,-1], // 公式卷龍
+"rm3_8":["bear",9,1,0,0,-1], // 直角戰熊
+"rm3_9":["peacock",0,1,0,0,-1], // 展開孔雀
+"rm3_10":["scorpion",6,1,1,0,1], // 係數晶蠍
+"rm4_1":["dragon",8,1,1,0,5], // 等差螢龍
+"rm4_2":["lizard",3,1,2,0,-1], // 等比翠蜥
+"rm4_3":["puppet",9,1,1,0,7], // 函數木偶
+"rm4_4":["dog",0,1,1,0,2], // 斜率赤犬
+"rm4_5":["guard",1,1,3,0,-1], // 四邊紫衛
+"rm4_6":["lion",4,1,1,0,-1], // 外角金獅
+"rm4_7":["whale",2,1,0,0,4], // 數列雲鯨
+"rm4_8":["deer",10,1,1,0,5], // 截距星鹿
+"rm4_9":["horse",10,1,0,0,0], // 座標風馬
+"rm4_10":["hawk",6,1,1,0,7], // 規律機械鳥
+"rm5_1":["fox",6,1,3,0,1], // 相似鏡狐
+"rm5_2":["snake",8,1,1,0,0], // 比例翼蛇
+"rm5_3":["jelly",10,1,1,0,3], // 圓弧星母
+"rm5_4":["deer",5,1,2,0,3], // 圓周角靈鹿
+"rm5_5":["cat",10,1,2,0,3], // 拋物線月貓
+"rm5_6":["scorpion",1,1,2,0,-1], // 切線紫蠍
+"rm5_7":["dragon",2,1,2,0,3], // 弦月水龍
+"rm5_8":["bird",2,1,1,0,0], // 扇形羽獸
+"rm5_9":["moth",6,1,3,0,1], // 映射晶蝶
+"rm5_10":["eye",4,1,1,0,3], // 圓心守望者
+"rm6_1":["dragon",2,1,3,0,-1], // 平均值藍龍
+"rm6_2":["bird",4,1,2,0,-1], // 四分位金鳥
+"rm6_3":["rabbit",5,1,1,0,3], // 機率月兔
+"rm6_4":["ghost",5,1,3,0,4], // 樣本夢靈
+"rm6_5":["guard",6,1,4,0,1], // 圓柱銀兵
+"rm6_6":["titan",0,1,3,0,2], // 圓錐赤像
+"rm6_7":["orb",10,1,1,0,5], // 球體星獸
+"rm6_8":["beetle",0,1,1,0,-1], // 盒狀圖甲蟲
+"rm6_9":["fox",3,1,4,0,8], // 樹狀圖狐狸
+"rm6_10":["giant",10,1,0,0,4], // 資料雲巨人
+"fusion_z1_1":["dragon",0,2,4,0,-1], // 符文角龍
+"fusion_z1_2":["otter",2,2,1,0,-1], // 因數潮獺
+"fusion_z1_3":["whale",2,2,1,0,-1], // 絕對泥鯨
+"fusion_z1_4":["crab",6,2,2,0,1], // 負號晶蟹
+"fusion_z1_5":["hedgehog",1,2,1,0,-1], // 互質數線獸
+"fusion_z2_1":["wolf",2,2,2,0,-1], // 方程水狼
+"fusion_z2_2":["gull",3,2,1,0,-1], // 比例坐標鳥
+"fusion_z2_3":["king",4,2,1,0,6], // 不等聯立王
+"fusion_z2_4":["cat",7,2,3,0,-1], // 反比斜率貓
+"fusion_z2_5":["tree",3,2,1,0,8], // 變數平衡樹
+"fusion_z3_1":["rhino",0,2,1,0,2], // 根平方焰犀
+"fusion_z3_2":["queen",1,2,0,0,6], // 畢氏因式后
+"fusion_z3_3":["turtle",10,2,2,0,-1], // 多項根式龜
+"fusion_z3_4":["dragon",8,2,5,0,-1], // 公式直角龍
+"fusion_z3_5":["phoenix",4,2,0,0,-1], // 展開係數凰
+"fusion_z4_1":["dragon",3,2,6,0,-1], // 等差翠龍
+"fusion_z4_2":["dog",2,2,2,0,-1], // 函數斜率犬
+"fusion_z4_3":["lion",9,2,2,0,-1], // 四邊外角獅
+"fusion_z4_4":["whale",2,2,2,0,-1], // 數列截距鯨
+"fusion_z4_5":["guard",6,2,5,0,7], // 坐標規律機兵
+"fusion_z5_1":["fox",9,2,5,0,0], // 相似比例翼狐
+"fusion_z5_2":["deer",2,2,3,0,3], // 圓弧周角鹿
+"fusion_z5_3":["scorpion",9,2,3,0,-1], // 拋物切線蠍
+"fusion_z5_4":["dragon",10,2,7,0,3], // 弦月扇形龍
+"fusion_z5_5":["moth",0,2,4,0,3], // 映射圓心蝶
+"fusion_z6_1":["dragon",11,2,8,0,-1], // 平均四分位龍
+"fusion_z6_2":["rabbit",5,2,2,0,4], // 機率樣本夢兔
+"fusion_z6_3":["titan",9,2,4,0,-1], // 柱錐雙形兵
+"fusion_z6_4":["beetle",6,2,2,0,1], // 球盒晶甲獸
+"fusion_z6_5":["king",3,2,2,0,4], // 樹圖資料雲王
+"fusion_t2_31":["cap",0,2,1,0,0], // 孢翼夜菇
+"fusion_t2_32":["knight",6,2,2,0,-1], // 骨膠騎士
+"fusion_t3_1":["kirin",4,3,0,0,0], // 符因天角獸
+"fusion_t3_2":["whale",2,3,3,0,1], // 絕負晶鯨
+"fusion_t3_3":["dragon",3,3,9,0,-1], // 互質數線龍
+"fusion_t3_4":["bird",4,3,3,0,-1], // 方程比例鳥
+"fusion_t3_5":["king",4,3,3,0,6], // 聯立反比王
+"fusion_t3_6":["tree",3,3,2,0,8], // 斜率變數樹
+"fusion_t3_7":["rhino",0,3,2,0,2], // 平衡根焰犀
+"fusion_t3_8":["spider",7,3,2,0,6], // 平方畢氏蛛后
+"fusion_t3_9":["turtle",3,3,3,0,-1], // 因式多項龜
+"fusion_t3_10":["dragon",5,3,10,0,-1], // 根式公式卷龍
+"fusion_t3_11":["phoenix",4,3,1,0,-1], // 直角展開凰
+"fusion_t3_12":["lizard",8,3,3,0,5], // 係數等差螢蜥
+"fusion_t3_13":["puppet",9,3,2,0,7], // 等比函數木偶
+"fusion_t3_14":["lion",2,3,3,0,-1], // 斜率四邊獅
+"fusion_t3_15":["whale",2,3,4,0,4], // 外角數列雲鯨
+"fusion_t3_16":["horse",10,3,1,0,0], // 截距坐標風馬
+"fusion_t3_17":["fox",6,3,6,0,1], // 規律相似鏡狐
+"fusion_t3_18":["snake",5,3,2,0,0], // 比例圓弧翼蛇
+"fusion_t3_19":["deer",10,3,4,0,3], // 圓周拋物月鹿
+"fusion_t3_20":["dragon",1,3,11,0,3], // 切線弦月紫龍
+"fusion_t3_21":["moth",6,3,5,0,1], // 扇形映射晶蝶
+"fusion_t3_22":["guard",1,3,6,0,3], // 圓心平均守衛
+"fusion_t3_23":["rabbit",5,3,3,0,4], // 四分機率夢兔
+"fusion_t3_24":["bear",10,3,1,0,4], // 樣本立體雲獸
+"fusion_t4_1":["dragon",4,4,12,0,-1], // 符文真數龍
+"fusion_t4_2":["king",2,4,4,0,1], // 晶鯨方程王
+"fusion_t4_3":["tree",3,4,3,0,8], // 聯立變數古樹
+"fusion_t4_4":["spider",0,4,3,0,2], // 根焰畢氏神蛛
+"fusion_t4_5":["dragon",9,4,13,0,-1], // 因式公式玄龍
+"fusion_t4_6":["phoenix",4,4,2,0,4], // 展開等差天凰
+"fusion_t4_7":["lion",4,4,4,0,-1], // 函數四邊聖獅
+"fusion_t4_8":["horse",10,4,2,0,4], // 數列坐標雲馬
+"fusion_t4_9":["fox",7,4,7,0,3], // 相似圓弧天狐
+"fusion_t4_10":["dragon",10,4,14,0,3], // 周角切線月龍
+"fusion_t4_11":["queen",6,4,1,0,1], // 弦扇映射晶皇
+"fusion_t4_12":["guard",4,4,7,0,3], // 圓心統計守衛
+"fusion_t4_13":["rabbit",5,4,4,0,4], // 機率立體夢獸
+"fusion_t4_14":["deer",4,4,5,0,-1], // 數線平衡聖鹿
+"fusion_t4_15":["phoenix",4,4,3,0,0], // 根式斜率風凰
+"fusion_t4_16":["whale",2,4,5,0,5], // 資料幾何星鯨
+"fusion_t5_1":["dragon",4,5,15,0,-1], // 真數方程聖龍
+"fusion_t5_2":["tree",3,5,4,0,8], // 變數畢氏世界樹
+"fusion_t5_3":["phoenix",4,5,4,0,4], // 公式級數天凰
+"fusion_t5_4":["lion",10,5,5,0,-1], // 函數坐標神獅
+"fusion_t5_5":["fox",10,5,8,0,3], // 相似切線月狐
+"fusion_t5_6":["queen",6,5,2,0,1], // 映射統計晶皇
+"fusion_t5_7":["rabbit",5,5,5,0,4], // 機率幾何夢獸
+"fusion_t5_8":["dragon",10,5,16,0,0], // 平衡斜率風龍
+"fusion_t5_9":["whale",2,5,6,0,3], // 資料圓心星鯨
+"fusion_t5_10":["guard",7,5,8,0,-1], // 六冊符文守護者
+"fusion_t6_1":["dragon",11,6,17,0,4], // 法則天龍
+"fusion_t6_2":["phoenix",4,6,5,0,5], // 星界聖凰
+"fusion_t6_3":["giant",9,6,1,0,-1], // 時序巨神
+"fusion_t6_4":["kirin",4,6,1,0,-1], // 幾何麒麟
+"fusion_t6_5":["whale",1,6,7,0,7], // 機率魔鯨
+"fusion_t6_6":["fox",2,6,9,0,4], // 統計天狐
+"fusion_t6_7":["lion",6,6,6,0,-1], // 代數神獅
+"fusion_t6_8":["eye",9,6,2,0,-1], // 數理守望者
+"fusion_t7_1":["dragon",8,7,18,0,-1], // 創世數理神龍
+"fusion_t7_2":["kirin",4,7,2,0,5], // 無限星環聖獸
+"fusion_t7_3":["phoenix",4,7,6,0,4], // 時空演算天凰
+"fusion_t7_4":["kirin",6,7,3,0,1], // 真理晶界麒麟
+"fusion_t7_5":["demon",1,7,0,0,7], // 混沌機率魔神
+"fusion_t7_6":["guardian",1,7,0,0,-1], // 六域知識守護者
+};
+const ramps=[
+ '522139 9d2e43 e94c45 ff9464 ffe6a2','292649 5746a1 8460dd c599ff f6ddff',
+ '1e345f 2954a1 3388d4 66dffc d2ffff','183450 126373 18a58a 79e7ad deffbb',
+ '382343 764129 c07635 ffb849 fff09c','432245 99376e e65b95 ff99b3 ffe0da',
+ '282342 505272 8c99b3 c1d4e5 f1fbff','3c2041 5f3462 994b86 ca70ce fbb2ff',
+ '343149 54652f 80a838 c4e944 f5ffc2','25233e 483143 825044 c78955 fdd7a2',
+ '203450 146395 0ec0cf 72f8f4 e4ffff','28223b 40385e 605387 9f91d9 e4d7ff'
+].map(s=>s.split(' '));
+const cache=new Map();
+function raster(id){
+ if(cache.has(id))return cache.get(id);
+ if(!Object.hasOwn(roster,id))return null;
+ const [k,p,T,v,boss,motif]=roster[id],U=v%4,high=T>=4||boss;
+ const a=new Uint8Array(4096),colors=['000000','120d25',...ramps[p],'94383d','f7903b','ffe276','fffdeb','50f4fc','ff6182','523561','864dae','b88bf6','f3d7ff','295387','68c4ed','bbffff'].map(x=>parseInt(x,16));
+ const K=1,D=2,S=3,M=4,L=5,H=6,B=7,G=8,Y=9,W=10,C=11,F=12,A=[C,Y,F,19,16][v%5];
+ let mirror=false;
+ function both(fn){fn();mirror=!mirror;fn();mirror=!mirror}
+ function span(c,j,x1,x2){
+   if(j<1||j>=63)return;
+   const left=Math.max(1,Math.round(mirror?64-x2:x1)),right=Math.min(63,Math.round(mirror?64-x1:x2));
+   if(right>left)a.fill(c,j*64+left,j*64+right);
+ }
+ function R(c,x,y,w,h){for(let j=Math.round(y*2);j<Math.round((y+h)*2);j++)span(c,j,2*x,2*(x+w))}
+ function E(c,x,y,w,h=w){
+   for(let j=Math.floor(2*(y-h));j<2*(y+h);j++){
+     const u=(j+.5-2*y)/(2*h);if(Math.abs(u)>1)continue;
+     const dx=2*w*Math.sqrt(1-u*u);span(c,j,x*2-dx,x*2+dx)
+   }
+ }
+ function P(c,...q){
+   let lo=64,hi=0;
+   for(let i=1;i<q.length;i+=2){lo=Math.min(lo,q[i]*2);hi=Math.max(hi,q[i]*2)}
+   for(let j=Math.floor(lo);j<hi;j++){
+     const xs=[],z=(j+.5)/2;
+     for(let i=0;i<q.length;i+=2){
+       const n=(i+2)%q.length;
+       if((q[i+1]>z)!==(q[n+1]>z))xs.push(2*(q[i]+(z-q[i+1])*(q[n]-q[i])/(q[n+1]-q[i+1])))
+     }
+     xs.sort((a,b)=>a-b);for(let i=0;i<xs.length;i+=2)span(c,j,xs[i],xs[i+1]);
+   }
+ }
+ function line(c,r,...q){
+   for(let i=2;i<q.length;i+=2){
+     const x=q[i-2],y=q[i-1],dx=q[i]-x,dy=q[i+1]-y,n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))*2)||1;
+     for(let j=0;j<=n;j++)E(c,x+dx*j/n,y+dy*j/n,r/2)
+   }
+ }
+ function orb(x,y,w,h=w,col=M){
+   E(K,x,y,w+.65,h+.65);E(col-2,x,y,w,h);
+   E(col-1,x-.15*w,y-.15*h,w*.85,h*.85);E(col,x-.24*w,y-.27*h,w*.74,h*.67);
+   E(col+1,x-.37*w,y-.54*h,w*.44,h*.26);
+   if(w>=3)R(col+2,x-.56*w,y-.7*h,Math.max(1,w*.32),1)
+ }
+ function gem(x,z,r,c=A){
+   P(K,x,z-r-1,x+r*.85,z,x,z+r+1,x-r*.85,z);
+   P(c,x,z-r,x+r*.65,z,x,z+r,x-r*.65,z);P(W,x,z-r,x,z,x-r*.65,z);R(W,x,z-.5,.5,1)
+ }
+ function star(x,z,r=2,c=Y){P(c,x,z-r,x+.6,z-.6,x+r,z,x+.6,z+.6,x,z+r,x-.6,z+.6,x-r,z,x-.6,z-.6);R(W,x-.5,z-.5,1,1)}
+ function eye(x,z,r=1,c=A){
+   E(K,x,z,1.72*r,2.18*r);E(c,x,z+.4*r,1.04*r,1.36*r);R(K,x-.4*r,z-.5*r,.85*r,1.6*r);R(W,x-r,z-1.25*r,1.12*r,1.12*r)
+ }
+ function face(z,x=12.3,angry=false){
+   both(()=>{eye(x,z,1.05,boss?F:A);if(angry){line(K,1.6,x-2,z-2.3,x+1.6,z-.9);line(H,.6,x-2,z-3,x+1.7,z-1.6)}});
+   line(K,.85,15,z+1.8,16,z+2.4,17,z+1.8)
+ }
+ function crown(z=7){P(B,9,z-3,13,z-1,16,z-5,19,z-1,23,z-3,21,z+2,11,z+2);P(Y,9,z-4,13,z-2,16,z-6,19,z-2,23,z-4,21,z,11,z);R(G,11,z,10,1);gem(16,z-.4,1.6)}
+ function wing(z=17,bat=false){
+   const t=3+v%6;
+   P(K,14,z,7,t+2,1,t,2,z+3,6,z+2,8,z+6,12,z+4,15,z+6);
+   P(S,14,z+1,7,t+3,2,t+1,3,z+1,7,z,9,z+4,12,z+2);
+   if(bat){P(M,3,t+2,7,t+4,12,z,7,z-2,4,z);line(L,.9,3,t+2,6,t+3,11,z)}
+   else for(let i=0;i<3;i++){P(i===0?L:M,2+i,t+1+i*3,8+i,z-2+i*2,14,z+i,7+i,z+i*2);line(H,.7,2+i,t+1+i*3,8+i,z-2+i*2)}
+ }
+ function feet(x=10,z=26){both(()=>{orb(x,z,3.2,2);R(H,x-2,z,1,1.5);R(H,x-.5,z+.25,.85,1.35)})}
+ function ear(x,z,tip){
+   P(K,x-4,z,x-3,tip,x+4,z-3,x+3,z);P(M,x-3,z-.6,x-2.5,tip+1.8,x+3,z-3,x+2,z);P(F,x-2,z-1,x-2,tip+4,x+1,z-1);line(H,.6,x-2.6,tip+1.8,x-3,z-1)
+ }
+ function horn(x,z,n=5){
+   P(K,x+2,z+2,x-3,z,x-n,z-8,x-1,z-4,x+2,z-4);P(G,x+1,z,x-2,z-1,x-n+.7,z-7,x-1,z-3,x+2,z-3);line(Y,1,x-n+.7,z-7,x-1,z-3,x+1,z-3)
+ }
+ function antler(x,z){
+   for(const [c,t] of [[K,2.6],[G,1.5],[Y,.7]]){
+     line(c,t,x,z,5,z-5,5,z-11);line(c,t,5,z-6,2,z-8,2,z-10);line(c,t,6,z-4,9,z-7,9,z-10)
+   }
+ }
+ if(high){
+   const rad=10+U*.8;
+   if(T>=6||boss)for(let i=0;i<96;i++){const r=i*Math.PI/48;if(i%12<10)R(i%4===0?W:G,15.6+rad*Math.cos(r),14.6+rad*Math.sin(r),.8,.8)}
+   for(let i=0;i<6+T;i++){
+     const r=i*Math.PI*2/(6+T)+v*.37;
+     star(16+rad*Math.cos(r),15+rad*Math.sin(r),T>=6||boss?1.6:.9,A)
+   }
+ }
+ if(motif===0||T>=5)both(()=>wing(17,T===5));
+ if(motif===1||motif===2||T===7)both(()=>{
+   const x=4+U;
+   P(D,x-2,23,x-3,11,x+2,15,x+3,23);P(motif===2?G:L,x-1.5,21,x-2.5,12,x+1,15,x+2,20);P(W,x-2.5,12,x,16,x,18)
+ });
+ if(motif===3){E(G,22,10,7);E(Y,22,9.5,6.5);E(0,20,8,6)}
+ if(motif===4)both(()=>{orb(6,21,4,3,17);orb(4,23,2.6,2,17)});
+ if(motif===5)both(()=>{star(6,10,3,C);star(4,18,1.6,W)});
+
+ const is=(...names)=>names.includes(k);
+ if(is('fox','wolf','dog','lion','cat','deer','horse','kirin','ram','rhino','mouse','otter','raccoon','bear','hedgehog','rabbit','sprout','twin','rock','scale')){
+   const fox=k==='fox',lion=k==='lion',stag=is('deer','kirin'),hoof=stag||is('horse','ram','rhino'),tiny=is('mouse','sprout');
+   const z=15-(hoof?2:0)+U*.45;
+   if(is('fox','raccoon','cat','dog')){
+     const tail=()=>{
+       P(K,16,25,22,16,27,14,30,8,31,19,29,23,24,26);
+       P(S,17,24,23,17,28,14,29.5,11,30,18,27,23,22,25);
+       P(L,20,23,24,17,29,13,28,19);P(H,24,17,28,14,30,10,30,17,28,20,27,17,25,20);
+       if(k==='raccoon'){line(D,2,25,17,29,20);line(D,2,23,20,27,23)}
+     };if(fox&&T>1)both(tail);else tail()
+   }
+   if(is('hedgehog','rock','lion','horse')){
+     const n=lion?13:10+U,r=lion?14:13;
+     for(let i=0;i<n;i++){
+       const theta=i*Math.PI*2/n,dx=Math.cos(theta),dy=Math.sin(theta);
+       const x=16+dx*r,q=16+dy*(r-1);
+       P(K,16,16,x+dy*4-dx*5,q-dx*4-dy*5,x,q,x-dy*4-dx*5,q+dx*4-dy*5);
+       P(i%2?S:M,16,16,x+dy*3-dx*5,q-dx*3-dy*5,x-dx,q-dy,x-dy*3-dx*5,q+dx*3-dy*5)
+     }
+     orb(16,16,11,10)
+   }
+   orb(16,21,8.5+(lion?2:0),6.5);E(H,16,22,5,4.5);feet(10.5,27);
+   both(()=>{orb(12,24,2.15,4);R(hoof?D:H,10.5,26,3.5,2)});
+   if(stag)both(()=>antler(11,13));
+   if(k==='rabbit')both(()=>{orb(11-U*.65,9,3.15,7.4);E(F,11-U*.65,8,1.6,5);E(W,10.5-U*.65,6,.6,2)});
+   else if(is('mouse','otter','bear','ram','rhino'))both(()=>{orb(8,z-5,tiny?5:3.5);E(k==='bear'?D:F,8,z-5,2)});
+   else both(()=>ear(9,z,stag?z-5:Math.max(1.6,z-(fox?12:9)-U)));
+   orb(16,z,hoof?7:tiny?8:9,6.8);
+   if(k==='ram')both(()=>{orb(7,13,5,5.3);line(B,1.3,8,15,5,15,5,12,8,11,9,13)});
+   if(fox||is('wolf','raccoon','lion'))both(()=>P(k==='raccoon'?K:H,5,z,12,z+1,16,z+4,12,z+6,6,z+4,9,z+3));
+   if(k==='twin')both(()=>{orb(7,19,4.7,4.4);eye(6,19,.8);eye(9,19,.8);ear(6,16,9)});
+   E(hoof?L:H,16,z+3,hoof?4:3.8,2.6);
+   face(z,hoof?12.2:11.9,lion||is('wolf','bear'));E(K,16,z+2.1,1.15,.8);
+   if(k==='rhino'){P(K,14,z+3,16,z-4-U,19,z+3);P(W,15,z+2,16,z-3-U,17.5,z+2)}
+   if(is('cat','otter')||tiny)both(()=>{line(K,.7,10,z+2,5,z+1);line(K,.65,10,z+3,5,z+4)});
+   if(k==='sprout'){line(S,1.5,16,9,16,5);P(L,16,7,10,6,7,2,13,3);P(M,16,6,19,2,24,2,21,5)}
+   if(k==='scale'){line(G,1.6,4,7,28,7);both(()=>{line(Y,.7,5,7,2,14,8,14,5,7);E(G,5,14,3,1.5)})}
+   if(is('kirin','horse'))P(Y,14,z-5,16,z-11,18,z-4);
+   if(T>=2||lion||stag)gem(16,z-4,1.85);
+   if(T>=3){line(B,2,11,21,16,23,21,21);line(Y,1,11,20.5,16,22.5,21,20.5);gem(16,23,2.1)}
+   if(lion&&T>=4)crown(8)
+ }else if(is('dragon','lizard','snake','seahorse','garg')){
+   const snake=is('snake','seahorse');
+   if(!is('lizard','seahorse'))both(()=>wing(16+U,true));
+   if(k==='lizard')for(let j=0;j<6;j++)P(L,8+j*3,16,9+j*3,10-j%2*2,12+j*3,16);
+   line(K,5,14,24,21,26,27,24,28,20);line(M,3.6,14,24,21,26,27,24,28,20);line(L,1.2,14,23,21,25,27,23,28,20);
+   P(Y,26,21,26,15,28,18,30,14,30,20,28,22);
+   if(snake){orb(14,26,8,2.7);line(K,7,11,25,18,21,13,15);line(M,5.5,11,25,18,21,13,15);line(H,2,10,24,16,21,12,16)}
+   else{orb(16,21,7.8,6.8);feet();E(H,16,22,4.4,5);both(()=>{orb(10,21,2.5,3);P(Y,8,21,9,24,10,22,11,24,12,21)});for(let j=0;j<3;j++)R(G,13,21+j*2,6,.65)}
+   both(()=>{horn(11,12,5+U);P(L,7,10,3,8,8,15,13,14)});
+   orb(16,13,8.4,6.8);
+   P(L,9,11,13,7,16,10,19,7,23,11,16,9);
+   both(()=>{eye(11.7,13,1.18,A);line(D,1.4,9,10.4,14,12.2)});
+   orb(16,17,5.7,2.8);R(K,12,17.7,8,1);
+   both(()=>{R(K,13.6,15.6,1,1);P(W,12,17.4,14,17.4,13,20)});
+   if(T>=3)crown(8);gem(16,10,1.65);
+   if(v%3===1)both(()=>line(Y,1,12,17,6,19,3,17));
+   if(v%3===2)both(()=>P(H,7,12,4,14,9,16,6,18,11,19));
+   if(T>=4)gem(16,22,2.5)
+ }
+ else if(is('hawk','bird','phoenix','gull','humming','bat','moth','bee','fairy','firefly','peacock')){
+   const bug=is('bee','moth','firefly','fairy'),bat=k==='bat',royal=is('phoenix','peacock');
+   if(royal){
+     const peacock=k==='peacock';
+     for(let j=-3;j<=3;j++){
+       const x=16+j*4,z=peacock?3+j*j*.7:29-Math.abs(j)*(2+U*.4);
+       line(K,4,16,17,x,z);line(M,3,16,17,x,z);orb(x,z,2,2.45);gem(x,z,1.1,j%2?A:Y);
+     }
+   }
+   if(bug){
+     both(()=>{
+       if(k==='moth'){
+         const u=3+U;
+         P(K,15,16,9,u+1,1,u,3,14,8,17,2,21,7,28,15,23);
+         P(M,14,17,9,u+2,2,u+1,4,13,10,17,4,21,7,26,14,21);
+         P(L,13,15,8,u+3,3,u+2,6,12);orb(7,10+U,2.8);gem(7,10+U,1.6);E(H,8,21,2.3);E(D,8,21,1.3);
+         P(A,4,11,12,16,7,15);P(H,6,24,13,20,8,24)
+       }else{
+         E(K,8,13,6,4.8);E(19,8,13,5.1,4);E(W,7,12,3,1.4);E(18,9,14,2,1);
+         if(k==='fairy')orb(7,20,4,2.5)
+       }
+       line(K,1.5,14,12,12,5,9,4);E(Y,9,4,1.4)
+     });
+     orb(16,21,4.3,6.2);if(k==='firefly'){E(Y,16,24,3,4);star(15,23,2,W)}
+     else for(let j=0;j<3;j++)R(j%2?K:A,13,20+j*2,6,1);
+     orb(16,13,6.3,5.8);face(13,13.2);gem(16,10,1.4)
+   }else{
+     if(k!=='peacock')both(()=>wing(15+U,bat));
+     orb(16,19,5.5+U*.5,7);E(H,16,21,3.7,4.3);
+     both(()=>{P(G,12,24,14,26,10,27);if(bat)ear(12,13,3);else if(royal)P(G,15,10,6,1,11,10)});
+     orb(16,14,7.1,6);
+     if(bat){
+       face(14,13,true);both(()=>P(W,13,16,15,16,14,19))
+     }else{
+       both(()=>{P(H,15,15,7,10,10,16,16,18);eye(12.7,14,1.1,k==='hawk'?Y:C);line(D,1,10,11,14,13)});
+       P(B,13,15,16,20,19,15);P(Y,13,15,16,14,19,15,16,17);
+       if(k==='humming')P(Y,15,15,17,15,16,26);
+       if(k==='gull')P(W,10,10,17,6,21,10,16,9);
+       if(royal){P(G,12,10,9,2,15,7,16,1,18,7,23,2,20,10);gem(16,10,2);gem(16,21,2)}
+       if(motif===7){R(K,10,12,12,3);both(()=>orb(12,13,2.3))}
+     }
+   }
+ }else if(is('spider','scorpion','crab','beetle','ant','mantis','queen')){
+   const sc=k==='scorpion',crab=k==='crab',spider=k==='spider',claws=sc||crab;
+   if(sc){
+     const x=12+U*2;
+     line(K,4,18,17,24,10,22,5,x,5);line(M,3,18,17,24,10,22,5,x,5);
+     for(let i=0;i<3;i++)orb(23-i*2,9-i*2,2);
+     P(F,x,3,x+4,5,x-2,10)
+   }
+   both(()=>{
+     for(let i=0;i<(spider?4:3);i++){
+       const x=2+i*2,z=13+i*4;
+       line(K,2.8,13,19,x+2,z,x,z+5);line(L,1.5,13,18,x+2,z,x,z+5)
+     }
+   });
+   orb(16,sc?16:14,spider?9:7+U*.6,sc?5:9);
+   if(is('ant','beetle','mantis')){line(K,1,16,6,16,16);both(()=>{P(Y,10,11,14,13,14,16);line(D,1.7,12,13,8,6,9,3);E(A,9,3,1.3)})}
+   if(k==='beetle')P(H,14,11,12,2,16,6,19,2,18,11);
+   if(spider)both(()=>{gem(12,11,2);E(W,13,15,1)});
+   orb(16,19,crab?9:7,5.5);
+   if(crab)both(()=>orb(12,15,2.5));
+   face(crab?15:19,12.7,sc);
+   if(claws||k==='mantis')both(()=>{
+     const y=11+U;
+     orb(5,y+4,3.5,3.7);P(M,2,y+4,1,y-4,5,y+1,8,y-3,8,y+4);
+     P(H,2,y+2,1,y-4,4,y+1);R(H,3,y+4,2,1)
+   });
+   if(k==='queen'||high)crown(9);
+   if(T>=2)gem(16,15,1.6)
+ }else if(is('fish','whale','ray','turtle','jelly')){
+   if(k==='jelly'){
+     for(let i=0;i<5;i++){
+       const x=8+4*i,q=i%2?1:-1;
+       line(K,3,x,15,x+q*2,20,x-q,24,x+q*2,27+i%3);
+       line(i%2?L:M,1.7,x,15,x+q*2,20,x-q,24,x+q*2,27+i%3)
+     }
+     E(K,16,14,12,10);E(M,16,14,11,9);E(L,14,12,8,6);E(H,12,9,3,1.5);
+     for(let i=0;i<5;i++)orb(7+i*4.5,18,2.6,2);
+     face(14);gem(16,8,2)
+   }else if(k==='turtle'){
+     feet();orb(16,17,12+U*.6,10);both(()=>{line(D,1,5,18,9,12,16,11);line(H,1,6,15,10,11,15,10);orb(7,21,3,4)});
+     R(G,5,20,22,2);orb(16,21,6,5.3);face(21,13);
+     gem(16,11,3+U*.45);if(high)both(()=>horn(10,14,4))
+   }else{
+     if(k==='ray')both(()=>P(M,16,8,1,14,11,24,16,23));
+     P(K,22,18,25,6,28,9,31,7,30,15,24,21);
+     P(L,23,17,25,8,28,11,30,9,29,15,24,20);
+     const z=17+U*.6;
+     orb(14,z,11,8);E(H,13,z+4,8,3.8);E(L,10,z-4,4.5,2);
+     eye(8,z,1.35);line(D,1,4,z+2,8,z+3,12,z+2);
+     P(S,14,z+1,24,z+5,18,z+7,13,z+4);P(L,14,z+1,22,z+5,14,z+3);
+     if(k==='whale'){line(19,1.5,13,9,11,5,7,4);line(C,1.5,14,9,17,4,20,5);E(W,6,5,1);E(C,20,6,1);if(T>=3)gem(17,z-2,2.4)}
+     else P(Y,12,11,16,4,19,11)
+   }
+ }
+ else if(is('guard','knight','king','titan','demon','guardian','giant','golem','skull','puppet')){
+   const big=is('titan','giant','king','demon','guardian')||boss,arm=big?5:7.5;
+   if(k==='puppet')both(()=>{line(H,.6,5+U,3,7,20);E(Y,5+U,3,1)});
+   if(is('king','knight','guard'))P(D,11,14,4,28,16,25,28,28,21,14);
+   feet(big?9:11,28);
+   orb(16,20,big?9:6,6);
+   both(()=>{
+     orb(arm,21,big?4:3,4.6);
+     R(L,arm-2,20,4,1);R(K,arm-2,22,4,1);
+     if(k!=='puppet'){
+       P(K,arm-4,19,arm-3,11-U,arm+5,14,arm+5,18);
+       P(M,arm-3,18,arm-2,12-U,arm+4,14,arm+3,17);
+       line(H,1,arm-2,12-U,arm+3,14);
+       E(Y,arm,16,1)
+     }
+   });
+   if(k==='knight'||k==='guard'){
+     const x=3+U*.7;
+     R(B,x,8,1.5,20);P(L,x-1,15,x+.5,3,x+2,15);R(Y,x-2,15,5,1.5);
+     P(K,20,17,29,17,29,24,24,28,20,25);P(S,21,18,28,18,28,23,24,26,21,24);gem(24.5,21,2)
+   }
+   if(k==='skull'){
+     orb(16,12,9,8);R(L,12,16,8,4);both(()=>{E(K,12,13,2.6,3);E(F,12,14,1)});R(D,15,15,2,2);for(let i=0;i<3;i++)R(D,13+i*2,18,1,2)
+   }else{
+     const u=big?8:6.8;
+     if(big||k==='knight')both(()=>horn(11,11,6+U));
+     orb(16,11,u,7.5);
+     P(D,9,10,16,12,23,10,21,16,16,18,11,16);
+     if(k==='puppet'){R(K,10,10,12,5);both(()=>E(Y,13,12,1.3));R(F,14,16,4,1)}
+     else both(()=>{P(K,9,10,16,12,15,15,11,14);P(A,10,11,15,12,14,14,11,13);R(W,12,12,1,1)});
+     P(L,13,6,19,6,16,15);R(H,15,7,1,4);
+     if(k==='king'||motif===6||T>=5)crown(7);else if(k==='knight')P(F,14,6,13,2,23,2,27,8,21,5,18,7);
+     if(k==='titan'&&U%2===0)gem(16,8,2.7)
+   }
+   both(()=>line(G,1,10,18,15,21));gem(16,21,big?3:2);
+   if(k==='guardian')both(()=>{star(4,5,3,W);gem(10,24,1.7,Y)});
+   if(k==='demon')both(()=>line(F,1.2,8,12,3,7,2,2))
+ }else if(is('tree','flower','cap')){
+   const cap=k==='cap';
+   both(()=>{line(K,4,14,24,10,27,6,27);line(M,2.5,14,24,10,27,6,27)});
+   if(k==='tree'){
+     both(()=>{line(D,4,14,23,7,19,5,13);line(L,1,13,21,8,18,6,13);orb(8,11,5+U*.65,5);orb(5,15,3.3);orb(12,7,4.5);gem(7,13,1.5)});
+     P(B,8,27,12,11,20,11,24,27);P(G,11,25,13,11,18,11,17,25);orb(16,7,6,5.4);
+     face(18,13,true);gem(16,11,2.4)
+   }else{
+     orb(16,21,7.5,6.5);face(21,13);
+     if(cap){
+       E(K,16,15,13.5,4.5);E(H,16,15,13,3.8);E(S,16,13,12.5,8.4);
+       P(M,3,15,8,6,16,3,23,6,29,15);E(L,13,9,7,4);
+       E(W,10,9,3,2);E(H,20,8,2);E(Y,24,13,1.7);E(W,16,13,1.2)
+     }else{both(()=>{orb(9,12,5,6);orb(23,19,4,4)});orb(16,9,6,6);gem(16,13,4,Y)}
+   }
+ }else if(is('slime','ghost','cloud','drop','orb','lamp','mirror','dice','gear','eye','imp')){
+   const z=17+U;
+   if(is('gear','eye','mirror','lamp')){
+     for(let i=0;i<8;i++){const t=i*Math.PI/4;orb(16+11*Math.cos(t),16+11*Math.sin(t),k==='gear'?3.2:1.65)}
+     orb(16,16,11,11);E(K,16,16,8.5);E(S,16,16,7.4);
+     if(k==='eye'){
+       E(K,16,16,8);E(H,16,16,7,5.8);E(D,16,16,5,5.8);eye(16,16,2.75,F);
+       both(()=>{P(Y,6,13,15,10,11,9,7,9);gem(4,16,2.3);line(L,1.4,10,23,7,26,8,29)});
+       gem(16,6,1.8)
+     }
+     else if(k==='mirror'){E(19,16,16,6,7);P(W,11,16,16,10,19,10,11,19);gem(16,24,1.6)}
+     else{face(16);if(k==='lamp'){R(G,11,7,10,2);R(G,11,23,10,2);line(Y,1,16,25,16,30)}}
+   }else if(k==='dice'){
+     P(M,5,9,15,4,27,9,27,22,16,27,5,23);P(H,5,9,15,4,27,9,16,14);P(D,16,14,27,9,27,22,16,27);
+     E(K,16,9,2,1);eye(10,17,1.6);eye(21,17,1.6);both(()=>horn(9,10))
+   }else{
+     if(k==='imp')both(()=>{wing(15,true);horn(11,10)});
+     if(k==='ghost')P(M,8,18,3,28,10,25,14,29,18,25,26,28,24,18);
+     if(k==='drop')P(L,6,15,19,2,18,8,25,16);
+     if(k==='cloud')both(()=>{orb(6,18,5);orb(11,12,5)});
+     if(k==='slime')both(()=>orb(9,z+5,5,3));
+     orb(16,z,k==='slime'?12:9.6,k==='slime'?7+U:9.6);
+     face(z,12,k==='imp');E(H,10,z-4,1.4,1);
+     if(is('orb','ghost'))gem(16,z-5,2);if(k==='orb')line(Y,.8,4,23,15,21,28,12)
+   }
+ }
+ else throw Error('Missing shape '+k);
+ // Species-specific marks and equipment. Keep eyes and mouth unobstructed.
+ if(k==='hawk'){line(G,1.4,16,9,16,4);E(K,14,4,2);E(K,18,4,2);E(Y,14,4,1);E(Y,18,4,1)}
+ if(k==='humming'){P(H,14,15,3,21,16,16);P(M,14,9,17,2,19,10)}
+ if(k==='garg')both(()=>{R(D,4,21,4,5);R(L,5,21,3,3);R(S,3,26,26,2)});
+ if(k==='hedgehog')both(()=>{for(let j=0;j<3;j++)P(H,7,15+j*3,1,12+j*3,5,18+j*3)});
+ if(k==='jelly'&&v){P(L,12,7,16,1,20,7);star(16,6,3,W);both(()=>line(A,1,6,15,2,19,3,23))}
+ if(id==='rm6_9')both(()=>{line(B,1.8,9,10,6,5,2,4);E(M,4,4,2.4);E(L,6,6,1.9)});
+ if(k==='spider'&&T>=3){both(()=>horn(10,12,6));crown(7)}
+ if(k==='whale'&&T>=3){P(H,12,13,16,4,17,13);both(()=>P(A,12,21,15,25,9,28));if(T>=5)crown(10)}
+ if(k==='deer'&&T>=3)both(()=>{line(Y,1,6,8,2,11,3,15);gem(3,16,1.65)});
+ if(k==='guard'&&T>1)both(()=>{P(K,8,13,2,6,5,13,10,16);P(G,8,13,3,8,6,13,10,15);gem(7,16,1.5)});
+ if(id==='fusion_t3_22')both(()=>{orb(6,6,3);gem(6,6,2)});
+ if(id==='boss2')both(()=>{R(D,2,7,6,10);R(M,3,6,5,8);R(H,4,8,3,1);R(H,4,10,3,1)});
+ if(id==='boss3')both(()=>{P(Y,1,9,6,2,9,9);P(D,3,8,6,5,7,8)});
+ if(id==='boss4')both(()=>{for(let i=0;i<3;i++)R(i%2?G:Y,2+i,9-i*2,6-i,1.5)});
+ if(id==='boss6')both(()=>{R(K,2,4,7,7);R(Y,2.5,4.5,6,6);E(B,4,6,1);E(B,7,9,1);E(B,5.5,7.5,.8)});
+ if(T===7){
+   if(k==='dragon')both(()=>{horn(9,12,7);line(Y,1.3,12,17,4,20,2,17);gem(4,23,2,C)});
+   if(k==='kirin'&&v===2)both(()=>{for(let i=0;i<24;i++){const t=i*Math.PI/12;E(C,9+6*Math.cos(t),23+3*Math.sin(t),.72)}});
+   if(k==='phoenix')both(()=>{for(let j=0;j<3;j++)P(j%2?G:Y,10,17,2+j*2,2+j,4+j*2,13);gem(6,16,2,F)});
+   if(k==='kirin'&&v!==2)both(()=>{P(C,3,12,6,5,8,11,6,14);gem(6,10,2.5,W);gem(8,24,3)});
+   if(k==='demon')both(()=>{line(F,2,6,14,2,9,4,2);P(K,11,17,5,22,7,26,12,21);eye(8,22,1.25,F)});
+   if(k==='guardian')both(()=>{for(let j=0;j<3;j++)gem(3,7+8*j,2.6,[F,Y,C][j])})
+ }
+ if(high)both(()=>{star(4,7+U,1.7);star(27,23-U,1.4,A)});
+ const rgba=new Uint8ClampedArray(64*64*4);
+ for(let i=65;i<4031;i++){
+   const x=i%64;if(x===0||x===63)continue;
+   let index=a[i];
+   if(!index&&(a[i-1]||a[i+1]||a[i+64]||a[i-64]))index=1;
+   if(!index)continue;
+   const rgb=colors[index],off=i*4;rgba[off]=rgb>>16;rgba[off+1]=(rgb>>8)&255;rgba[off+2]=rgb&255;rgba[off+3]=255;
+ }
+ cache.set(id,rgba);return rgba;
+}
+return {raster,roster};
+})();
+
 </script>
 <script>/*
  * math-dungeon-gameplay：樓層、移動、戰鬥、卡牌、怪物動畫、掉落、結算與主選單控制器。
@@ -8189,6 +8822,13 @@ function monsterMotionProfile(kind){
 
 function foeArt(kind){
   if(kind==='mathTeacherFinal')return teacherBattleArt();
+  const pixels=typeof DungeonSprites!=='undefined'&&DungeonSprites.raster(kind);
+  if(pixels){
+    const sprite=document.createElement('canvas');sprite.width=sprite.height=64;
+    sprite.dataset.monsterKind=kind;sprite.dataset.nativeMonster='2';
+    sprite.getContext('2d').putImageData(new ImageData(pixels,64,64),0,0);
+    return sprite;
+  }
   const artTier=monsterTier(kind),hiRes=artTier>=4||!!(FOES[kind]&&FOES[kind].boss),
     atlasBase=monsterAtlasVariantBase(kind),
     c=document.createElement('canvas');
@@ -10479,7 +11119,7 @@ function artOf(t,kind,alert){
       R(15,20,2,5,'#ffe56f');R(4,28,24,3,'#173524');
     }
   }
-  if(alert){const g=c.getContext('2d');g.fillStyle='#ff3b3b';g.fillRect(15,0,3,7);g.fillRect(15,8,3,3);}
+  if(alert){const g=c.getContext('2d');g.save();g.scale(c.width/32,c.height/32);g.fillStyle='#ff3b3b';g.fillRect(15,0,3,7);g.fillRect(15,8,3,3);g.restore();}
   const ks=String(kind||''),isCharacter=t==='mob'||ks.startsWith('npc_')||ks.startsWith('rival_')||ks.startsWith('ghost_');
   const silhouette=[0,0,.12,.34,.58,.76,.90,.97];
   const lv=[];
