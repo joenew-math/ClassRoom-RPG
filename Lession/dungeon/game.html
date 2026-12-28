@@ -10141,7 +10141,7 @@ function loadFloor(i){
   const floorSquads=floorSpecies.slice(0,Math.min(floorSpecies.length,2+stage*2)).map(o=>'floor_'+o.k);
   const regionalSpecies=(REGION_MONSTERS[S.zone||0]||[]).slice(0,4+stage*2);
   const regionalSquads=regionalSpecies.map(o=>'region_'+o.k);
-  const zs=[...Z.squads.slice(0,Math.min(Z.squads.length,2+stage)),...floorSquads,...regionalSquads];
+  const zs=[...dungeonWild.filter(m=>m.zone===(S.zone||0)+1).map(m=>"floor_"+m.id),...Z.squads.slice(0,Math.min(Z.squads.length,2+stage)),...floorSquads,...regionalSquads];
   // 大地圖等比補怪，密度才不會被稀釋
   const sizeMul=(TN*TN)/9;
   const squadKeys=Array.from({length:prologue?2:Math.round((4+Math.min(3,i))*sizeMul)},()=>zs[rand(zs.length)]);
@@ -17820,6 +17820,21 @@ REGION_MONSTERS.flat().forEach(o=>{
     roster:()=>[o.k,o.k].concat(Math.random()<.22?[o.k]:[])};
 });
 /* ===================== 地圖 ===================== */
+/* AUTO-MONSTERS BEGIN */
+const dungeonWild=(()=>{
+const additions=[];
+(function register(additions){
+ for(const {id,name,zone,hp,atk,row} of additions){
+  DungeonSprites.roster[id]=row;
+  FOES[id]={n:name,hp,atk,art:id,floorSpecial:1,battleType:'ward',abilityName:name+'・守護'};
+  FLOOR_MONSTER_LOOK[id]={k:id,n:name,hp,atk,col:'#638eda',hi:'#fff1aa',form:row[3]%6};
+  COMPANIONS[id]={ic:'🐾',skill:name+'・守護',type:'block',value:6+zone};
+  SQUADS['floor_'+id]={icon:id,n:name+'巡隊',speed:1,delta:1,trait:null,roster:()=>[id,id]};
+ }
+})(additions);
+return additions;
+})();
+/* AUTO-MONSTERS END */
 const GEO=[
 "WWWWWWWWWWWWWWW","W.....WWW.....W","W.....WWW.....W","W.............W",
 "W.....W.W.....W","W.....W.W.....W","W.W.WWW.WWW.W.W","W.............W",
