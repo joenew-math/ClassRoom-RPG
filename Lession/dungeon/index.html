@@ -41,6 +41,11 @@ svg{height:22px;width:22px;flex:none}
 @media(pointer:fine) and (min-width:1024px) and (orientation:landscape){
  #wideStart,#stage:not(.wide) #viewControls{display:none}
 }
+#fill{background:#30294c;color:#b4f7ee;font:bold 13px system-ui;padding:5px;border:1px solid #736891;width:auto;margin:0;box-shadow:none;min-height:34px}
+#stage.full #viewControls{position:absolute;z-index:2;top:50%;right:0;transform:translateY(-50%);padding:0;background:transparent;border:0}
+#stage.full #viewControls>:not(#fill){display:none}
+#stage.full #fill{background:#201735bd;width:24px;border-radius:8px 0 0 8px}
+@media(orientation:landscape){#viewControls{flex-direction:column}#fill{writing-mode:vertical-rl}}
 </style></head>
 <body><main id="stage">
 <section><small>◆　獨立試玩　◆</small><h1>地城連擊</h1>
@@ -50,6 +55,7 @@ svg{height:22px;width:22px;flex:none}
 <button type="button" id="wideStart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><rect x="2" y="10" width="20" height="12" rx="2"/><path d="M18 15v2M5 7a8 8 0 0 1 14 0m-4 0h4V3"/></svg>橫向操作</button></section>
 </main>
 <div id="viewControls" hidden><b>地城連擊</b>
+<button id="fill" type="button">全螢幕</button>
 <button type="button" id="rotate" aria-pressed="false"><span>橫向操作</span></button>
 </div>
 <script>
@@ -67,6 +73,21 @@ const controls=document.getElementById('viewControls'),rotate=document.getElemen
 const wideStart=document.getElementById('wideStart');
 rotate.prepend(wideStart.querySelector('svg').cloneNode(true));
 let viewRequest=0,ownFullscreen=false,requestedLock=false;
+const fill=document.getElementById('fill');
+function fitScreen(on){
+ stage.classList.toggle('full',on);
+ fill.textContent=on?'⤢':'全螢幕';
+ fill.setAttribute('aria-label',on?'退出全螢幕':'全螢幕');
+}
+async function toggleFit(){
+ const on=!stage.classList.contains('full');
+ fitScreen(on);
+ if(!on){await setWide(false);return;}
+ if(document.fullscreenEnabled&&!document.fullscreenElement){
+  try{await document.documentElement.requestFullscreen({navigationUI:'hide'});ownFullscreen=true}catch{}
+ }
+}
+fill.onclick=toggleFit;
 function releaseOrientation(){
  if(!requestedLock)return;
  requestedLock=false;
@@ -102,6 +123,7 @@ async function setWide(wide){
  }
 }
 document.addEventListener('fullscreenchange',()=>{
+ if(!document.fullscreenElement)fitScreen(false);
  if(ownFullscreen&&document.fullscreenElement!==document.documentElement){ownFullscreen=false;void setWide(false)}
 });
 window.addEventListener('pagehide',releaseOrientation);
@@ -117,7 +139,8 @@ function begin(wide){
  controls.hidden=false;
  stage.replaceChildren(controls,frame);
  frame.src='./game.html';
- if(wide)void setWide(true);
+ if(wide){fitScreen(true);void setWide(true);}
+ else if(matchMedia('(pointer:coarse)').matches)void toggleFit();
 }
 enter.onclick=()=>begin(false);
 wideStart.onclick=()=>begin(true);

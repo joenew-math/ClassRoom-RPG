@@ -4324,6 +4324,7 @@ const JobCombo=(()=>{
 <script>const DungeonScore=(()=>{
   let music=.38,effects=.8,current=null,duckUntil=0;
   const playing=new Set();
+  const tracks=new Map();
   function battleTrack(b){
     if(b.teacherFinal||b.foes.some(f=>f.boss))return 'boss';
     if(b.guardian)return 'guardian';
@@ -4339,9 +4340,13 @@ const JobCombo=(()=>{
     if(key===(current?.key||''))return;
     current=null;
     if(key){
-      const a=new Audio('./score/'+key+'.mp3');
+      let a=tracks.get(key);
+      if(!a){
+        a=new Audio('./score/'+key+'.mp3?v=orchestra2');
+        tracks.set(key,a);
+      }
       a.loop=true;a.volume=0;a.key=key;current=a;playing.add(a);
-      a.play().catch(()=>{playing.delete(a);if(current===a)current=null;});
+      a.play().catch(()=>{if(!a.paused)return;playing.delete(a);if(current===a)current=null;if(a.error)tracks.delete(key);});
     }
     fade();
   }
@@ -4352,7 +4357,8 @@ const JobCombo=(()=>{
       let moving=false;
       for(const a of playing){
         const v=current===a?music*(performance.now()<duckUntil?.36:1):0;
-        a.volume+=Math.sign(v-a.volume)*Math.min(.048,Math.abs(v-a.volume));
+        const step=performance.now()<duckUntil?.055:.019;
+        a.volume+=Math.sign(v-a.volume)*Math.min(step,Math.abs(v-a.volume));
         if(!a.volume&&current!==a){a.pause();playing.delete(a);}
         if(Math.abs(v-a.volume)>.001)moving=true;
       }
@@ -4376,6 +4382,7 @@ const JobCombo=(()=>{
   const obs=new MutationObserver(sync);
   for(const id of ['battle','dungeon'])obs.observe($(id),{attributes:true,attributeFilter:['class']});
   addEventListener('pagehide',stop);
+  addEventListener('pageshow',sync);
   document.addEventListener('visibilitychange',()=>document.hidden?stop():sync());
   addEventListener('click',()=>{if(!current)sync();});
   return {controls,bind,sync,stop,battleTrack,get effects(){return effects;},
