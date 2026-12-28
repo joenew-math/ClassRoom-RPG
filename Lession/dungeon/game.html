@@ -2550,7 +2550,7 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 #field .foe.back .infoWord{display:none}
 #field .foe.back .finfo span{font-size:10px}
 #field .foe:not(.airborne):not(.wallwalker)::before{content:"";position:absolute;top:calc(100% - 5px);left:7%;width:86%;height:10px;background:radial-gradient(ellipse,#060413dd,transparent 69%);pointer-events:none}
-#field .foe.front::before{top:calc(100% - 53px)!important}
+#field .foe.front::before{top:calc(var(--feet) - 8px)!important;height:15px}
 #field .foe.wallwalker .monsterSprite{rotate:var(--lean)}
 @media(prefers-reduced-motion:no-preference){
  #field .foe.wallwalker:not(.acting) .monsterSprite{animation:wall-step 2.4s steps(10) infinite alternate}
@@ -11347,6 +11347,12 @@ function layoutFoes(){
   const climbs=f=>['spider','ant','beetle'].includes(type(f));
   const flies=f=>['bat','hawk','bird','moth','fairy','cloud','ghost'].includes(type(f));
   const split=rowOf(0).length>0&&rowOf(1).length>0;
+  const count=rowOf(0).length;
+  const nearGap=Math.min(W*.94/Math.max(1,count),H*.46,184);
+  const nearSize=Math.min(nearGap-5,H*.33,150);
+  const nearFeet=Math.min(H-60,H*.735);
+  const farSize=Math.min(nearSize*.74,H*.215,100);
+  const farFeet=nearFeet-nearSize*.64;
   for(const row of [0,1]){
     const line=B.foes.filter(f=>!f.dead&&f.row===row);
     const n=line.length;
@@ -11354,31 +11360,31 @@ function layoutFoes(){
     const walkers=line.filter(f=>!climbs(f)),walls=line.filter(climbs);
     if(walls.length)walkers.unshift(walls.shift());
     line.splice(0,n,...walkers,...walls);
-    const gap=Math.min(row?113:146,(W-12)/n);
+    const gap=split?(row?Math.min((W-14)/(n+.5),nearGap*.89,H*.39):nearGap):Math.min(146,(W-12)/n);
     line.forEach((f,i)=>{
       const el=document.getElementById(f.uid);
       if(!el)return;
       const sc=foeScale(n,i)*(f.boss?1.55:f.teacherBoss?1.45:1)*(row?.68:1);
       const ratio=f.teacherBoss?1.5:1;
       const meta=f.boss?66:49;
-      const room=split?(H-119)*(row?.4:.6):H-meta-40;
-      const w=Math.max(16,Math.floor(Math.min(99*sc,gap-6,room/ratio)));
+      const room=H-meta-40;
+      const w=Math.max(16,Math.floor(split?Math.min(gap-3,row?farSize:nearSize):Math.min(99*sc,gap-6,room/ratio)));
       const off=i-(n-1)/2,depth=Math.abs(off);
       const wall=climbs(f)&&(i===0||i===n-1),air=flies(f);
       const side=i===0?-1:1;
-      const info=Math.floor(Math.min(row?98:126,gap-4));
-      const backFloor=Math.min(H*.57,H-60-Math.min(115,(H-119)*.6));
-      const floor=split?(row?backFloor:Math.min(H-meta-6,Math.max(H*.79,backFloor+w*ratio+6))):Math.min(H-meta-8,H*.72);
-      const lift=air?H*.15:wall?H*.09:0;
-      const minTop=row?55:split?backFloor+5:24;
+      const info=Math.floor(Math.min(row?92:126,gap-5));
+      const floor=split?(row?farFeet:Math.min(H-meta-6,nearFeet+depth*3)):Math.min(H-meta-8,H*.72);
+      const lift=air?H*.13:wall?H*.055:0;
+      const minTop=row?55:split?Math.max(30,farFeet-farSize+4):24;
       const y=Math.max(minTop,floor-w*ratio-lift);
-      const delta=split&&n===1?(row?-.12:.08)*W:0;
+      const delta=split&&row&&count%2===n%2?gap*.31:0;
       let center=W/2+off*gap+delta;
       if(wall)center=side<0?info/2+5:W-info/2-5;
       const x=clamp(center,info/2+4,W-info/2-4)-w/2;
       el.classList.toggle('wallwalker',wall);
       el.classList.toggle('airborne',air);
       el.style.setProperty('--lean',(side*57)+'deg');
+      el.style.setProperty('--feet',Math.round(w*ratio)+'px');
       el.style.setProperty('--infoWidth',info+'px');
       el.classList.toggle('compactPlan',gap<80);
       el.style.width=w+'px';
@@ -11491,6 +11497,39 @@ function drawFieldBg(){
   v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');
   g.fillStyle=v;g.fillRect(0,0,W,H);
   paintArena(g,W,H,S.zone||0);
+  // 石地縫與兩側柱腳共用一個消失點，越遠的橫縫越密。
+  g.save();
+  const vx=W*.5,vy=H*.37;
+  const stone=g.createLinearGradient(0,vy,0,H);
+  stone.addColorStop(0,'rgba(28,32,60,0)');
+  stone.addColorStop(.26,'rgba(32,30,54,.58)');
+  stone.addColorStop(1,'rgba(13,12,30,.91)');
+  g.fillStyle=stone;g.fillRect(0,vy,W,H-vy);
+  const stroke=(a,b,x,y,color,width)=>{
+    g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.strokeStyle=color;g.lineWidth=width;g.stroke();
+  };
+  const ray=(k,t)=>vx+k*W*t;
+  for(let i=-13;i<=13;i++){
+    const k=i*.31;
+    stroke(ray(k,.08),vy+.08*(H-vy),ray(k,1),H,'#080819bb',3);
+    stroke(ray(k,.08),vy+.08*(H-vy),ray(k,1)+2,H,'#ac9ece66',1);
+  }
+  for(const t of [.1,.145,.215,.32,.47,.69,.97]){
+    const y=vy+(H-vy)*t;
+    stroke(0,y,W,y,'#080818bd',1+t*3);
+    stroke(0,y+2,W,y+2,'#afa6d04f',1);
+  }
+  for(const side of [-1,1]){
+    const edge=vx+side*W*.5;
+    for(const y of [-.32,.04,.74,.84]){
+      stroke(vx+side*W*.09,vy+(y*H-vy)*.18,edge,y*H,'#0c0a1daa',4);
+      stroke(vx+side*W*.09,vy+(y*H-vy)*.18,edge,y*H-2,'#e0bd875c',1.5);
+    }
+  }
+  const mist=g.createRadialGradient(vx,vy,0,vx,vy,Math.min(W,H)*.42);
+  mist.addColorStop(0,'#7876a663');mist.addColorStop(.55,'#4b487535');mist.addColorStop(1,'#31315c00');
+  g.fillStyle=mist;g.fillRect(0,0,W,H);
+  g.restore();
 }
 
 function startReinforceClock(){ renderReinf(); }
