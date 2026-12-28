@@ -2540,6 +2540,23 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 #veilCard:has(#openForge){overflow:auto;max-height:94dvh}
 #openForge{display:block;width:100%;padding:10px;color:#fce6ad;background:#31264d;border:1px solid #a18dc7;border-radius:7px;cursor:pointer}
 #battle{overflow:clip;max-width:100%;max-height:100dvh}
+#field #battleActor{visibility:hidden;left:50%;bottom:0}
+#field .foe.back .monsterSprite{filter:brightness(.68) saturate(.78) blur(1.1px) drop-shadow(0 4px 2px #0c0a22)!important}
+#field .foe.front .monsterSprite{filter:drop-shadow(0 4px 1px #090818b8)}
+#field .foe.back .inf{position:absolute;bottom:calc(100% + 4px)}
+#field .foe.back .fbar{height:8px}
+#field .foe.back .fnum{top:-10px}
+#field .foe.back .finfo{display:flex;align-items:center;justify-content:center;gap:3px;min-height:22px}
+#field .foe.back .infoWord{display:none}
+#field .foe.back .finfo span{font-size:10px}
+#field .foe:not(.airborne):not(.wallwalker)::before{content:"";position:absolute;top:calc(100% - 5px);left:7%;width:86%;height:10px;background:radial-gradient(ellipse,#060413dd,transparent 69%);pointer-events:none}
+#field .foe.front::before{top:calc(100% - 53px)!important}
+#field .foe.wallwalker .monsterSprite{rotate:var(--lean)}
+@media(prefers-reduced-motion:no-preference){
+ #field .foe.wallwalker:not(.acting) .monsterSprite{animation:wall-step 2.4s steps(10) infinite alternate}
+ #field .foe.airborne:not(.acting) .monsterSprite{animation:wall-step 1.6s ease-in-out infinite alternate}
+}
+@keyframes wall-step{from{translate:0 -4px}to{translate:0 4px}}
 #battle #field,#battle #cmd,#battle #handRow,#battle #battleLootHud{min-width:0}
 #battle #cmd #battleLootHud{max-width:100%;white-space:nowrap;overflow:hidden}
 #battle #cmd #battleXpBar{min-width:0;overflow:hidden}
@@ -4737,9 +4754,7 @@ function playFx(item,dur,done){
   if(t){ tx=parseFloat(t.style.left||0)+parseFloat(t.style.width||60)/2;
          ty=parseFloat(t.style.top||0)+34; }
   if(item.point){tx=item.point.x;ty=item.point.y;}
-  const actor=$('battleActor');
-  const sx=actor?.offsetWidth?actor.offsetLeft+actor.offsetWidth*.76:fw*.15;
-  const sy=actor?.offsetHeight?actor.offsetTop+actor.offsetHeight*.49:fh*.8;
+  const sx=fw*.5,sy=fh*.97;
   // 效能保護：同時存在的特效元素超過上限就不再新增
   // （3 個並行動畫 × 14 投射物 + 火花，極端情況可達 60+ 個 DOM）
   const add=el=>{
@@ -11178,7 +11193,13 @@ function bossNpcBriefing(f,done,idx=0){
 function insertFoe(f,animate=true){
   f.fresh=animate;
   const frontN=B.foes.filter(x=>!x.dead&&x.row===0).length;
-  f.row = (f.boss||frontN<FRONT_CAP) ? 0 : 1;
+  const support=x=>!x.boss&&['ward','regen','chorus','hex'].includes(x.battleType);
+  const reserve=rowOf(1).length<MAX_FOES-FRONT_CAP;
+  f.row=reserve&&frontN&&!f.boss&&(support(f)||frontN>=FRONT_CAP)?1:0;
+  if(reserve&&!support(f)){
+    const ally=rowOf(0).find(support);
+    if(ally){ally.row=1;f.row=0;}
+  }
   f.intent=rollIntent(f);
   if(f.boss){ f.eyes=5+rand(4); f.open=0; }   // 5~8 顆眼睛（模擬調校）
   if(Math.random()<.5) B.foes.unshift(f); else B.foes.push(f);
@@ -11322,29 +11343,43 @@ function foePlan(f){
 
 function layoutFoes(){
   const field=$('field'),W=field.clientWidth,H=field.clientHeight;
+  const type=f=>DungeonSprites.roster[f.art]?.[0];
+  const climbs=f=>['spider','ant','beetle'].includes(type(f));
+  const flies=f=>['bat','hawk','bird','moth','fairy','cloud','ghost'].includes(type(f));
+  const split=rowOf(0).length>0&&rowOf(1).length>0;
   for(const row of [0,1]){
     const line=B.foes.filter(f=>!f.dead&&f.row===row);
     const n=line.length;
     if(!n)continue;
-    // Reserve a separate band for each active row and keep the hero's corner clear.
-    const split=rowOf(0).length>0&&rowOf(1).length>0;
-    const top=split&&!row?Math.floor(H*.48):0;
-    const bottom=split&&row?Math.floor(H*.48):H;
-    const actor=$('battleActor');
-    const inset=!row&&n>=3?Math.min(actor?.offsetWidth||0,W*.21):0;
-    const gap=Math.min(n===1?190:128,(W-inset-8)/n);
+    const walkers=line.filter(f=>!climbs(f)),walls=line.filter(climbs);
+    if(walls.length)walkers.unshift(walls.shift());
+    line.splice(0,n,...walkers,...walls);
+    const gap=Math.min(row?113:146,(W-12)/n);
     line.forEach((f,i)=>{
       const el=document.getElementById(f.uid);
       if(!el)return;
-      const sc=foeScale(n,i)*(f.boss?1.55:f.teacherBoss?1.45:1)*(row?.74:1);
+      const sc=foeScale(n,i)*(f.boss?1.55:f.teacherBoss?1.45:1)*(row?.68:1);
       const ratio=f.teacherBoss?1.5:1;
       const meta=f.boss?66:49;
-      const room=bottom-top-meta-28;
-      const w=Math.max(16,Math.floor(Math.min(92*sc,gap-4,room/ratio)));
+      const room=split?(H-119)*(row?.4:.6):H-meta-40;
+      const w=Math.max(16,Math.floor(Math.min(99*sc,gap-6,room/ratio)));
       const off=i-(n-1)/2,depth=Math.abs(off);
-      const x=(W+inset)/2+off*gap-w/2;
-      const y=top+21+Math.max(0,Math.floor((room-w*ratio)*.52));
-      el.style.setProperty('--infoWidth',Math.floor(Math.min(130,gap-3))+'px');
+      const wall=climbs(f)&&(i===0||i===n-1),air=flies(f);
+      const side=i===0?-1:1;
+      const info=Math.floor(Math.min(row?98:126,gap-4));
+      const backFloor=Math.min(H*.57,H-60-Math.min(115,(H-119)*.6));
+      const floor=split?(row?backFloor:Math.min(H-meta-6,Math.max(H*.79,backFloor+w*ratio+6))):Math.min(H-meta-8,H*.72);
+      const lift=air?H*.15:wall?H*.09:0;
+      const minTop=row?55:split?backFloor+5:24;
+      const y=Math.max(minTop,floor-w*ratio-lift);
+      const delta=split&&n===1?(row?-.12:.08)*W:0;
+      let center=W/2+off*gap+delta;
+      if(wall)center=side<0?info/2+5:W-info/2-5;
+      const x=clamp(center,info/2+4,W-info/2-4)-w/2;
+      el.classList.toggle('wallwalker',wall);
+      el.classList.toggle('airborne',air);
+      el.style.setProperty('--lean',(side*57)+'deg');
+      el.style.setProperty('--infoWidth',info+'px');
       el.classList.toggle('compactPlan',gap<80);
       el.style.width=w+'px';
     el.style.setProperty('--r',Math.round(w*0.55)+'px');
