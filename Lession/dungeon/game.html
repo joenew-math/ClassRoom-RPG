@@ -2543,6 +2543,7 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 #field #battleActor{visibility:hidden;left:50%;bottom:0}
 #field .foe.back .monsterSprite{filter:brightness(.68) saturate(.78) blur(1.1px) drop-shadow(0 4px 2px #0c0a22)!important}
 #field .foe.front .monsterSprite{filter:drop-shadow(0 4px 1px #090818b8)}
+#field .foe.front .rowTag{top:calc(var(--feet) - 20px);right:0;pointer-events:none}
 #field .foe.back .inf{position:absolute;bottom:calc(100% + 4px)}
 #field .foe.back .fbar{height:8px}
 #field .foe.back .fnum{top:-10px}
@@ -10140,7 +10141,7 @@ function loadFloor(i){
   const floorSquads=floorSpecies.slice(0,Math.min(floorSpecies.length,2+stage*2)).map(o=>'floor_'+o.k);
   const regionalSpecies=(REGION_MONSTERS[S.zone||0]||[]).slice(0,4+stage*2);
   const regionalSquads=regionalSpecies.map(o=>'region_'+o.k);
-  const zs=[...dungeonWild.filter(m=>m.zone===(S.zone||0)+1).map(m=>"floor_"+m.id),...Z.squads.slice(0,Math.min(Z.squads.length,2+stage)),...floorSquads,...regionalSquads];
+  const zs=[...Z.squads.slice(0,Math.min(Z.squads.length,2+stage)),...floorSquads,...regionalSquads];
   // 大地圖等比補怪，密度才不會被稀釋
   const sizeMul=(TN*TN)/9;
   const squadKeys=Array.from({length:prologue?2:Math.round((4+Math.min(3,i))*sizeMul)},()=>zs[rand(zs.length)]);
@@ -11351,8 +11352,9 @@ function layoutFoes(){
   const nearGap=Math.min(W*.94/Math.max(1,count),H*.46,184);
   const nearSize=Math.min(nearGap-5,H*.33,150);
   const nearFeet=Math.min(H-60,H*.735);
-  const farSize=Math.min(nearSize*.74,H*.215,100);
-  const farFeet=nearFeet-nearSize*.64;
+  // Keep rear faces in the gaps, with their lower bodies behind front shoulders.
+  const farSize=Math.min(nearSize*.8,H*.26,112);
+  const farFeet=nearFeet-nearSize*.36;
   for(const row of [0,1]){
     const line=B.foes.filter(f=>!f.dead&&f.row===row);
     const n=line.length;
@@ -11360,7 +11362,7 @@ function layoutFoes(){
     const walkers=line.filter(f=>!climbs(f)),walls=line.filter(climbs);
     if(walls.length)walkers.unshift(walls.shift());
     line.splice(0,n,...walkers,...walls);
-    const gap=split?(row?Math.min((W-14)/(n+.5),nearGap*.89,H*.39):nearGap):Math.min(146,(W-12)/n);
+    const gap=split?(row?Math.min((W-14)/(n+.5),nearGap):nearGap):Math.min(146,(W-12)/n);
     line.forEach((f,i)=>{
       const el=document.getElementById(f.uid);
       if(!el)return;
@@ -11377,7 +11379,7 @@ function layoutFoes(){
       const lift=air?H*.13:wall?H*.055:0;
       const minTop=row?55:split?Math.max(30,farFeet-farSize+4):24;
       const y=Math.max(minTop,floor-w*ratio-lift);
-      const delta=split&&row&&count%2===n%2?gap*.31:0;
+      const delta=split&&count%2===n%2?(row?gap*.32:-Math.max(0,Math.min(gap*.16,(W-gap*n)/2-3))):0;
       let center=W/2+off*gap+delta;
       if(wall)center=side<0?info/2+5:W-info/2-5;
       const x=clamp(center,info/2+4,W-info/2-4)-w/2;
@@ -17818,21 +17820,6 @@ REGION_MONSTERS.flat().forEach(o=>{
     roster:()=>[o.k,o.k].concat(Math.random()<.22?[o.k]:[])};
 });
 /* ===================== 地圖 ===================== */
-/* AUTO-MONSTERS BEGIN */
-const dungeonWild=(()=>{
-const additions=[];
-(function register(additions){
- for(const {id,name,zone,hp,atk,row} of additions){
-  DungeonSprites.roster[id]=row;
-  FOES[id]={n:name,hp,atk,art:id,floorSpecial:1,battleType:'ward',abilityName:name+'・守護'};
-  FLOOR_MONSTER_LOOK[id]={k:id,n:name,hp,atk,col:'#638eda',hi:'#fff1aa',form:row[3]%6};
-  COMPANIONS[id]={ic:'🐾',skill:name+'・守護',type:'block',value:6+zone};
-  SQUADS['floor_'+id]={icon:id,n:name+'巡隊',speed:1,delta:1,trait:null,roster:()=>[id,id]};
- }
-})(additions);
-return additions;
-})();
-/* AUTO-MONSTERS END */
 const GEO=[
 "WWWWWWWWWWWWWWW","W.....WWW.....W","W.....WWW.....W","W.............W",
 "W.....W.W.....W","W.....W.W.....W","W.W.WWW.WWW.W.W","W.............W",
