@@ -2414,7 +2414,7 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 <style>/* 職業連招和原本的費用連擊共用頂列，避免多佔戰場空間。 */
 #battle #cmd #jobGuide[hidden],#battle #cmd #comboLbl[hidden]{display:none}
 #battle #cmd #jobGuide{
-  background:#261d41;border:1px solid #8975b4;border-radius:6px;min-height:25px;line-height:1;
+  min-width:54px;background:#261d41;border:1px solid #8975b4;border-radius:6px;min-height:25px;line-height:1;
   color:#f5e2ff;font:800 12px system-ui;letter-spacing:0;cursor:pointer;white-space:nowrap;padding:2px 4px
 }
 #battle #cmd #jobGuide:focus-visible,.skill-book button:focus-visible{outline:2px solid #fff8bb;outline-offset:1px}
@@ -4184,6 +4184,11 @@ const JobCombo=(()=>{
   function dots(colors){
     return [...colors].map(c=>'<i data-hue="'+c+'">'+c+'</i>').join('');
   }
+  function nextColors(recent,n){
+    if(n===5)return '';
+    const part=n?recent.slice(-n):'';
+    return [...new Set(book().paths.filter(p=>[...part].every((c,i)=>c==='白'||c===p[i])).map(p=>p[n]))].join('');
+  }
   function table(state){
     const data=book();
     return '<div class="skill-table">'+data.moves.map((m,i)=>{
@@ -4215,9 +4220,15 @@ const JobCombo=(()=>{
     if(!active)return;
     const state=B.jobCombo,n=length(state.recent);
     const text=state.recent.slice(-5);
-    btn.innerHTML=text?dots(text):'職業連招';
+    const next=nextColors(text,n);
+    const hues={紅:'#ff8f8c',藍:'#87c8fc',紫:'#dbabff',黃:'#ffde64'};
+    const [a,b]=[...next].map(c=>hues[c]);
+    btn.style.background=b?'linear-gradient(90deg,'+a+' 50%,'+b+' 50%)':a||'';
+    btn.style.color=a?'#201631':'';
+    btn.textContent=n?n+' 連':'職業連招';
     const hint=jobName()+'連招 · '+styles[state.style].name+' · '+(text||'尚未出牌')+' · '+n+' 連，按此查看組合';
-    btn.setAttribute('aria-label',hint);btn.title=hint;
+    btn.title=hint+(next?' · 下一張 '+[...next].join(' 或 '):'');
+    btn.setAttribute('aria-label',btn.title);
     btn.onclick=showBattle;
   }
   function select(zone){
