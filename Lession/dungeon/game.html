@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; frame-src 'self' https://joenew-math.github.io/ClassRoom-RPG/Lession/dungeon/lesson.html; base-uri 'none'; form-action 'none'">
+<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src 'self' data: blob:; frame-src 'self' https://joenew-math.github.io/ClassRoom-RPG/Lession/dungeon/lesson.html; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>地城連擊 v2.0</title>
 
@@ -2540,6 +2540,12 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 #veilCard:has(#openForge){overflow:auto;max-height:94dvh}
 #openForge{display:block;width:100%;padding:10px;color:#fce6ad;background:#31264d;border:1px solid #a18dc7;border-radius:7px;cursor:pointer}
 #battle{overflow:clip;max-width:100%;max-height:100dvh}
+.prepDeck,.prepSound{padding:9px 12px;margin:7px auto;border:1px solid #70678e;border-radius:7px;background:#121229;color:#ece7ff;font-size:13px;line-height:1.6}
+.prepDeck summary{cursor:pointer;color:#ffe397}
+.prepDeck div{text-align:left;border-top:1px solid #37344f}
+.prepSound{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.prepSound label{display:flex;align-items:center;gap:5px;white-space:nowrap;min-width:0}
+.prepSound input{min-width:0;width:100%;accent-color:#f7ca68}
 #field #battleActor{visibility:hidden;left:50%;bottom:0}
 #field .foe.back .monsterSprite{filter:brightness(.68) saturate(.78) blur(1.1px) drop-shadow(0 4px 2px #0c0a22)!important}
 #field .foe.front .monsterSprite{filter:drop-shadow(0 4px 1px #090818b8)}
@@ -4304,17 +4310,117 @@ const JobCombo=(()=>{
 })();
 
 </script>
+<script>const DungeonScore=(()=>{
+  let music=.38,effects=.8,current=null,duckUntil=0;
+  const playing=new Set();
+  function battleTrack(b){
+    if(b.teacherFinal||b.foes.some(f=>f.boss))return 'boss';
+    if(b.guardian)return 'guardian';
+    return 'battle';
+  }
+  function scene(){
+    if(document.hidden||!music)return '';
+    if(!$('battle').classList.contains('hide')&&B)return B.over?'':battleTrack(B);
+    return $('dungeon').classList.contains('hide')?'':'zone'+(1+(S.zone||0));
+  }
+  function sync(){
+    const key=scene();
+    if(key===(current?.key||''))return;
+    current=null;
+    if(key){
+      const a=new Audio('./score/'+key+'.mp3');
+      a.loop=true;a.volume=0;a.key=key;current=a;playing.add(a);
+      a.play().catch(()=>{playing.delete(a);if(current===a)current=null;});
+    }
+    fade();
+  }
+  let timer;
+  function fade(){
+    if(timer)return;
+    timer=setInterval(()=>{
+      let moving=false;
+      for(const a of playing){
+        const v=current===a?music*(performance.now()<duckUntil?.36:1):0;
+        a.volume+=Math.sign(v-a.volume)*Math.min(.048,Math.abs(v-a.volume));
+        if(!a.volume&&current!==a){a.pause();playing.delete(a);}
+        if(Math.abs(v-a.volume)>.001)moving=true;
+      }
+      if(!moving&&performance.now()>=duckUntil){clearInterval(timer);timer=null;}
+    },36);
+  }
+  function stop(){
+    current=null;
+    for(const a of playing)a.pause();
+    playing.clear();
+  }
+  function controls(){
+    return '<div class="prepSound">'+
+      '<label>配樂<input id="musicLevel" type="range" min="0" max="100" value="'+Math.round(music*100)+'"></label>'+
+      '<label>音效<input id="effectLevel" type="range" min="0" max="100" value="'+Math.round(effects*100)+'"></label></div>';
+  }
+  function bind(){
+    $('musicLevel').oninput=e=>{music=e.target.value/100;sync();fade();};
+    $('effectLevel').oninput=e=>{effects=e.target.value/100;};
+  }
+  const obs=new MutationObserver(sync);
+  for(const id of ['battle','dungeon'])obs.observe($(id),{attributes:true,attributeFilter:['class']});
+  addEventListener('pagehide',stop);
+  document.addEventListener('visibilitychange',()=>document.hidden?stop():sync());
+  addEventListener('click',()=>{if(!current)sync();});
+  return {controls,bind,sync,stop,battleTrack,get effects(){return effects;},
+    duck(){duckUntil=performance.now()+660;fade();}};
+})();
+
+</script>
 <script>// 戰場專用的短暫像素動畫。獎勵由戰鬥結算，不依賴幀數或動畫是否播放。
+const DungeonSounds=(()=>{
+  let audio,lastHit=-1;
+  function unlock(){
+    try{
+      audio??=new AudioContext();
+      if(audio.state==='suspended')audio.resume().catch(()=>{});
+    }catch{}
+  }
+  for(const event of ['pointerdown','keydown','click'])addEventListener(event,unlock,true);
+  function play(kind){
+    if(audio?.state!=='running'||document.hidden||!DungeonScore.effects)return;
+    const now=audio.currentTime;
+    if(kind==='hit'&&now-lastHit<.075)return;
+    try{
+      function tone(type,from,to,delay,len,volume){
+        const osc=audio.createOscillator(),gain=audio.createGain(),t=now+delay;
+        osc.type=type;osc.frequency.setValueAtTime(from,t);
+        osc.frequency.exponentialRampToValueAtTime(to,t+len);
+        gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(volume*DungeonScore.effects,t+.004);
+        gain.gain.exponentialRampToValueAtTime(.0001,t+len);
+        osc.connect(gain).connect(audio.destination);osc.start(t);osc.stop(t+len);
+      }
+      if(kind==='hit'){
+        lastHit=now;
+        tone('triangle',245,38,0,.19,.21);
+        for(let i=0;i<5;i++)tone('square',960-i*149,95+i*24,i*.016,.047,.032);
+      }else if(kind==='pull')tone('triangle',100,840,0,.34,.095);
+      else if(kind==='gold'){
+        tone('sine',1320,1430,0,.105,.085);tone('sine',2080,2090,.028,.105,.041);
+      }else{
+        tone('sine',1710,2330,0,.19,.067);tone('sine',2650,2880,.024,.16,.032);
+      }
+    }catch{}
+  }
+  return {play};
+})();
 const DungeonDrops=(()=>{
   const gold=['...22222...','..2455542..','.254333342.','25432123342','24323532332','24323532332','23323532322','23332123312','.233333312.','..2211112..','...11111...'];
   const crystal=['.....5.....','....554....','...55443...','..5544433..','.554443332.','55444333322','54443333221','.433333221.','..3333221..','...33221...','....321....','.....1.....'];
   const palettes=[['','#713317','#ba5a12','#f89c10','#ffe245','#fffac4'],['','#182888','#2063df','#18adfc','#6defff','#efffff']];
   let layer,ctx,owner,frame=0,particles=[],scale=2;
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const ground=new WeakMap();
+  let pulling=false;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function clear(){
     cancelAnimationFrame(frame);frame=0;particles.length=0;
-    layer?.remove();layer=ctx=owner=null;
+    layer?.remove();layer=ctx=owner=null;pulling=false;
   }
   function sprite(p,x,y,t,flat){
     const map=p.gem?crystal:gold,pal=palettes[+p.gem];
@@ -4335,9 +4441,10 @@ const DungeonDrops=(()=>{
     frame=0;
     if(!layer?.isConnected||owner!==B||owner.over||$('battle').classList.contains('hide')||reduced.matches)return clear();
     ctx.clearRect(0,0,layer.width,layer.height);
-    particles=particles.filter(p=>now-p.start<1160);
+    particles=particles.filter(p=>pulling?now<p.arrive+90:now-p.start<1160);
     if(!particles.length)return clear();
     for(const p of particles){
+      if(pulling){fly(p,now);continue;}
       const age=now-p.start;if(age<0)continue;
       const t=age/1000,u=Math.min(1,t/p.fall),b=clamp((t-p.fall)/.21,0,1);
       const x=p.x+(p.end-p.x)*(1-(1-u)**1.6)+p.dir*b*3;
@@ -4372,8 +4479,7 @@ const DungeonDrops=(()=>{
         floor:clamp(Math.min(h-12,y+37)-row*10-(i%3)*3,12,h-10)};
     });
   }
-  function burst(f){
-    if(reduced.matches||document.hidden||!B||B.over||$('battle').classList.contains('hide'))return;
+  function prepare(){
     if(owner!==B)clear();
     const field=$('field');
     if(!layer){
@@ -4383,16 +4489,66 @@ const DungeonDrops=(()=>{
       layer.width=Math.ceil(field.clientWidth/scale);layer.height=Math.ceil(field.clientHeight/scale);
       ctx=layer.getContext('2d');field.appendChild(layer);
     }
+  }
+  function burst(f){
+    if(reduced.matches||document.hidden||!B||B.over||$('battle').classList.contains('hide'))return;
+    prepare();
     const el=$(f.uid),w=layer.width,h=layer.height;
     const x=el?(el.offsetLeft+el.offsetWidth*.5)/scale:w*.5;
     const y=clamp(el?(el.offsetTop+el.offsetHeight*.46)/scale:h*.45,18,h-24);
-    particles.push(...scatter(f.lootValue,w,h,x,y,performance.now()));
+    const drops=scatter(f.lootValue,w,h,x,y,performance.now());
+    const pile=ground.get(B)||[];
+    for(const p of drops)pile.push({...p,x:(p.end+p.dir*3)/w,y:p.floor/h});
+    ground.set(B,pile);
+    particles.push(...drops);
     if(!frame)frame=requestAnimationFrame(tick);
+  }
+  function collect(){
+    if(!B.pendingLoot||document.hidden)return;
+    DungeonScore.duck();
+    if(reduced.matches){DungeonSounds.play('gold');DungeonSounds.play('gem');return;}
+    prepare();
+    const w=layer.width,h=layer.height,now=performance.now();
+    const pile=ground.get(B)||[];
+    // Recreate only missing pieces when a kill occurred in a hidden tab.
+    const gems=pile.filter(p=>p.gem).length;
+    const missing={xp:B.pendingXp-gems,gold:B.pendingGold-pile.length+gems};
+    if(missing.xp+missing.gold>0)for(const p of scatter(missing,w,h,w/2,h*.55,now))
+      pile.push({...p,x:p.end/w,y:p.floor/h});
+    particles=pile.map((p,i)=>({...p,x:p.x*w,y:p.y*h,arrive:now+285+(i*53)%145}));
+    ground.delete(B);pulling=true;
+    DungeonSounds.play('pull');
+    if(!frame)frame=requestAnimationFrame(tick);
+  }
+  let lastCoin=-Infinity,lastGem=-Infinity;
+  function fly(p,now){
+    const t=clamp(1-(p.arrive-now)/285,0,1),u=t*t;
+    const dx=layer.width*.5,dy=layer.height-6;
+    const x=p.x+(dx-p.x)*u+p.dir*9*Math.sin(t*Math.PI);
+    const y=p.y+(dy-p.y)*u-19*Math.sin(t*Math.PI);
+    ctx.fillStyle=p.gem?'#7feaff':'#ffe076';
+    if(t===1){
+      if(!p.heard){
+        p.heard=true;
+        if(p.gem&&now-lastGem>90){DungeonSounds.play('gem');lastGem=now;}
+        if(!p.gem&&now-lastCoin>58){DungeonSounds.play('gold');lastCoin=now;}
+      }
+      const k=(now-p.arrive)/90;
+      ctx.globalAlpha=1-k;
+      ctx.fillRect(Math.round(dx+p.dir*k*14),Math.round(dy-k*13),2,2);
+      ctx.fillRect(Math.round(dx)-6,dy,13,2);
+      return;
+    }
+    for(let i=1;i<=4&&t>0;i++){
+      ctx.globalAlpha=(5-i)*.15;
+      ctx.fillRect(Math.round(x+(x-dx)*i*.055),Math.round(y+(y-dy)*i*.055),3,3);
+    }
+    ctx.globalAlpha=1;sprite(p,x,y,t*.55,t===0);
   }
   addEventListener('resize',clear);
   addEventListener('pagehide',clear);
   document.addEventListener('visibilitychange',clear);
-  return {burst,clear};
+  return {burst,clear,collect};
 })();
 
 </script>
@@ -10171,7 +10327,7 @@ function loadFloor(i){
     const elite=((i+1)%4===0&&!isLast&&id===specialSlot);
     mobs.push({id,sq,n:(elite?'精英・':'')+S0.n,icon,art:icon,speed:S0.speed,
       delta:S0.delta||1,trait:S0.trait||null,
-      roster,size:roster.length,boss:hasBoss,elite,
+      roster,size:roster.length,boss:hasBoss,elite,guardian:!isLast&&id===specialSlot,
       x:c[0],y:c[1],hx:c[0],hy:c[1],dir:rand(4),
       state:'patrol',lost:0,path:[],tick:0,alive:1,inBattle:0});
   });
@@ -11140,6 +11296,7 @@ function startBattle(list,byPlayer,contact){
 }
 
 function deploySquad(m,animate){
+  if(m.guardian||m.elite)B.guardian=true;
   m.roster.forEach((kind,i)=>{
     if(B.foes.filter(f=>!f.dead).length>=MAX_FOES)return;
     const base=FOES[kind];
@@ -11154,6 +11311,7 @@ function deploySquad(m,animate){
       fresh:true,delay:i*110,uid:'f'+m.id+'_'+i,row:0,intent:0};
     insertFoe(f,animate);if(f.boss&&fl===zoneOf().floors-1)lgGuardStart(f);
   });
+  if(animate)DungeonScore.sync();
 }
 
 function bossCutscene(f,done){
@@ -12554,6 +12712,7 @@ function spawnKillLoot(f){
   B.pendingLoot=(B.pendingLoot||0)+1;
   B.pendingGold=(B.pendingGold||0)+f.lootValue.gold;
   B.pendingXp=(B.pendingXp||0)+f.lootValue.xp;
+  DungeonSounds.play('hit');
   DungeonDrops.burst(f);
   refreshBattleLootHud();
   return true;
@@ -12589,7 +12748,7 @@ function resolvePendingLevelUps(done){
 }
 
 function queueBattleVictory(){
-  if(!B||B.victoryFinalizing)return;
+  if(!B||B.victoryFinalizing||B.victoryQueued)return;
   if(B.teacherPrologue){
     const teacher=B.foes.find(f=>f.teacherBoss);if(teacher){teacher.hp=1;teacher.dead=false;renderAll();}
     return;
@@ -12603,7 +12762,9 @@ function queueBattleVictory(){
   };
   emitUnclaimedKillLoot();
   const owner=B;
-  setTimeout(()=>{if(B===owner&&!owner.over)absorbAllGroundLoot(finish);},matchMedia('(prefers-reduced-motion: reduce)').matches?100:1280);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>{if(B===owner&&!owner.over&&!owner.lootCollected)DungeonDrops.collect();},reduced?40:850);
+  setTimeout(()=>{if(B===owner&&!owner.over){DungeonDrops.clear();absorbAllGroundLoot(finish);}},reduced?100:1380);
 }
 
 function breakCombo(){
@@ -12624,6 +12785,7 @@ function winBattle(){
   if(B.pvp&&B.pvp.practice){ practiceEnd(true); return; }
   if(B.pvp){ duelWin(); return; }
   B.over=true;clearInterval(rTimer);
+  DungeonScore.sync();
   const killed=new Set(B.foes.map(f=>f.squad));
   const bossDown=B.foes.some(f=>f.boss);
   S.meta=(S.meta&&typeof S.meta==='object')?S.meta:{};
@@ -14006,11 +14168,16 @@ function beginZoneRun(i,startFloor){
 function zoneEntryScreen(i){
   const Z=ZONES[i],depth=rebirthDepth(i),limit=rebirthFloorLimit(i);
   const cp=Math.max(0,Math.min(limit-1,Number((S.zoneProgress||{})[Z.k])||0));
-  overlay(`<div class="kicker">${hesc(Z.n)}</div><h1 style="color:${Z.col}">${Z.ic} 第 ${Z.vol} 冊冒險</h1>
-    <div class="rank">已突破 ${depth} / ${Z.floors} 層</div>
-    <div class="desc">${hesc(Z.d)}<br>金書看課程，藍書找導師。找到鑰匙就能上樓。序章後可開 AI 爬塔。</div>
+  const cards=S.deck||[];
+  overlay(`<div class="kicker">${hesc(Z.n)}　·　第 ${Z.vol} 冊　·　已突破 ${depth} / ${Z.floors} 層</div>
+    <h1 style="color:${Z.col}">${Z.ic} 出發前整備</h1>
+    <div class="rank">生命 ${S.hp}/${S.maxhp}　法力 ${S.mana}　金幣 ${S.gold}</div>
+    <button id="battleStyle">職業與戰鬥模式　·　${JobCombo.styleName()}　›</button>
+    <details class="prepDeck"><summary>檢查牌組 · ${cards.length} 張　已鑲嵌 ${cards.filter(o=>o.gem).length} 張</summary>
+    ${cards.map(o=>'<div>'+JobCombo.label(o.id)+'　'+hesc(CARDS[o.id].n)+(o.gem?'　◆ '+hesc(GEMS[o.gem].n):'')+'</div>').join('')}</details>
+    ${DungeonScore.controls()}
     <button id="unitMap">運算地圖　·　任選 12 層練習</button>
-    <button id="battleStyle">戰鬥模式　·　${JobCombo.styleName()}　›</button>
+    <div class="desc">${hesc(Z.d)}<br>金書看課程，藍書找導師。找到鑰匙就能上樓。序章後可開 AI 爬塔。</div>
     ${cp>0?`<button class="go" id="zoneContinue">從 ${cp+1}F 檢查點繼續</button>`:''}
     <button class="go" id="zoneStart">從 1F 開始</button>
     <button class="go" id="zoneBack" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">返回校園</button>`,null,el=>{
@@ -14021,6 +14188,7 @@ function zoneEntryScreen(i){
       if(el.id==='zoneBack'){setTimeout(()=>campusScreen(),10);return true;}
       return false;
     });
+  DungeonScore.bind();
   $('veilCard').scrollTop=0;
 }
 function campusScreen(msg){
