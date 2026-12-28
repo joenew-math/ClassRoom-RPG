@@ -2540,6 +2540,43 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 #veilCard:has(#openForge){overflow:auto;max-height:94dvh}
 #openForge{display:block;width:100%;padding:10px;color:#fce6ad;background:#31264d;border:1px solid #a18dc7;border-radius:7px;cursor:pointer}
 #battle{overflow:clip;max-width:100%;max-height:100dvh}
+#field{--hudStart:5px;container-type:inline-size}
+#field:has(#climbStop:not([hidden])){--hudStart:89px}
+#battle #field #climbStop{width:79px;min-height:38px;top:4px;left:4px;font-size:11px;padding:3px}
+#field #reinfBar{z-index:45;left:var(--hudStart);right:4px;top:3px;padding:0;max-height:22px;display:flex;align-items:center;gap:4px;background:#100d20df;border-radius:5px;overflow:auto}
+#field #reinfBar.hide{display:none}
+#field #rTick{white-space:nowrap;padding-left:4px;font-size:11px}
+#field #rList{margin:0;flex:1;flex-wrap:nowrap;gap:3px;min-width:0}
+#field .incoming .rItem{display:flex;align-items:center;white-space:nowrap;font-size:10px;line-height:16px;padding:0 3px;animation:none;min-width:0}
+#field .incoming .rItem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#field .incoming .rItem b{font-size:12px}
+#field .incoming .rItem:after{content:'回合'}
+#field .incoming #rList{justify-content:flex-start}
+#combatLine{position:absolute;left:var(--hudStart);right:4px;top:25px;z-index:44;display:flex;justify-content:center;align-items:center;gap:3px;pointer-events:none}
+#reinfBar.hide+#combatLine{top:5px}
+#combatLine span{font:700 11px/15px system-ui;text-align:center;background:#141125ed;color:#fff2c3;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere;min-width:0}
+#combatLine span:empty{display:none}
+#combatLine #combatChain{color:#ffdf81;flex-shrink:0;max-width:53%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#combatLine #combatMsg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#combatLine #combatMsg:empty+#combatChain{max-width:100%}
+#battle #cmd #comboBig{font-size:17px}
+body:has(#battle:not(.hide)):has(#veil.hide) #toast{visibility:hidden}
+@container (max-width:510px){
+ #field .incoming .rItem span{display:none}
+ #field .incoming .rItem{padding:0 2px}
+ #field #combatLine span{font-size:10px;line-height:13px;padding:2px 3px}
+}
+@container (max-width:365px){
+ #field .incoming .rItem:after{content:none}
+ #field .incoming #rTick:after{content:'回合'}
+ #field .incoming #rTick{letter-spacing:0;font-size:10px;padding-left:2px}
+ #field .incoming .rItem{min-width:16px;justify-content:center;padding:0 1px}
+ #field .incoming #rList{gap:2px}
+ #field .incoming .rItem b{font-size:11px;margin:0}
+ #battle #field #climbStop{min-height:31px;width:70px;left:3px;top:2px}
+ #field #reinfBar.incoming{left:76px;gap:2px}
+ #field #combatLine,#field #reinfBar.hide+#combatLine{top:35px;left:3px;right:3px}
+}
 .prepDeck,.prepSound{padding:9px 12px;margin:7px auto;border:1px solid #70678e;border-radius:7px;background:#121229;color:#ece7ff;font-size:13px;line-height:1.6}
 .prepDeck summary{cursor:pointer;color:#ffe397}
 .prepDeck div{text-align:left;border-top:1px solid #37344f}
@@ -2750,6 +2787,7 @@ button.qopt.lg-sent{outline:3px solid #ffdb8b}#veilCard{overscroll-behavior:cont
       <div class="rh"><b id="rTick">援軍接近</b></div>
       <div id="rList"></div>
     </div>
+    <div id="combatLine" aria-live="polite"><span id="combatMsg"></span><span id="combatChain"></span></div>
     <div id="battleActor" class="hide" aria-hidden="true">
       <img class="battle-actor-avatar hide" alt="">
       <span class="battle-actor-fallback">⚔️</span>
@@ -4174,7 +4212,8 @@ const JobCombo=(()=>{
     if(p.bonus){state.bonus=true;events.push(p.bonus);}
     if(!events.length)return;
     for(const move of events){apply(move,hits);state.log.push(move.name);}
-    toast(events.map(m=>m.name+' · '+m.effect).join('　＋　'),2050);
+    if(typeof combatCaption==='function')combatCaption((B.chain||p.after)+' 連擊 · '+events.map(m=>m.name).join('＋'),2050,3);
+    toast(events.map(m=>m.effect).join(' ＋ '),2050);
     const btn=$('jobGuide');
     if(btn&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       btn.animate([{boxShadow:'0 0 0 1px #fff9bd'},{boxShadow:'0 0 12px 2px #ffcd55'},{boxShadow:'none'}],{duration:540});
@@ -11254,6 +11293,7 @@ function engagementType(m,byPlayer,contact){
 }
 
 function showOpenBanner(kind){
+  if(!B||B.over||$('battle').classList.contains('hide'))return;
   const b=$('openBanner');
   b.className='';void b.offsetWidth;
   const t=b.querySelector('.t'), s=b.querySelector('.s');
@@ -11270,6 +11310,8 @@ function showOpenBanner(kind){
     s.textContent='敵人先攻 · 隨機起手仍為 5 張';
     b.classList.add('bad','on');
   }
+  toast(t.textContent+' · '+s.textContent,2200);
+  b.classList.remove('on');
 }
 
 function startBattle(list,byPlayer,contact){
@@ -11404,13 +11446,11 @@ function monsterSay(f,trigger,force=false){
   const now=Date.now();
   if(!force&&((B.selTalkAt&&now-B.selTalkAt<3800)||Math.random()>.48))return;
   const field=$('field'),el=document.getElementById(f.uid);if(!field||!el)return;
-  field.querySelectorAll('.foeSpeech').forEach(n=>n.remove());
-  const pool=SEL_LINES[trigger]||SEL_LINES.start,d=document.createElement('div');
-  d.className='foeSpeech';d.textContent=pool[rand(pool.length)];
-  const x=clamp(parseFloat(el.style.left||0)+parseFloat(el.style.width||80)/2,86,Math.max(86,field.clientWidth-86));
-  const y=Math.max(62,parseFloat(el.style.top||80)+8);
-  d.style.left=x+'px';d.style.top=y+'px';field.appendChild(d);
-  B.selTalkAt=now;setTimeout(()=>d.remove(),2850);
+  const pool=SEL_LINES[trigger]||SEL_LINES.start;
+  const owner=B,line=pool[rand(pool.length)],msg=$('combatMsg');
+  B.selTalkAt=now;
+  const speak=()=>{if(B===owner&&!owner.over&&!msg.textContent&&!$('combatChain').textContent&&$('veil').classList.contains('hide'))toast(line,2300);};
+  if(msg.textContent)setTimeout(speak,2200);else speak();
 }
 
 function monsterStrikeTrail(f,el){
@@ -11545,7 +11585,7 @@ function layoutFoes(){
       const sc=foeScale(n,i)*(f.boss?1.55:f.teacherBoss?1.45:1)*(row?.68:1);
       const ratio=f.teacherBoss?1.5:1;
       const meta=f.boss?66:49;
-      const room=H-meta-40;
+      const room=H-meta-65;
       const w=Math.max(16,Math.floor(split?Math.min(gap-3,row?farSize:nearSize):Math.min(99*sc,gap-6,room/ratio)));
       const off=i-(n-1)/2,depth=Math.abs(off);
       const wall=climbs(f)&&(i===0||i===n-1),air=flies(f);
@@ -11553,7 +11593,7 @@ function layoutFoes(){
       const info=Math.floor(Math.min(row?92:126,gap-5));
       const floor=split?(row?farFeet:Math.min(H-meta-6,nearFeet+depth*3)):Math.min(H-meta-8,H*.72);
       const lift=air?H*.13:wall?H*.055:0;
-      const minTop=row?55:split?Math.max(30,farFeet-farSize+4):24;
+      const minTop=row?98:split?Math.max(53,farFeet-farSize+4):53;
       const y=Math.max(minTop,floor-w*ratio-lift);
       const delta=split&&count%2===n%2?(row?gap*.32:-Math.max(0,Math.min(gap*.16,(W-gap*n)/2-3))):0;
       let center=W/2+off*gap+delta;
@@ -11735,18 +11775,18 @@ function tickBar(){}
 function renderReinf(){
   const bar=$('reinfBar');
   if(!bar)return;
-  if(B&&B.pvp){ bar.classList.remove('hide'); return; }   // 對戰模式由別處控制
+  if(B&&B.pvp){ bar.classList.remove('hide','incoming'); return; }   // 對戰模式由別處控制
   const inc=mobs.filter(m=>m.alive&&!m.inBattle&&m.state==='alert')
     .map(m=>({m,d:bfsDist(m.x,m.y,P.x,P.y)}))
     .filter(o=>o.d<=6)                       // 只顯示真的在接近的
     .sort((a,b)=>a.d-b.d).slice(0,4);
   if(!inc.length){ bar.classList.add('hide'); return; }    // 沒有援軍就整條隱藏
   bar.classList.remove('hide');
-  $('rTick').textContent='援軍接近';
+  $('rTick').textContent='援軍';
+  bar.classList.add('incoming');
   $('rList').innerHTML=inc.map(({m,d})=>{
     const turns=Math.max(1,Math.ceil(d*(m.speed||1)/TICKS_PER_ROUND));
-    return `<span class="rItem${turns<=2?' near':''}">${m.n}
-      <b>${turns}</b> 回合後加入</span>`;
+    return `<span class="rItem${turns<=2?' near':''}" title="${hesc(m.n)} · ${turns} 回合後加入"><span>${hesc(m.n)}</span><b>${turns}</b></span>`;
   }).join('');
 }
 
@@ -12553,10 +12593,17 @@ function ultimateCheck(){
 }
 
 function ultBanner(u){
-  const b=$('ultFx');
-  b.innerHTML=`<div class="ut" style="color:${u.col}">${u.name}</div>
-    <div class="ud">${u.n} 連擊 · ${u.d}</div>`;
-  b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+  combatCaption(u.n+' 連擊 · '+u.name,1800,2);
+  if(u.d)toast(u.d,1700);
+}
+
+function combatCaption(text,ms,priority=1){
+  const el=$('combatChain');
+  if(!el||!B||B.over)return;
+  if(el.owner===B&&el.priority>priority&&el.until>performance.now())return;
+  el.owner=B;el.priority=priority;el.until=performance.now()+ms;
+  el.textContent=text;
+  clearTimeout(el.timer);el.timer=setTimeout(()=>{el.textContent='';el.owner=null;},ms);
 }
 
 function cineLayer(){
@@ -12590,6 +12637,7 @@ function cineClear(node,ms){ setTimeout(()=>node.remove(),ms); }
 
 function cineCard(o,chain){
   const c=effCard(o), col=RARITY[c.r||'C'].col;
+  combatCaption(chain+' 連擊 · '+CARDS[o.id].n,1150);
   const L=cineLayer();
   const w=document.createElement('div');
   w.className='cine cineCard';
@@ -12601,10 +12649,6 @@ function cineCard(o,chain){
       <i style="background:linear-gradient(90deg,transparent,${col},transparent)"></i>
     </div>
     <div class="cineBurst" style="border-color:${col}"></div>
-    <div class="cineName" style="color:${col};text-shadow:0 0 24px ${col},0 4px 0 #000">
-      ${cardIcon(c,o.id)} ${CARDS[o.id].n}
-      <em>${chain} 連擊</em>
-    </div>
     ${tier>=2?`<div class="cineRays">${Array.from({length:16},(_,i)=>
       `<b style="transform:rotate(${i*22.5}deg);background:linear-gradient(90deg,${col},transparent)"></b>`).join('')}</div>`:''}
     ${tier>=3?`<div class="cineFlash" style="background:${col}"></div>`:''}`;
@@ -13123,6 +13167,21 @@ function overlay(html,cb,pick){
 }
 
 function toast(t,ms=1700){
+  if(!$('battle').classList.contains('hide')&&$('veil').classList.contains('hide')&&B&&!B.over){
+    const msg=$('combatMsg');
+    msg.getAnimations().forEach(a=>a.cancel());
+    msg.textContent=t;
+    if(msg.scrollWidth>msg.clientWidth+1){
+      const inner=document.createElement('span');inner.textContent=t;
+      inner.style.cssText='display:inline-block;padding:0;background:none';
+      msg.replaceChildren(inner);
+      const overflow=inner.offsetWidth-msg.clientWidth+8;
+      ms=Math.max(ms,1200+overflow*22);
+      inner.animate([{transform:'translateX(0)',offset:.15},{transform:'translateX(-'+overflow+'px)',offset:.85}],{duration:ms,fill:'both'});
+    }
+    clearTimeout(msg.timer);msg.timer=setTimeout(()=>msg.textContent='',ms);
+    return;
+  }
   const el=$('toast');el.textContent=t;el.classList.add('on');
   clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),ms);
 }
@@ -14194,11 +14253,13 @@ function zoneEntryScreen(i){
     <details class="prepDeck"><summary>檢查牌組 · ${cards.length} 張　已鑲嵌 ${cards.filter(o=>o.gem).length} 張</summary>
     ${cards.map(o=>'<div>'+JobCombo.label(o.id)+'　'+hesc(CARDS[o.id].n)+(o.gem?'　◆ '+hesc(GEMS[o.gem].n):'')+'</div>').join('')}</details>
     ${DungeonScore.controls()}
+    ${typeof lgPort!=='undefined'&&lgPort?'<button id="displaySetup">⚙ 畫面設定</button>':''}
     <button id="unitMap">運算地圖　·　任選 12 層練習</button>
     <div class="desc">${hesc(Z.d)}<br>金書看課程，藍書找導師。找到鑰匙就能上樓。序章後可開 AI 爬塔。</div>
     ${cp>0?`<button class="go" id="zoneContinue">從 ${cp+1}F 檢查點繼續</button>`:''}
     <button class="go" id="zoneStart">從 1F 開始</button>
     <button class="go" id="zoneBack" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">返回校園</button>`,null,el=>{
+      if(el.closest('#displaySetup')){lgPort.postMessage({kind:'displaySetup'});return false;}
       if(el.closest('#unitMap')){FloorPractice.select(i);return false;}
       if(el.closest('#battleStyle')){JobCombo.select(i);return false;}
       if(el.id==='zoneContinue'){beginZoneRun(i,cp);return true;}
@@ -18499,6 +18560,7 @@ window.addEventListener('message',function start(event){
  if(event.source!==parent||lgPort||event.data?.kind!=='lg-enter'||!event.ports[0])return;
  window.removeEventListener('message',start);
  lgPort=event.ports[0];
+ addEventListener('click',()=>lgPort?.postMessage({kind:'firstTap'}),{capture:true,once:true});
  const {hero,questions,saved}=event.data;
  lgDeck=questions;
  lgPort.onmessage=({data})=>{
