@@ -4286,6 +4286,98 @@ const JobCombo=(()=>{
 })();
 
 </script>
+<script>// 戰場專用的短暫像素動畫。獎勵由戰鬥結算，不依賴幀數或動畫是否播放。
+const DungeonDrops=(()=>{
+  const gold=['...22222...','..2455542..','.254333342.','25432123342','24323532332','24323532332','23323532322','23332123312','.233333312.','..2211112..','...11111...'];
+  const crystal=['.....5.....','....554....','...55443...','..5544433..','.554443332.','55444333322','54443333221','.433333221.','..3333221..','...33221...','....321....','.....1.....'];
+  const palettes=[['','#713317','#ba5a12','#f89c10','#ffe245','#fffac4'],['','#182888','#2063df','#18adfc','#6defff','#efffff']];
+  let layer,ctx,owner,frame=0,particles=[],scale=2;
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  function clear(){
+    cancelAnimationFrame(frame);frame=0;particles.length=0;
+    layer?.remove();layer=ctx=owner=null;
+  }
+  function sprite(p,x,y,t,flat){
+    const map=p.gem?crystal:gold,pal=palettes[+p.gem];
+    const yaw=Math.cos(p.spin+t*p.speed),wide=flat?1:Math.max(p.gem?.7:.22,Math.abs(yaw));
+    const a=flat?(p.gem?Math.PI*.34:0):(p.gem?7:3)*t*p.dir;
+    ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(a);
+    ctx.scale(wide,flat?(p.gem?.84:.48):1);
+    ctx.fillStyle='#37172a';
+    ctx.fillRect(-4,4,8,flat?4:2);
+    for(let j=0;j<map.length;j++)for(let i=0;i<11;i++){
+      const v=+map[j][i];if(!v)continue;
+      ctx.fillStyle=pal[!flat&&yaw>.92&&v>2?Math.min(v+1,5):v];
+      ctx.fillRect(i-5,j-5,1,1);
+    }
+    ctx.restore();
+  }
+  function tick(now){
+    frame=0;
+    if(!layer?.isConnected||owner!==B||owner.over||$('battle').classList.contains('hide')||reduced.matches)return clear();
+    ctx.clearRect(0,0,layer.width,layer.height);
+    particles=particles.filter(p=>now-p.start<1160);
+    if(!particles.length)return clear();
+    for(const p of particles){
+      const age=now-p.start;if(age<0)continue;
+      const t=age/1000,u=Math.min(1,t/p.fall),b=clamp((t-p.fall)/.21,0,1);
+      const x=p.x+(p.end-p.x)*(1-(1-u)**1.6)+p.dir*b*3;
+      const h=4*p.lift*u*(1-u)+4*9*b*(1-b);
+      const y=p.y+(p.floor-p.y)*u*u-h;
+      ctx.globalAlpha=clamp((1.16-t)/.21,0,1);
+      ctx.fillStyle='rgba(9,4,24,.64)';
+      const w=Math.round(6-h/13);
+      ctx.fillRect(Math.round(x)-w,Math.round(p.floor)+2,w*2+2,3);
+      ctx.fillStyle='rgba(5,4,18,.7)';ctx.fillRect(Math.round(x)-w+1,Math.round(p.floor)+3,w*2-1,1);
+      sprite(p,x,y,t,b>.82);
+      if(age<240||Math.abs(b-.9)<.1){
+        ctx.fillStyle=p.gem?'#c5ffff':'#fff9b7';
+        const sx=Math.round(x)+p.dir*7,sy=Math.round(y)-6;
+        ctx.fillRect(sx-2,sy,5,1);ctx.fillRect(sx,sy-2,1,5);
+      }
+    }
+    ctx.globalAlpha=1;frame=requestAnimationFrame(tick);
+  }
+  function scatter({gold,xp},w,h,x,y,start){
+    const count=gold+xp,cols=Math.max(1,Math.min(count,Math.floor((w-20)/13),16));
+    const spread=Math.min((w-22)/2,Math.max(36,cols*8));
+    const center=clamp(x,spread+11,w-spread-11);
+    const gems=new Set(Array.from({length:xp},(_,i)=>Math.floor((i+.5)*count/xp)));
+    return Array.from({length:count},(_,i)=>{
+      const row=Math.floor(i/cols),n=Math.min(cols,count-row*cols);
+      const rad=n===1?0:2*(i%cols)/(n-1)-1;
+      const gem=gems.has(i);
+      return {x,y,gem,dir:rad<0?-1:1,spin:i*1.7,speed:14+i%5*3,
+        end:clamp(center+rad*spread+(row%2)*4,10,w-11),start:start+(i*37)%116,
+        lift:Math.min(y-10,21+(i*13)%24+(gem?16:0)),fall:.4+.036*(i%5),
+        floor:clamp(Math.min(h-12,y+37)-row*10-(i%3)*3,12,h-10)};
+    });
+  }
+  function burst(f){
+    if(reduced.matches||document.hidden||!B||B.over||$('battle').classList.contains('hide'))return;
+    if(owner!==B)clear();
+    const field=$('field');
+    if(!layer){
+      owner=B;layer=document.createElement('canvas');layer.id='dropPixels';layer.setAttribute('aria-hidden','true');
+      layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:32;contain:strict';
+      scale=clamp(Math.round(field.clientWidth/390),2,4);
+      layer.width=Math.ceil(field.clientWidth/scale);layer.height=Math.ceil(field.clientHeight/scale);
+      ctx=layer.getContext('2d');field.appendChild(layer);
+    }
+    const el=$(f.uid),w=layer.width,h=layer.height;
+    const x=el?(el.offsetLeft+el.offsetWidth*.5)/scale:w*.5;
+    const y=clamp(el?(el.offsetTop+el.offsetHeight*.46)/scale:h*.45,18,h-24);
+    particles.push(...scatter(f.lootValue,w,h,x,y,performance.now()));
+    if(!frame)frame=requestAnimationFrame(tick);
+  }
+  addEventListener('resize',clear);
+  addEventListener('pagehide',clear);
+  document.addEventListener('visibilitychange',clear);
+  return {burst,clear};
+})();
+
+</script>
 <script>/* 卡牌顯示與演出：圖示、詳情面板、動畫佇列及投射物特效。
  * 依賴 data/card-rules/state；動作由 gameplay 呼叫，畫面返回由 runtime 提供。
  * 載入時只定義資料與函式。動畫不修改傷害或角色存檔。
@@ -11613,6 +11705,7 @@ function addBattleHandLimit(n){
 }
 
 function clearBattleTemporaryState(){
+  DungeonDrops.clear();
   battleCues.clear();
   if(!B)return;
   B.capBonus=0;B.manaBonus=0;B.block=0;B.nextMul=1;B.dmgPenalty=0;B.supBoost=0;
@@ -12385,6 +12478,7 @@ function spawnKillLoot(f){
   B.pendingLoot=(B.pendingLoot||0)+1;
   B.pendingGold=(B.pendingGold||0)+f.lootValue.gold;
   B.pendingXp=(B.pendingXp||0)+f.lootValue.xp;
+  DungeonDrops.burst(f);
   refreshBattleLootHud();
   return true;
 }
@@ -12433,7 +12527,7 @@ function queueBattleVictory(){
   };
   emitUnclaimedKillLoot();
   const owner=B;
-  setTimeout(()=>{if(B===owner&&!owner.over)absorbAllGroundLoot(finish);},720);
+  setTimeout(()=>{if(B===owner&&!owner.over)absorbAllGroundLoot(finish);},matchMedia('(prefers-reduced-motion: reduce)').matches?100:1280);
 }
 
 function breakCombo(){
@@ -12778,6 +12872,7 @@ function toast(t,ms=1700){
 }
 
 function backToDungeon(){
+  DungeonDrops.clear();
   battleCues.clear();
   clearInterval(rTimer);
   if(B&&B.over)clearBattleTemporaryState();
