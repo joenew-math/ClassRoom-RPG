@@ -255,7 +255,7 @@ html,body{height:100%;overflow:hidden;background:#07050f;color:#f3ecff;
   padding:1px 3px;border-radius:2px;background:#2a2050;border:1px solid #6a5aa0;color:#bfb3e8}
 .foe.front .rowTag{background:#4a1520;border-color:#a03040;color:#ffb3b3}
 .foe.advance{animation:adv .5s cubic-bezier(.3,1.3,.4,1)}
-@keyframes adv{0%{transform:translateY(-16px) scale(.85);filter:brightness(2)}100%{transform:none}}
+@keyframes adv{0%{transform:translateY(-16px) scale(.85)}100%{transform:none}}
 
 /* Boss 登場演出 */
 #bossCut{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;
@@ -2198,9 +2198,43 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 /* Hit-local feedback never intercepts target selection. */
 #field .battleCue{position:absolute;pointer-events:none;z-index:52;width:46px;height:44px;margin:-22px 0 0 -23px;display:grid;justify-items:center;align-content:center;color:#a8f7ff;font:900 11px/15px system-ui;white-space:nowrap}
 .battleCue svg{width:30px;height:30px;overflow:visible;filter:drop-shadow(0 2px 1px #080a20)}
-.battleCue b{background:#111328ed;border:1px solid currentColor;border-radius:4px;padding:0 3px}
+.battleCue b{background:#111328b8;text-shadow:0 1px 2px #080a20;border:1px solid currentColor;border-radius:4px;padding:0 3px}
 #field .cue-ko{color:#ffe39a}
 #field .cue-burn{color:#ffb17f}
+#field .foe .eyering{top:calc(var(--feet)*.48)}
+#field .foe.front.sel .rowTag{top:calc(var(--feet)*.64)}
+#field .foe.sel:not(.dying) .targetCorners{
+ position:absolute;inset:3% 5% auto;height:calc(var(--feet)*.87);
+ color:#ffdc78;pointer-events:none;z-index:4;filter:drop-shadow(0 1px 1px #351331);
+ --edge:linear-gradient(currentColor,currentColor);
+ background:var(--edge) left top,var(--edge) left top,var(--edge) right top,var(--edge) right top,
+   var(--edge) left bottom,var(--edge) left bottom,var(--edge) right bottom,var(--edge) right bottom;
+ background-size:14% 2px,2px 14%;background-repeat:no-repeat
+}
+#field .foe.sel .finfo{border-color:#fbd57d;box-shadow:inset 0 0 8px #e2b14244}
+#field .foe.sel.urgentPlan .finfo{border-color:#ff986b}
+#field .impactPixels{position:absolute;pointer-events:none;z-index:40;color:#ffdc78;filter:drop-shadow(0 0 3px currentColor)}
+#field .impactPixels.fracture{color:#79faff}
+#field .impactPixels.deflect{color:#68acff}
+#field .impactPixels.critical{color:#ff9553}
+.impactPixels i{position:absolute;left:-2px;top:-2px;width:4px;height:4px;background:currentColor;animation:pixelArc .36s steps(9,end) both}
+.impactPixels.fracture i{height:7px;clip-path:polygon(0 0,100% 20%,65% 100%)}
+.impactPixels i:nth-child(odd){background:#fff9df}
+@keyframes pixelArc{
+ 0%{opacity:1;transform:scale(1.6)}
+ 55%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(90deg)}
+ 100%{opacity:0;transform:translate(calc(var(--dx)*1.2),calc(var(--dy) + 12px)) rotate(180deg) scale(.4)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #field .foe.sel .targetCorners{animation:focusLock .19s steps(4,end) both}
+ @keyframes focusLock{from{transform:scale(1.14);opacity:.55}to{transform:scale(1);opacity:1}}
+}
+@media(max-width:640px),(max-height:545px){
+ #field .dmgNum.fountain{font-size:16px}
+ #field .dmgNum.fountain.crit{font-size:19px}
+ #field .battleCue svg{width:24px;height:24px}
+ #field .battleCue{height:38px;margin-top:-19px}
+}
 @media(prefers-reduced-motion:no-preference){
  .battleCue{animation:cueFade .54s both}
  .cue-block svg{animation:cueGuard .37s ease-out both}
@@ -2440,6 +2474,18 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 .skill-book p,.skill-fold p{margin:6px 0;color:#d1c6e7;font:500 12px/1.55 system-ui}
 .skill-book button{min-height:40px;padding:4px 8px;border-radius:7px;background:#302949;color:#ede3ff;border:1px solid #6e5c93;cursor:pointer;font:800 14px/1.4 system-ui}
 .skill-book #ok{display:block;width:100%;background:#ffdb88;color:#372516;margin:7px auto 3px}
+.locatePicks{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.locatePicks p{flex-basis:100%}
+.locatePicks button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 4px}
+.locatePicks button i{grid-row:span 2}
+.locatePicks small{font-size:11px;color:#ffdf8d}
+@media(orientation:landscape) and (max-height:545px){
+ #veilCard:has(.comboHelp){width:min(96vw,720px)}
+ .comboHelp{display:grid;grid-template-columns:1fr 1.25fr;gap:3px 12px;align-items:start}
+ .comboHelp> *{grid-column:1}
+ .comboHelp>.skill-key{grid-area:1/2/2/3}
+ .comboHelp>.skill-table{grid-area:2/2/8/3}
+}
 .skill-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .skill-head #styleBack{background:#eacf8a;color:#35223d;min-width:65px}
 .style-options{display:grid;gap:5px}
@@ -2448,6 +2494,14 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 .skill-book [aria-pressed=true]{background:#15423e;color:#b3ffdf;border-color:#73d7aa;box-shadow:inset 0 -2px #6ad6a6}
 .family-tabs{display:grid;grid-template-columns:repeat(4,1fr) 1.35fr;gap:4px}
 .family-tabs button{padding:3px 1px;white-space:nowrap;font-size:13px}
+.family-tabs [data-family=fighter]{--job:#ff8f8c}
+.family-tabs [data-family=mage]{--job:#dbabff}
+.family-tabs [data-family=ranger]{--job:#ffde64}
+.family-tabs [data-family=rogue]{--job:#ff90cd}
+.family-tabs [data-family=druid]{--job:#83e7d6}
+.skill-book .family-tabs [data-family]{border-bottom:3px solid var(--job)}
+.skill-book .family-tabs [aria-pressed=true]{color:#21172e;background:var(--job);box-shadow:none;border-color:#fff}
+.classStyle{font:800 12px/1.4 system-ui;color:#ffdf88;text-align:center}
 .skill-key{display:flex;justify-content:space-between;gap:1px;flex-wrap:wrap;font:700 12px/1.5 system-ui;margin:6px 0}
 .skill-line{display:grid;grid-template-columns:1fr auto;padding:7px;margin:5px 0;gap:4px;text-align:left;
   color:#e0d7ff;font:600 12px/1.35 system-ui;background:#13122b;border:1px solid #564574;border-radius:7px}
@@ -2586,6 +2640,9 @@ body:has(#battle:not(.hide)):has(#veil.hide) #toast{visibility:hidden}
 #field #battleActor{visibility:hidden;left:50%;bottom:0}
 #field .foe.back .monsterSprite{filter:brightness(.68) saturate(.78) blur(1.1px) drop-shadow(0 4px 2px #0c0a22)!important}
 #field .foe.front .monsterSprite{filter:drop-shadow(0 4px 1px #090818b8)}
+@media(prefers-reduced-motion:no-preference){
+ #field .foe.advance.front .monsterSprite{transition:filter .24s ease-out}
+}
 #field .foe.front .rowTag{top:calc(var(--feet) - 20px);right:0;pointer-events:none}
 #field .foe.back .inf{position:absolute;bottom:calc(100% + 4px)}
 #field .foe.back .fbar{height:8px}
@@ -2716,6 +2773,50 @@ button.qopt.lg-sent{outline:3px solid #ffdb8b}#veilCard{overscroll-behavior:cont
 @media(max-width:440px){#veilCard:has(.lg-hero) button.go:is(#ok,#labOpen,#menuOpen){padding-inline:6px;font-size:13px}}
 
 .lab-actions{display:grid;grid-template-columns:1fr 1.45fr .88fr;align-items:stretch;gap:6px;margin:10px auto 4px;max-width:460px}
+/* Reserve the town's right-hand menu hit area only where it intersects the HUD. */
+@media(orientation:landscape) and (max-height:545px){
+ .townHost #battle:not(.hide){grid-template-columns:minmax(0,1fr) clamp(310px,45vw,420px)}
+ .townHost #battle #cmd{margin-right:27px}
+}
+@media(orientation:portrait) and (max-height:710px){
+ .townHost #battle #cmd #cmdTop{margin-right:23px}
+}
+@media(max-width:640px),(max-height:545px){
+ #battle #cmd #cmdTop{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:3px;align-items:center;padding:0 2px 3px;min-height:78px;flex-shrink:0}
+ #battle #cmd #cmdTop :is(#hpBottle,#manaBottle){position:relative;inset:auto;transform:none;margin:0;align-self:center}
+ #battle #cmd #cmdTop .mglass{width:32px;height:42px}
+ #battle #cmd #cmdTop #hpBottle .shieldBadge{position:static;padding:1px 3px;line-height:12px;margin:0;order:5;border-radius:4px}
+ #battle #cmd #shieldBadge b{font-size:10px}
+ #hpBottle:has(#shieldBadge:not(.hide)) .mlabel{display:none}
+ #battle #cmd #cmdMid{width:100%;display:grid;grid-template-columns:minmax(24px,1fr) auto minmax(64px,1.45fr);gap:2px 3px;min-height:0;justify-items:center;align-items:center;animation:none}
+ #battle #cmd #comboBig{font:900 16px/1 system-ui}
+ #battle #cmd #comboBig.pop{transform:scale(1.08)}
+ #battle #cmd #multBig{font:900 13px/14px system-ui;margin:0;text-align:center}
+ #battle #cmd #multBig .nx{display:block;margin:0;font:800 10px/12px system-ui;color:#ffd58e}
+ #battle #cmd #stepGuide{font-size:11px;letter-spacing:0;padding:2px 7px;min-height:25px}
+ #battle #cmd #milestone2{height:auto;line-height:13px;letter-spacing:0;text-align:center;font-size:10px;color:#96dbff}
+ #battle #cmd #battleLootHud{width:100%;max-width:280px;gap:4px;align-items:center;min-height:15px}
+ #battle #cmd #battleGold,#battle #cmd #battleLv{font:800 10px/14px system-ui;font-variant-numeric:tabular-nums}
+ #battle #cmd #battleXpWrap{gap:3px}
+ #battle #cmd #battleXpBar{height:14px;border:1px solid #576197;min-width:60px}
+ #battle #cmd #battleXpText{font:800 10px/12px system-ui;text-shadow:0 1px 2px #01091d,0 0 4px #000}
+ #battle #cmd #cmdBtns{padding:4px 2px;gap:4px;flex-shrink:0}
+ #battle #cmd #cmdBtns button{min-height:35px;padding:3px 6px;font:800 11px/1.2 system-ui;white-space:nowrap;letter-spacing:0}
+ #battle #cmd #cmdBtns:has(#fleeBtn:not(.hide)) button{padding:3px;font-size:10px}
+ #battle #cmd #endBtn{margin-left:auto}
+ #battle #cmd #hand{scroll-snap-type:x proximity;scroll-padding:6px}
+ #battle #cmd #hand .card{scroll-snap-align:start}
+ #battle #cmd #hand .card:active{filter:brightness(1.18)}
+ #battle #cmd #hand .ct{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-height:3.95em}
+ #battle.bullet #field{transform:none}
+}
+@media(max-height:310px) and (orientation:landscape){
+ #battle #cmd #hand{padding-block:5px;min-height:127px}
+ #battle #cmd #hand .card{height:117px!important}
+ #battle #cmd #hand .card .ct{-webkit-line-clamp:2}
+ #battle #cmd #cmdBtns{margin:0;padding-block:2px}
+ #battle #cmd #cmdBtns button{min-height:31px}
+}
 #veilCard:has(.lg-hero) .lab-actions button.go:is(#ok,#labOpen,#menuOpen){width:100%;margin:0;padding:7px 2px;line-height:1.3;min-height:44px}
 @media(max-width:370px){#veilCard:has(.lg-hero){padding-inline:10px}.lab-actions{gap:4px}}
 @media(max-height:380px){#veilCard:has(.lg-hero) .lg-hero img{height:42px;width:34px}.lg-gear{margin:2px auto}.lab-actions{margin:5px auto}}
@@ -4104,6 +4205,170 @@ function exportChar(){
 }
 
 </script>
+<script>// Visual effects consume the resolved skill and target. No combat or save writes.
+const JobArt=(()=>{
+  const palettes={
+    fighter:['#a22447','#ff6045','#ffca52','#fff5bd'],
+    mage:['#562cb0','#9954fc','#dc9bff','#fef3ff'],
+    ranger:['#c66b1f','#ffc443','#feef7d','#ffffdd'],
+    rogue:['#750e52','#ee3069','#d581ff','#fff3ff'],
+    druid:['#126652','#24c883','#bff666','#faffbf']
+  };
+  const tau=2*Math.PI,cos=Math.cos,sin=Math.sin,round=Math.round;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const active=new Set();
+  function clear(){for(const end of active)end()}
+  addEventListener('resize',clear);
+  addEventListener('pagehide',clear);
+  document.addEventListener('visibilitychange',clear);
+  function play(job,n,uid){
+    const field=$('field'),owner=B,target=uid&&$(uid);
+    if(!owner||!field||document.hidden||reduce.matches||!field.clientWidth)return;
+    if(active.size>=2)active.values().next().value();
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d');if(!ctx)return;
+    const pal=palettes[job],side=Math.min(208,field.clientWidth,field.clientHeight-54);
+    if(side<60)return;
+    const x=target?target.offsetLeft+target.offsetWidth/2:field.clientWidth*.5;
+    const y=target?target.offsetTop+target.offsetWidth*.47:field.clientHeight*.56;
+    canvas.width=canvas.height=96;
+    canvas.className='jobArt';canvas.dataset.move=job+n;canvas.setAttribute('aria-hidden','true');
+    canvas.style.cssText='position:absolute;pointer-events:none;image-rendering:pixelated;z-index:31;opacity:.8;'+
+      'width:'+side+'px;height:'+side+'px;left:'+round(Math.max(0,Math.min(field.clientWidth-side,x-side/2)))+'px;top:'+round(Math.max(53,Math.min(field.clientHeight-side,y-side/2)))+'px';
+    field.appendChild(canvas);
+    ctx.translate(48,48);
+    const px=(x,y,c=3,w=1,h=w)=>{ctx.fillStyle=typeof c==='string'?c:pal[c];ctx.fillRect(round(x),round(y),w,h)};
+    function line(a,b,x,y,c=3,r=1){
+      const steps=Math.ceil(Math.max(Math.abs(x-a),Math.abs(y-b)))||1;
+      for(let i=0;i<=steps;i++)px(a+(x-a)*i/steps,b+(y-b)*i/steps,c,r);
+    }
+    function shine(x,y,r,c=3){line(x-r,y,x+r,y,c);line(x,y-r,x,y+r,c);px(x-1,y-1,3,3)}
+    function arc(r,start,end,c,h=1){
+      for(let a=start;a<end;a+=.024)px(r*cos(a),r*sin(a)*h,c);
+    }
+    function blade(x,y,angle,l,c){
+      const u=cos(angle),v=sin(angle);
+      line(x-l*u,y-l*v,x,y,c,3);
+      line(x-l*u,y-l*v,x+3*u,y+3*v,3);
+      for(const s of [-1,1])line(x,y,x-6*u+s*3*v,y-6*v-s*3*u,2);
+    }
+    function shield(x,y,k){
+      for(const s of [-1,1]){
+        line(x,y-13*k,x+s*12*k,y-9*k,3,2);
+        line(x+s*12*k,y-9*k,x+s*10*k,y+5*k,'#6ceaff',2);
+        line(x+s*10*k,y+5*k,x,y+14*k,2,2);
+      }
+      shine(x,y,6*k);
+    }
+    const clamp=t=>Math.min(1,Math.max(0,t));
+    function draw(t){
+      const u=clamp(t*1.65),rise=1-(1-u)**3,r=9+21*rise,a=t*tau;
+      ctx.clearRect(-48,-48,96,96);
+      canvas.style.opacity=.8*Math.min(1,t*10,(1-t)*3.6);
+      switch(job+n){
+        case 'fighter3':
+          for(let j=0;j<3;j++){
+            const b=j*tau/3-1.6,p=clamp(t*4-j*.55);
+            if(p)line(28*cos(b),28*sin(b),28*(cos(b)*(1-p)+cos(b+tau/3)*p),28*(sin(b)*(1-p)+sin(b+tau/3)*p),j+1,2);
+          }
+          blade(51*u-26,21-45*u,-.72,24,1);break;
+        case 'fighter4':
+          shield(0,12-12*rise,rise);
+          for(const s of [-1,1])blade(s*(34-33*u),19-23*u,s>0?-2.55:-.59,20,1);
+          break;
+        case 'fighter5':
+          for(let j=0;j<5;j++){
+            const b=j*tau/5-1.57,q=clamp(1.9*t-.12*j);
+            blade((34-35*q)*cos(b),(34-35*q)*sin(b),b+Math.PI,13,1);
+            if(t>.4)line(r*cos(b),r*sin(b),r*cos(b+2*tau/5),r*sin(b+2*tau/5),2);
+          }break;
+        case 'mage3':
+          for(let j=0;j<3;j++){const b=a+j*tau/3;arc(r,b,b+1.4,1,.57);shine(r*cos(b),r*sin(b)*.57,4)}
+          for(let j=0;j<7;j++)px(sin(j*7)*12,22-(j*9+t*54)%51,2,2);
+          break;
+        case 'mage4':
+          for(const s of [-1,1]){
+            const cx=s*(29-22*rise);
+            for(let j=0;j<6;j++){
+              const b=j*tau/6+s*a*.4;
+              line(cx+16*cos(b),16*sin(b),cx+16*cos(b+tau/6),16*sin(b+tau/6),s>0?2:3);
+            }
+            shine(cx,0,5);
+          }break;
+        case 'mage5':
+          arc(r,0,tau,2);arc(r-4,0,tau,1);
+          for(let j=0;j<8;j++){const b=j*tau/8+a*.4;shine(r*cos(b),r*sin(b),3)}
+          for(let j=0;j<7*u;j++){
+            const x=i=>i%2?7:-6;
+            line(x(j),j*11-37,x(j+1),j*11-26,1,4);
+            line(x(j),j*11-37,x(j+1),j*11-26,3,2);
+          }break;
+        case 'ranger3':
+          for(let j=0;j<3;j++){const q=clamp(t*2.2-j*.32);blade(68*q-38,21-41*q+j*5,-.54,19,1)}
+          break;
+        case 'ranger4':
+          for(let j=0;j<4;j++){const b=j*tau/4;arc(34-19*rise,b+.18,b+1.4,2);line(8*cos(b),8*sin(b),24*cos(b),24*sin(b),3)}
+          shine(0,0,4);break;
+        case 'ranger5':
+          for(let j=0;j<9;j++){
+            const q=clamp(t*2.3-(j*5%9)*.125);
+            if(q>0&&q<1)blade(44-j*7-16*q,-44+76*q,1.78,18,1);
+            if(q===1)shine(28-j*7,28-(j%3)*4,2);
+          }break;
+        case 'rogue3':
+          for(const s of [-1,1])blade(s*(57*u-30),28-56*u,s===1?-.79:-2.35,32,1);
+          break;
+        case 'rogue4':
+          for(let j=0;j<4;j++){
+            const q=clamp(t*1.65-j*.12),x=q*69-36,y=sin(q*tau)*9;
+            line(x-13,y+6,x+6,y-8,j===0?3:1,2);px(x-4,y-9,2,6,3);
+            line(x-5,y+2,x-12,y+10,1,3);line(x-5,y+2,x+3,y+10,2,2);
+          }break;
+        case 'rogue5':
+          for(const s of [-1,1]){const b=a*.69+(s===1?0:Math.PI);for(let j=0;j<5;j++)arc(r-j,b+j*.24,b+2.45-j*.18,j===0?3:j<3?2:1)}
+          if(t>.35)blade(0,65*t-32,1.57,29,1);break;
+        case 'druid3':
+          shield(0,0,rise);
+          for(let j=0;j<10;j++){const b=j*tau/10;line(15*cos(b),15*sin(b),r*cos(b),r*sin(b),1,2);px(r*cos(b),r*sin(b),2,2)}
+          break;
+        case 'druid4':
+          for(const s of [-1,1])for(let j=0;j<54*rise;j++){
+            const x=s*(12+6*sin(j*.14)),y=27-j;px(x,y,1,2);
+            if(j%9===4){line(x,y,x+s*6,y-5,2,3);px(x+s*5,y-5,3,2)}
+          }
+          for(let j=0;j<4;j++)shine((j%2?1:-1)*7,22-(j*14+t*36)%48,3);
+          break;
+        case 'druid5':
+          for(let j=0;j<4;j++){
+            const q=clamp(2.3*t-.2*j),x=j*9-23;
+            line(x+15,-29,x+15-22*q,55*q-29,1,4);
+            line(x+15,-29,x+15-22*q,55*q-29,3,2);
+            if(t>.46)px(j*8-14,-15+Math.abs(j-1.5)*4,2,5,7);
+          }
+          if(t>.46)for(let j=-10;j<=10;j++)px(j,Math.abs(j)*.6,2,1,10);
+          break;
+      }
+      if(t>.42)for(let j=0;j<n*2;j++){
+        const b=tau*j/(n*2),l=(t-.42)*65;
+        px(cos(b)*l,sin(b)*l+12*(t-.42)**2,j%2?2:3,2);
+      }
+    }
+    let frame,last=-1;
+    const start=performance.now(),duration=420+n*65;
+    function end(){cancelAnimationFrame(frame);canvas.remove();active.delete(end)}
+    function tick(now){
+      const t=(now-start)/duration;
+      if(t>=1||B!==owner||B.over||reduce.matches||!canvas.isConnected||$('battle').classList.contains('hide'))return end();
+      const step=Math.floor(t*20);
+      if(last!==step){draw(step/20);last=step;}
+      frame=requestAnimationFrame(tick);
+    }
+    active.add(end);frame=requestAnimationFrame(tick);
+  }
+  return {play,clear};
+})();
+
+</script>
 <script>// 牌色只看卡片原型。寶石、費用、稀有度與職業連招各自判定，不變更既有存檔。
 const JobCombo=(()=>{
   const roles={attack:['紅','攻擊'],defense:['藍','防禦'],spell:['紫','法術'],support:['黃','輔助'],wild:['白','通用']};
@@ -4122,17 +4387,17 @@ const JobCombo=(()=>{
     const effect=Object.entries(stats).map(([key,n])=>titles[key]+n).join('、');
     return {name,effect,...stats};
   }
-  // 每條路線的前三、四、五張分別對應本職業三段招式。
+  // 每一招只對應同索引的一組完整牌色，不從五連截取短招。
   const books={
-    fighter:{name:'戰士',paths:['紅紅紅紅紅','紅藍紅紅紅'],moves:[
+    fighter:{name:'戰士',style:'紅藍攻防 · 格擋後反擊',paths:["紅藍紅","藍紅紅藍","紅紅黃藍紅"],moves:[
       skill('三角突斬',{hit:6}),skill('方陣反擊',{guard:6,hit:5}),skill('五星裂空',{hit:18})]},
-    mage:{name:'法師',paths:['紫紅紫紅紫'],moves:[
+    mage:{name:'法師',style:'紫色起手 · 回魔與法術共鳴',paths:["紫紅紫","紫藍藍紫","紫紫黃紅紫"],moves:[
       skill('移項回流',{mana:1}),skill('雙根共鳴',{draw:1,hit:6}),skill('方程崩解',{hit:14,mana:1})]},
-    ranger:{name:'遊俠',paths:['紅紫紅黃紅'],moves:[
+    ranger:{name:'遊俠',style:'黃紅蓄勢 · 校準後追射',paths:["黃紅黃","紅黃藍紅","黃紫紅黃紅"],moves:[
       skill('樣本追射',{hit:4,draw:1}),skill('命中校準',{guard:5,mana:1}),skill('流星箭雨',{hit:16,draw:1})]},
-    rogue:{name:'刺客',paths:['紅紅紫紅紫'],moves:[
+    rogue:{name:'刺客',style:'紅紫突襲 · 連擊與汲取',paths:["紅紅紫","紫紅紫紅","紅紫黃紅紫"],moves:[
       skill('暗影突襲',{hit:5,mana:1}),skill('幻影步',{guard:7,draw:1}),skill('雙影絕殺',{hit:15,heal:4})]},
-    druid:{name:'德魯伊',paths:['藍紫紅紫藍','黃紫紅紫黃'],moves:[
+    druid:{name:'德魯伊',style:'藍黃守護 · 回春與變身',paths:["藍黃藍","黃藍紫黃","藍紫黃藍紅"],moves:[
       skill('荊棘護甲',{draw:1,guard:4}),skill('森林回春',{heal:5,guard:5}),skill('巨熊化身',{hit:12,guard:8,draw:1})]}
   };
   const styles={
@@ -4164,22 +4429,34 @@ const JobCombo=(()=>{
     B.jobCombo={recent:'',used:[],bonus:false,log:[],style};
   }
   // 取真正相鄰的末段。白牌最多補一個位置，趣味模式則只看牌面原色。
-  function length(recent){
-    for(let n=Math.min(5,recent.length);n>0;n--){
+  function matches(part,path){
+    return part.length<=path.length&&part.indexOf('白')===part.lastIndexOf('白')&&
+      [...part].every((c,i)=>c==='白'||c===path[i]);
+  }
+  function length(recent,used=[]){
+    for(let n=Math.min(4,recent.length);n>0;n--){
       const part=recent.slice(-n);
-      if(part.indexOf('白')!==part.lastIndexOf('白'))continue;
-      if(book().paths.some(path=>[...part].every((c,i)=>c==='白'||c===path[i])))return n;
+      if(book().paths.some(path=>path.length>n&&!used.includes(path.length)&&matches(part,path)))return n;
     }
     return 0;
   }
-  function preview(id){
-    if(!enabled()||!B.jobCombo)return {before:0,after:0,skill:null,bonus:null};
-    const state=B.jobCombo,mode=styles[state.style],before=length(state.recent);
+  function preview(id,state=B?.jobCombo){
+    if(!enabled()||!state)return {before:0,after:0,skill:null,bonus:null};
+    const mode=styles[state.style],before=length(state.recent,state.used);
     const recent=CARDS[id]?.CURSE?'':(state.recent+color(id)).slice(-5);
-    const after=length(recent),trio=recent.slice(-3);
-    const move=after>=3&&!state.used.includes(after)?book().moves[after-3]:null;
+    const complete=book().paths.slice().reverse().find(p=>!state.used.includes(p.length)&&recent.length>=p.length&&matches(recent.slice(-p.length),p));
+    const after=complete?.length||length(recent,state.used),trio=recent.slice(-3);
+    const move=complete?book().moves[after-3]:null;
     const bonus=!state.bonus&&trio.length===3&&mode.test?.(trio)?mode.reward:null;
     return {before,after,recent,skill:move,bonus};
+  }
+  function previewPair(first,second){
+    const start=preview(first);
+    if(!start.recent)return null;
+    const state=B.jobCombo;
+    return preview(second,{...state,recent:start.recent,
+      used:start.skill?[...state.used,start.after]:state.used,
+      bonus:state.bonus||!!start.bonus});
   }
   function apply(move,hits){
     if(move.guard)gainPlayerBlock(move.guard,60);
@@ -4201,6 +4478,7 @@ const JobCombo=(()=>{
     let h=hits.find(h=>h.uid===foe.uid);
     if(!h){h={uid:foe.uid,d:0,blocked:0,pre:'✦ '};hits.push(h);}
     h.d+=dealt;h.blocked+=blocked;h.broken ||= blocked>0&&!foe.shield;h.crit=true;
+    return foe.uid;
   }
   function play(id,hits){
     if(!enabled())return;
@@ -4211,8 +4489,11 @@ const JobCombo=(()=>{
     if(p.skill){state.used.push(p.after);events.push(p.skill);}
     if(p.bonus){state.bonus=true;events.push(p.bonus);}
     if(!events.length)return;
-    for(const move of events){apply(move,hits);state.log.push(move.name);}
-    if(typeof combatCaption==='function')combatCaption((B.chain||p.after)+' 連擊 · '+events.map(m=>m.name).join('＋'),2050,3);
+    for(const move of events){
+      const uid=apply(move,hits);state.log.push(move.name);
+      if(move===p.skill&&typeof JobArt!=='undefined')JobArt.play(family(),p.after,uid);
+    }
+    if(typeof combatCaption==='function')combatCaption((p.skill?p.after+' 連 · ':'')+events.map(m=>m.name).join('＋'),2050,3);
     toast(events.map(m=>m.effect).join(' ＋ '),2050);
     const btn=$('jobGuide');
     if(btn&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -4224,31 +4505,46 @@ const JobCombo=(()=>{
     return [...colors].map(c=>'<i data-hue="'+c+'">'+c+'</i>').join('');
   }
   function nextColors(recent,n){
-    if(n===5)return '';
     const part=n?recent.slice(-n):'';
-    return [...new Set(book().paths.filter(p=>[...part].every((c,i)=>c==='白'||c===p[i])).map(p=>p[n]))].join('');
+    return [...new Set(book().paths.filter(p=>p.length>n&&!B.jobCombo.used.includes(p.length)&&matches(part,p)).map(p=>p[n]))].join('');
   }
   function table(state){
     const data=book();
-    return '<div class="skill-table">'+data.moves.map((m,i)=>{
+    return '<div class="skill-table"><div class="classStyle">'+data.style+'</div>'+data.moves.map((m,i)=>{
       const n=i+3,done=state?.used.includes(n);
       return '<div class="skill-line'+(done?' earned':'')+'"><b>'+n+' 連　'+m.name+(done?' ✓':'')+'</b><span>'+m.effect+
-        '</span><div>'+data.paths.map(p=>dots(p.slice(0,n))).join(' 或 ')+'</div></div>';
+        '</span><div>'+dots(data.paths[i])+'</div></div>';
     }).join('')+'</div>';
   }
   const legend=()=>'<div class="skill-key">'+Object.values(roles).map(([c,l])=>'<span>'+dots(c)+l+'</span>').join('')+'</div>';
-  const rules='<p>同回合每招限一次。白牌可補一色，費用另計。詛咒中斷牌色。回魔、抽牌限稀有以上，每張牌合計各限 1。</p>';
+  const rules='<p>各招依完整配色獨立發動，同回合每招限一次。白牌可補一色，費用另計。詛咒中斷牌色。回魔、抽牌限稀有以上，每張牌合計各限 1。</p>';
   function guide(id){
     return '<details class="skill-fold"><summary>'+jobName()+'連招　·　此牌為'+color(id)+'色'+label(id)+'</summary>'+
       table(null)+rules+'</details>';
   }
   function showBattle(){
     if(!enabled()||!B.jobCombo||B.busy||B.cardResolving||B.mathQuizPending||!$('veil').classList.contains('hide'))return;
-    const state=B.jobCombo,m=styles[state.style];
-    overlay('<div class="skill-book"><h1>'+jobName()+'連招</h1><p>'+hesc(JOBS[S.job]?.n||JOBS.ext.n)+'</p>'+legend()+
-      '<p>本回合　'+(dots(state.recent)||'尚未出牌')+'</p>'+table(state)+
+    const state=B.jobCombo,m=styles[state.style],count=length(state.recent,state.used);
+    const next=nextColors(state.recent,count),hand=B.hand.slice();
+    const picks=hand.map((o,i)=>{
+      const p=preview(o.id);
+      if(!legal(o)||!(p.after>count||p.skill||p.bonus))return '';
+      const name=p.skill?.name||p.bonus?.name;
+      return '<button type="button" data-locate="'+i+'">'+dots(color(o.id))+hesc(CARDS[o.id].n)+
+        '<small>'+previewManaCost(o)+' 費'+(name?' · '+name:'')+'</small></button>';
+    }).join('');
+    overlay('<div class="skill-book comboHelp"><h1>'+jobName()+'連招</h1><p>'+hesc(JOBS[S.job]?.n||JOBS.ext.n)+'</p>'+
+      '<p>最近出牌　'+(dots(state.recent)||'尚未出牌')+'　'+(next?'下一張 '+dots(next):'三招完成')+'</p>'+
+      '<div class="locatePicks">'+(picks?'<p>點選定位手牌，不會出牌</p>'+picks:'<p>'+(state.used.length===3?'本回合已完成三招':'目前沒有可接招的手牌')+'</p>')+'</div>'+
+      '<button id="ok" class="go">繼續戰鬥</button>'+legend()+table(state)+
       '<div class="mode-info">'+m.name+(m.reward?'　'+m.rule+' · '+m.reward.effect+(state.bonus?' ✓':''):'')+'</div>'+
-      rules+'<button id="ok" class="go">繼續戰鬥</button></div>',()=>{});
+      rules+'</div>',null,el=>{
+        const pick=el.closest('[data-locate]');
+        if(!pick)return el.id==='ok';
+        const index=Number(pick.dataset.locate);
+        if(B?.jobCombo===state)locateBattleCard(index,hand[index]);
+        return true;
+      });
     $('veilCard').scrollTop=0;
   }
   function paint(){
@@ -4257,14 +4553,14 @@ const JobCombo=(()=>{
     const active=enabled()&&B.jobCombo;
     btn.hidden=!active;$('comboLbl').hidden=!!active;
     if(!active)return;
-    const state=B.jobCombo,n=length(state.recent);
+    const state=B.jobCombo,n=length(state.recent,state.used);
     const text=state.recent.slice(-5);
     const next=nextColors(text,n);
     const hues={紅:'#ff8f8c',藍:'#87c8fc',紫:'#dbabff',黃:'#ffde64'};
-    const [a,b]=[...next].map(c=>hues[c]);
-    btn.style.background=b?'linear-gradient(90deg,'+a+' 50%,'+b+' 50%)':a||'';
+    const colors=[...next].map(c=>hues[c]),a=colors[0];
+    btn.style.background=colors.length>1?'linear-gradient(90deg,'+colors.map((c,i)=>c+' '+i*100/colors.length+'% '+(i+1)*100/colors.length+'%').join(',')+')':a||'';
     btn.style.color=a?'#201631':'';
-    btn.textContent=n?n+' 連':'職業連招';
+    btn.textContent=!next?'三招完成':n?n+' 連':'職業連招';
     const hint=jobName()+'連招 · '+styles[state.style].name+' · '+(text||'尚未出牌')+' · '+n+' 連，按此查看組合';
     btn.title=hint+(next?' · 下一張 '+[...next].join(' 或 '):'');
     btn.setAttribute('aria-label',btn.title);
@@ -4293,7 +4589,7 @@ const JobCombo=(()=>{
       });
     $('veilCard').scrollTop=0;
   }
-  return {role,label,guide,reset,preview,play,paint,select,styleName:()=>jobName()+'・'+styles[style].name};
+  return {role,label,guide,reset,preview,previewPair,play,paint,select,styleName:()=>jobName()+'・'+styles[style].name};
 })();
 
 </script>
@@ -4945,6 +5241,7 @@ function mkFx(cls,style){
 /* 主特效播放器 */
 function contactCues(hit){
   const el=document.getElementById(hit.uid);
+  if(hit.d>0||hit.blocked>0)battleCues.impact(hit,el);
   if(hit.blocked>0)battleCues.show(hit.broken?'shatter':'block',el,hit.blocked,hit.point);
   if(hit.ko)battleCues.show('ko',el,0,hit.point);
 }
@@ -11531,7 +11828,12 @@ function advanceRows(){
   for(const f of rowOf(1)){
     f.row=0;f.intent=rollIntent(f);
     const el=document.getElementById(f.uid);
-    if(el){el.classList.remove('advance');void el.offsetWidth;el.classList.add('advance');}
+    if(el){
+      el.classList.remove('advance','arrive');
+      el.style.animationDelay='';
+      void el.offsetWidth;
+      el.classList.add('advance');
+    }
   }
   toast('後排前進！',1300);
   return true;
@@ -11606,24 +11908,12 @@ function layoutFoes(){
       el.style.setProperty('--infoWidth',info+'px');
       el.classList.toggle('compactPlan',gap<80);
       el.style.width=w+'px';
-    el.style.setProperty('--r',Math.round(w*0.55)+'px');
+      // Leave the upper two lines free for alerts, even when the boss is tall.
+      el.style.setProperty('--r',Math.round(Math.min(w*.55,Math.max(15,y+w*.44-68)))+'px');
       el.style.left=Math.round(x)+'px';
       el.style.top=Math.round(y)+'px';
       el.style.zIndex=String((row?6:20)-Math.round(depth*2));
     });
-  }
-  const cur=document.querySelector('.cursor');
-  if(cur)cur.remove();
-  const t=B.foes[B.target];
-  if(t&&!t.dead){
-    const el=document.getElementById(t.uid);
-    if(el){
-      const c=document.createElement('div');
-      c.className='cursor';c.textContent='▼';
-      c.style.left=(parseFloat(el.style.left)+parseFloat(el.style.width)/2-7)+'px';
-      c.style.top=(parseFloat(el.style.top)-19)+'px';
-      $('field').appendChild(c);
-    }
   }
 }
 
@@ -11800,7 +12090,7 @@ const battleCues=(()=>{
   };
   let owner;
   function clear(){
-    $('field')?.querySelectorAll('.battleCue,.chain-sigil,.enemyBolt').forEach(el=>el.remove());
+    $('field')?.querySelectorAll('.battleCue,.chain-sigil,.enemyBolt,.impactPixels').forEach(el=>el.remove());
     owner=null;
   }
   function sync(){
@@ -11810,8 +12100,9 @@ const battleCues=(()=>{
     const field=$('field');
     if(!field||!B||B.over||(!point&&!el)||$('battle').classList.contains('hide'))return;
     sync();
-    const x=point?.x??(el.offsetLeft+el.offsetWidth/2);
-    const y=point?.y??(el.offsetTop+(el.querySelector('canvas')?.offsetHeight||el.offsetHeight)*.48);
+    const player=el?.id==='battleActor';
+    const x=player?field.clientWidth*.5:point?.x??(el.offsetLeft+el.offsetWidth/2);
+    const y=player?field.clientHeight-34:point?.y??(el.offsetTop+(el.querySelector('canvas')?.offsetHeight||el.offsetHeight)*.48);
     const cue=document.createElement('span');
     cue.className='battleCue cue-'+kind;
     cue.setAttribute('aria-hidden','true');
@@ -11819,13 +12110,33 @@ const battleCues=(()=>{
     // Keep paired break/burn and knockout labels on separate lines.
     const paired=kind==='ko'&&[...field.querySelectorAll('.battleCue')].some(n=>n.dataset.target===String(point?.uid||el?.id));
     cue.dataset.target=String(point?.uid||el?.id);
-    cue.style.top=clamp(y+(paired?(y>75?-42:42):0),24,field.clientHeight-24)+'px';
+    cue.style.top=clamp(y+(paired?(y>126?-46:46):0),79,field.clientHeight-24)+'px';
     const label={block:'擋 '+amount,shatter:'破盾',burn:'燃燒',ko:'擊倒'}[kind];
     cue.innerHTML='<svg viewBox="0 0 32 32">'+icons[kind]+'</svg><b>'+label+'</b>';
     field.appendChild(cue);
     setTimeout(()=>cue.remove(),560);
   }
-  return {clear,sync,show};
+  function impact(hit,el){
+    const field=$('field');
+    if(!field||(!el&&!hit.point)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    sync();
+    const spark=document.createElement('div');
+    spark.className='impactPixels '+(hit.broken?'fracture':hit.blocked?'deflect':hit.crit?'critical':'strike');
+    spark.setAttribute('aria-hidden','true');
+    spark.style.left=clamp(hit.point?.x??(el.offsetLeft+el.offsetWidth/2),12,field.clientWidth-12)+'px';
+    spark.style.top=clamp(hit.point?.y??(el.offsetTop+el.offsetWidth*.44),84,field.clientHeight-18)+'px';
+    const count=hit.broken?9:hit.crit?7:5;
+    for(let i=0;i<count;i++){
+      const dot=document.createElement('i'),angle=(i/count)*Math.PI*2+.3;
+      const distance=(hit.broken?32:20)+i%3*5;
+      dot.style.setProperty('--dx',Math.round(Math.cos(angle)*distance)+'px');
+      dot.style.setProperty('--dy',Math.round(Math.sin(angle)*distance*.68)+'px');
+      spark.appendChild(dot);
+    }
+    field.appendChild(spark);
+    setTimeout(()=>spark.remove(),390);
+  }
+  return {clear,sync,show,impact};
 })();
 
 function renderFoes(){
@@ -11856,6 +12167,9 @@ function renderFoes(){
       const tag=document.createElement('div');
       tag.className='rowTag';
       el.appendChild(tag);
+      const marker=document.createElement('span');
+      marker.className='targetCorners';marker.setAttribute('aria-hidden','true');
+      el.appendChild(marker);
       field.appendChild(el);
       f.fresh=false;
     }
@@ -11973,12 +12287,14 @@ function popDmg(f,v,crit,prefix,point){
   // 噴泉：往上噴出後受重力落下，角度與力道隨機
   const ang=(-120+Math.random()*60)*Math.PI/180;
   const pow=40+Math.random()*45;
-  d.style.setProperty('--vx',(Math.cos(ang)*pow)+'px');
-  d.style.setProperty('--vy',(Math.sin(ang)*pow)+'px');
-  d.style.setProperty('--fall',(50+Math.random()*40)+'px');
-  d.style.left=((point?point.x:el.offsetLeft+el.offsetWidth/2)-14)+'px';
-  d.style.top=(point?Math.max(12,point.y-26):el.offsetTop+10)+'px';
-  $('field').appendChild(d);
+  const field=$('field'),w=field.clientWidth,h=field.clientHeight;
+  const x=clamp(point?.x??(el.offsetLeft+el.offsetWidth/2),30,w-30);
+  const y=clamp(point?point.y-26:el.offsetTop+10,75,h-35);
+  d.style.setProperty('--vx',clamp(Math.cos(ang)*pow,30-x,w-x-30)+'px');
+  d.style.setProperty('--vy',Math.max(60-y,Math.sin(ang)*pow)+'px');
+  d.style.setProperty('--fall',Math.min(h-y-28,50+Math.random()*40)+'px');
+  d.style.left=(x-14)+'px';d.style.top=y+'px';
+  field.appendChild(d);
   setTimeout(()=>d.remove(),1000);
   if(el){
     el.classList.add('hurt');
@@ -12099,7 +12415,6 @@ function _playCard(i){
   const o=B.hand[i],c=effCard(o);
   if(!legal(o))return;
   const aim=targetFoe();
-  const battleOwner=B;
   const cont=chainable(o);
   B.played=(B.played||0)+1;
   B.lastCosts=(B.lastCosts||[]).concat(c.c);
@@ -12259,7 +12574,7 @@ function _playCard(i){
   B.best=Math.max(B.best,B.chain);
   creditChain(B.chain);
   ultimateCheck();
-  if(advanceRows()) setTimeout(()=>{if(B===battleOwner&&!B.over)renderAll()},60);
+  advanceRows();
   popCombo();renderAll();
   if(teacherFinisher)return;
   if(B.foes.every(f=>f.dead)){queueBattleVictory();return;}
@@ -12300,8 +12615,7 @@ function endTurn(){
     if(f.hp<=0){f.hp=0;f.dead=true;}
   }
   if(B.foes.every(f=>f.dead)){renderAll();queueBattleVictory();return;}
-  advanceRows();
-  if(burned)renderFoes();
+  if(advanceRows()||burned)renderFoes();
   if(B.skipEnemy>0){                       // 先制：敵人這回合來不及反應
     B.skipEnemy--;
     toast('先制中 — 敵人無法行動',1200);
@@ -12509,6 +12823,16 @@ function battleGlyph(o,c){
   const art=kind?'<svg viewBox="0 0 24 24" shape-rendering="crispEdges"><path stroke="#120f26" stroke-width="2" fill="currentColor" d="'+symbols[kind]+'"/><path fill="'+(kind==='time'||kind==='shield'?'#20284e':'#fffbd1')+'" d="'+details[kind]+'"/></svg>':cardIcon(c,o.id);
   return '<div class="cicon runeArt" aria-hidden="true" style="--ink:'+tone+'">'+art+'</div>';
 }
+function locateBattleCard(i,expected){
+  const hand=$('hand'),el=hand.children[i];
+  if(!el||B.hand[i]!==expected)return;
+  const box=el.getBoundingClientRect(),row=hand.getBoundingClientRect();
+  hand.scrollLeft+=box.left-row.left+(box.width-row.width)/2;
+  hand.querySelector('.located')?.classList.remove('located');
+  el.classList.add('located');
+  clearTimeout(el.locateTimer);
+  el.locateTimer=setTimeout(()=>el.classList.remove('located'),1200);
+}
 function updateChainGuide(){
   const guide=$('stepGuide'),hand=$('hand');
   const matches=B.hand.map((o,i)=>({o,i,c:effCard(o)})).filter(({o})=>legal(o)&&chainable(o));
@@ -12519,12 +12843,8 @@ function updateChainGuide(){
   guide.title='定位可接續的手牌，不會自動出牌';
   let at=0;
   guide.onclick=()=>{
-    const pick=matches[at++%matches.length],el=hand.children[pick.i];
-    if(!el||B.hand[pick.i]!==pick.o)return;
-    const box=el.getBoundingClientRect(),row=hand.getBoundingClientRect();
-    hand.scrollLeft+=box.left-row.left+(box.width-row.width)/2;
-    hand.querySelector('.located')?.classList.remove('located');
-    el.classList.add('located');setTimeout(()=>el.classList.remove('located'),1100);
+    const pick=matches[at++%matches.length];
+    locateBattleCard(pick.i,pick.o);
   };
 }
 function renderHandAndCombo(){
@@ -14634,8 +14954,18 @@ const DungeonClimb=(()=>{
       // 複製寶石可能令零費護盾或回魔牌無限回手。無進度時交回合。
       if(c.back&&!c.dmg&&!c.sp&&!c.burn&&run.replayed.get(o)===B.turnNo)return;
       const colorBonus=jobBonus(o.id,c,cont,risk);
-      const follow=hand.some((v,j)=>j!==i&&!v.CURSE&&(v.wild||v.neg||v.c===next)&&
-        (chain>=3&&!v.wild&&!v.neg?Math.min(1,v.c):v.c)<=mana);
+      // Only score a second skill if the next card is already held and affordable.
+      let follow=false,planned=0;
+      for(let j=0;j<hand.length;j++){
+        const v=hand[j];
+        if(j===i||v.CURSE||(!v.wild&&!v.neg&&v.c!==next))continue;
+        const cost=chain>=3&&!v.wild&&!v.neg?Math.min(1,v.c):v.c;
+        if(cost>mana)continue;
+        follow=true;
+        if(!cont||risk>=S.hp||c.selfDmg||v.selfDmg||c.neg||v.neg||typeof JobCombo==='undefined')continue;
+        const future=JobCombo.previewPair?.(o.id,B.hand[j].id);
+        if(future?.skill)planned=Math.max(planned,8+future.after);
+      }
       const count=chain-1,step=Math.max(.2,Math.min(.45,Number(S.step)||.35));
       const mul=Math.min(3.25,1+Math.min(count,4)*step+Math.max(0,count-4)*step*.35)*
         B.nextMul*S.dmgMul*(1-(B.dmgPenalty||0))*(1+(B.followerPower||0));
@@ -14650,7 +14980,7 @@ const DungeonClimb=(()=>{
         const hit=predict(f);
         const lethal=hit>=f.hp+(f.shield||0);
         const save=Math.min(risk,c.block||0)+Math.min(S.maxhp-S.hp,c.heal||0);
-        const score=(cont?27:0)+(follow?18:0)+(interrupts?75:0)+colorBonus+
+        const score=(cont?27:0)+(follow?18:0)+(interrupts?75:0)+colorBonus+(lethal?0:planned)+
           Math.min(48,c.all?area:hit)+(lethal?45+danger(f):0)+(lethal&&alive.length===1?200:0)+
           save*(risk>=S.hp?8:S.hp<S.maxhp*.4?4:1.3)+(c.draw||0)*6+(c.manaGain&&B.mana<4?15:0)+
           (c.neg&&unlocks?17:0)-(c.selfDmg||0)*2+(c.drain&&S.hp<S.maxhp?10:0)-Math.min(9,f.hp*.045)+danger(f)*.3;
@@ -18562,6 +18892,7 @@ window.addEventListener('message',function start(event){
  lgPort=event.ports[0];
  addEventListener('click',()=>lgPort?.postMessage({kind:'firstTap'}),{capture:true,once:true});
  const {hero,questions,saved}=event.data;
+ document.documentElement.classList.toggle('townHost',!!hero?.avatarData);
  lgDeck=questions;
  lgPort.onmessage=({data})=>{
   if(data.kind==='guardReady'&&lgGuard?.zone===data.zone){
