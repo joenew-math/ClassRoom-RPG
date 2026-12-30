@@ -11816,7 +11816,10 @@ function deploySquad(m,animate){
     for(const line of lanes)line.forEach((f,row)=>{
       if(f.row!==row){f.row=row;rollIntent(f);}
     });
-    if(boss)boss.row=Math.max(...lanes.map(line=>line.length));
+    if(boss){
+      boss.row=Math.max(...lanes.map(line=>line.length));
+      if(boss.row>0){boss.open=0;boss.intent=0;boss.act='wait';}
+    }
     B.deepRaid=true;
     B.target=B.foes.indexOf(lanes[0][0]||lanes[1][0]||boss);
   }
@@ -11841,7 +11844,7 @@ function bossCutscene(f,done){
 
 function bossNpcBriefing(f,done,idx=0){
   const steps=[
-    {title:'穿過護衛，直擊魔王',html:'點選左或右前排鎖定路線。<b>穿陣長矛、穿雲石、職業五連</b>可沿該列打到魔王。護衛倒下由同列往前補。只有前兩排護衛會行動，魔王仍會蓄力。'},
+    {title:'穿過護衛，直擊魔王',html:'點選左或右前排鎖定路線。<b>穿陣長矛、穿雲石、職業五連</b>可沿該列打到魔王。護衛倒下由同列往前補。只有第一排能行動，魔王到最前排才會蓄力。'},
     {title:'五連打斷 BOSS 集氣',html:'用 <b>0 → 1 → 2 → 3 → 4</b> 等費用順序接滿五張可「破勢」，關閉蓄力眼並造成額外傷害。職業五連另看牌色，不一定同時破勢。'},
   ];
   const s=steps[Math.max(0,Math.min(steps.length-1,idx))];
@@ -11866,7 +11869,7 @@ function insertFoe(f,animate=true){
   f.row=reserve&&frontN&&!f.boss&&(support(f)||frontN>=FRONT_CAP)?1:0;
   if(!B.deepRaid&&reserve&&!support(f)){
     const ally=rowOf(0).find(support);
-    if(ally){ally.row=1;f.row=0;}
+    if(ally){ally.row=1;rollIntent(ally);f.row=0;}
   }
   f.intent=rollIntent(f);
   if(f.boss){ f.eyes=5+rand(4); f.open=0; }   // 5~8 顆眼睛（模擬調校）
@@ -11874,6 +11877,7 @@ function insertFoe(f,animate=true){
 }
 
 function rollIntent(f){
+  if(f.row>0){f.act='wait';f.intent=0;return 0;}
   const r=Math.random();
   const t=f.battleType||'';
   if((t==='ward'||t==='regen')&&r<.28){f.act='def';f.intent=Math.round((8+rand(8))*(t==='ward'?1.3:1));}
@@ -11990,7 +11994,7 @@ function advanceRows(previous){
     const row=next.get(f)??rows.indexOf(f.row);
     if(row===f.row)continue;
     moved=true;f.row=row;
-    if(row<=1&&!f.boss)rollIntent(f);
+    if(!f.boss)rollIntent(f);
     if(!row)promoted=true;
     const el=document.getElementById(f.uid);
     if(el){
@@ -12015,7 +12019,7 @@ function foeScale(n,idx){
 
 function bossBeamDamage(f){return Math.round(f.atk*2.2*enemyAttackScale());}
 function foePlan(f){
-  if(!f.boss&&f.row>1)return {label:'待命',detail:'第 '+(f.row+1)+' 排，推進到前兩排才會行動。'};
+  if(f.row>0)return {label:'待命',detail:'第 '+(f.row+1)+' 排，移到第一排才會'+(f.boss?'蓄力。':'行動。')};
   if(f.boss){
     const left=Math.max(1,(f.eyes||6)-(f.open||0)),power=bossBeamDamage(f);
     return {label:'剩'+left+'張',power,urgent:left===1,
@@ -12413,7 +12417,8 @@ function renderFoes(){
       toast('目標：'+f.n,900);
     };
     // Boss：環繞身旁的眼睛，依出牌數依序睜開
-    if(f.boss){
+    if(f.boss&&f.row>0)el.querySelector('.eyering')?.remove();
+    if(f.boss&&!f.row){
       let ring=el.querySelector('.eyering');
       if(!ring||ring.dataset.n!=String(f.eyes||6)){
         if(ring) ring.remove();
@@ -12447,7 +12452,7 @@ function renderFoes(){
       `<div class="fbar"><i style="width:${Math.max(0,f.hp/f.max*100)}%"></i>
         <div class="fnum">${f.hp}/${f.max}</div></div>
        <button type="button" class="finfo" aria-label="${hesc(f.n)}，${hesc(plan.detail)} 查看詳情">
-         <span class="fint ${f.act||'atk'}">${plan.label}</span>${f.boss?'<span class="beamPower">光束 '+plan.power+'</span>':''}
+         <span class="fint ${f.row?'wait':f.act||'atk'}">${plan.label}</span>${f.boss&&!f.row?'<span class="beamPower">光束 '+plan.power+'</span>':''}
          <span class="inspectLabel">${f.burn||f.shield?'<span class="infoWord">ⓘ 詳情 </span>':'ⓘ<span class="infoWord"> 詳情</span>'}${f.burn?'🔥':''}${f.shield?'盾'+f.shield:''}</span>
        </button>`;
     const chip=el.querySelector('.finfo');
@@ -12466,7 +12471,7 @@ function foeDetail(f){
       <div class="ml">下一步：<b>${hesc(foePlan(f).detail)}</b></div>
       ${f.burn?'<div class="ml">狀態：🔥 燃燒中（每回合扣血）</div>':''}
       ${f.frozen?'<div class="ml">狀態：❄ 凍結中（下一次敵方行動跳過）</div>':''}
-      ${f.boss?`<div class="ml">👁 蓄力之眼 <b>${f.open||0}/${f.eyes||6}</b> —— 每出一張牌就睜眼；<b>達 5 連會破勢、歸零集氣</b></div><div class="ml">🛡 BOSS 鎧甲：5 連前只承受 35% 傷害；5 連後破甲增傷</div>`:''}
+      ${f.boss?`<div class="ml">👁 蓄力之眼 <b>${f.open||0}/${f.eyes||6}</b>　到第一排後每出一張牌就睜眼，<b>達 5 連會破勢、歸零集氣</b></div><div class="ml">🛡 BOSS 鎧甲：5 連前只承受 35% 傷害；5 連後破甲增傷</div>`:''}
       ${f.abilityName?(()=>{const g=monsterSkillGroupMeta(monsterBattleSkillGroup(f.battleType));return `<div class="ml">${g.ic} <b style="color:${g.color}">${g.n}</b>｜<b>${hesc(f.abilityName)}</b><br>${hesc(MONSTER_BATTLE_DESC[f.battleType]||'會依物種特性改變戰鬥行動。')}</div>`;})():''}
       ${traitTxt?`<div class="ml">${traitTxt}</div>`:''}
       <div class="ml">站位：${f.row?'第 '+(f.row+1)+' 排（可用穿透攻擊）':'前排'}</div>
@@ -12758,7 +12763,7 @@ function _playCard(i){
   }
   // Boss 反制延後到 8 連以後，先讓學生有公平機會完成五連破勢。
   for(const f of B.foes){
-    if(f.dead||!f.boss)continue;
+    if(f.dead||!f.boss||f.row>0)continue;
     if(B.chain>=8 && (B.chain-8)%3===0 && B.hand.length>0){
       const idx=rand(B.hand.length);
       const lost=B.hand.splice(idx,1)[0];
@@ -12769,7 +12774,7 @@ function _playCard(i){
   }
   // Boss 蓄力：每張牌睜眼；每達 5、10、15…連先破勢，再判斷是否全開。
   for(const f of B.foes){
-    if(f.dead||!f.boss)continue;
+    if(f.dead||!f.boss||f.row>0)continue;
     f.open=(f.open||0)+1;
     if(B.chain>=5&&B.chain%5===0)bossBreakCharge(f);
     else if(f.open>=(f.eyes||6)){ f.open=0; setTimeout(()=>bossEyeBlast(f),Math.max(260,120)); }
@@ -12850,7 +12855,7 @@ function enemyPhase(i,done){
   if(i>=alive.length){done&&done();return;}
   B.busy=true;
   const f=alive[i];
-  if(!f.boss&&f.row>1){enemyPhase(i+1,done);return;}
+  if(f.row>0){enemyPhase(i+1,done);return;}
   if(f.frozen>0){
     f.frozen--;popDmg(f,0,false,'❄ 凍結');toast('❄️ '+f.n+' 被凍結，無法行動',1100);
     setTimeout(()=>enemyPhase(i+1,done),360);return;
@@ -13072,7 +13077,7 @@ function renderHandAndCombo(){
   const m=chainMul()*B.nextMul*S.dmgMul;
   $('multBig').innerHTML='×'+m.toFixed(2)+(B.nextMul>1?` <span class="nx">下張×${B.nextMul}</span>`:'');
   const ms=$('milestone2');
-  const boss=B.foes.find(f=>!f.dead&&f.boss);
+  const boss=B.foes.find(f=>!f.dead&&f.boss&&!f.row);
   const t=B.teacherFinal?'📚 五步推理 '+(B.teacherStep||0)+'/5　順序 0 → 1 → 2 → 3 → 4':boss&&B.chain<5?'👁 再接 '+(5-B.chain)+' 張可破除集氣':B.chain===5?'💥 五連破勢！':B.chain>=30?'★ 30 張 · 無限循環':B.chain>=20?'★ 20 張 · 神速':B.chain>=10?'★ 10 張 · 屠殺':'';
   ms.textContent=t;ms.classList.toggle('on',!!t);
   const sb=$('shieldBadge');
@@ -13262,7 +13267,7 @@ function bossBreakCharge(f){
 }
 
 function bossEyeBlast(f){
-  if(!B||B.over||f.dead||!B.foes.includes(f))return;
+  if(!B||B.over||f.dead||f.row>0||!B.foes.includes(f))return;
   const el=document.getElementById(f.uid);
   if(el){ el.classList.remove('blast'); void el.offsetWidth; el.classList.add('blast'); }
   const field=$('field');
@@ -15198,7 +15203,7 @@ const DungeonClimb=(()=>{
     const alive=B.foes.filter(f=>!f.dead),front=alive.filter(f=>!f.row);
     const targets=front.length?front:alive;
     const danger=f=>{
-      if(f.frozen||B.skipEnemy>0||!f.boss&&f.row>1)return 0;
+      if(f.frozen||B.skipEnemy>0||f.row>0)return 0;
       if(f.boss)return foePlan(f).urgent?bossBeamDamage(f):0;
       if(f.act!=='atk'||!f.intent)return 0;
       return Math.max(1,f.intent-Math.min(Math.max(0,Number(S.armor)||0),Math.floor(f.intent*.35)));
@@ -15215,7 +15220,7 @@ const DungeonClimb=(()=>{
       const mana=Math.min(manaStorageLimit(B),B.mana-previewManaCost(o)+(c.manaGain||0));
       // 空手時不要白付生命、詛咒或替敵人補盾。負費牌只在能解鎖別張牌時回魔。
       const unlocks=hand.some((v,j)=>j!==i&&!v.CURSE&&!legal(B.hand[j])&&v.c<=mana);
-      const interrupts=chain%5===0&&alive.some(f=>f.boss);
+      const interrupts=chain%5===0&&front.some(f=>f.boss);
       if(c.neg&&!c.dmg&&!unlocks&&!interrupts)return;
       if(c.selfDmg&&S.hp<=c.selfDmg)return;
       // 複製寶石可能令零費護盾或回魔牌無限回手。無進度時交回合。
