@@ -2773,14 +2773,20 @@ button.qopt.lg-sent{outline:3px solid #ffdb8b}#veilCard{overscroll-behavior:cont
 @media(max-width:440px){#veilCard:has(.lg-hero) button.go:is(#ok,#labOpen,#menuOpen){padding-inline:6px;font-size:13px}}
 
 .lab-actions{display:grid;grid-template-columns:1fr 1.45fr .88fr;align-items:stretch;gap:6px;margin:10px auto 4px;max-width:460px}
-/* Reserve the town's right-hand menu hit area only where it intersects the HUD. */
-@media(orientation:landscape) and (max-height:545px){
- .townHost #battle:not(.hide){grid-template-columns:minmax(0,1fr) clamp(310px,45vw,420px)}
- .townHost #battle #cmd{margin-right:27px}
+/* The host supplies physical insets because the game runs in a separate frame. */
+:root{--edge-top:0px;--edge-right:0px;--edge-bottom:0px;--edge-left:0px}
+html[data-insets] :is(#battle,#dungeon){
+ padding:var(--edge-top) var(--edge-right) var(--edge-bottom) var(--edge-left);
+ background:radial-gradient(ellipse at 45% 0%,#293254,#1c1834 55%,#161326);
 }
-@media(orientation:portrait) and (max-height:710px){
- .townHost #battle #cmd #cmdTop{margin-right:23px}
+html[data-insets] #veil{
+ padding-top:max(5px,var(--edge-top));padding-bottom:max(5px,var(--edge-bottom));
+ padding-left:max(5px,var(--edge-left));padding-right:max(5px,var(--edge-right));
 }
+html[data-insets] #veil #veilCard{
+ max-width:100%;max-height:calc(100% - 2px)!important;
+}
+html[data-insets] #toast{top:max(10px,var(--edge-top))}
 @media(max-width:640px),(max-height:545px){
  #battle #cmd #cmdTop{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:3px;align-items:center;padding:0 2px 3px;min-height:78px;flex-shrink:0}
  #battle #cmd #cmdTop :is(#hpBottle,#manaBottle){position:relative;inset:auto;transform:none;margin:0;align-self:center}
@@ -4227,14 +4233,22 @@ const JobArt=(()=>{
     if(active.size>=2)active.values().next().value();
     const canvas=document.createElement('canvas');
     const ctx=canvas.getContext('2d');if(!ctx)return;
-    const pal=palettes[job],side=Math.min(208,field.clientWidth,field.clientHeight-54);
+    const pal=palettes[job],side=Math.min(n===5?268:208,field.clientWidth,field.clientHeight-54);
     if(side<60)return;
     const x=target?target.offsetLeft+target.offsetWidth/2:field.clientWidth*.5;
     const y=target?target.offsetTop+target.offsetWidth*.47:field.clientHeight*.56;
+    const left=round(n===5?x-side/2:Math.max(0,Math.min(field.clientWidth-side,x-side/2)));
+    const top=round(n===5?y-side/2:Math.max(53,Math.min(field.clientHeight-side,y-side/2)));
+    const bounds=field.getBoundingClientRect(),scale=96/side;
+    const labels=n!==5?[]:[...field.querySelectorAll('.foe .inf,.foe .rowTag')].map(el=>{
+      const r=el.getBoundingClientRect();
+      return [(r.left-bounds.left-left-2)*scale-48,(r.top-bounds.top-top-3)*scale-48,(r.width+4)*scale,(r.height+6)*scale];
+    });
     canvas.width=canvas.height=96;
     canvas.className='jobArt';canvas.dataset.move=job+n;canvas.setAttribute('aria-hidden','true');
     canvas.style.cssText='position:absolute;pointer-events:none;image-rendering:pixelated;z-index:31;opacity:.8;'+
-      'width:'+side+'px;height:'+side+'px;left:'+round(Math.max(0,Math.min(field.clientWidth-side,x-side/2)))+'px;top:'+round(Math.max(53,Math.min(field.clientHeight-side,y-side/2)))+'px';
+      'width:'+side+'px;height:'+side+'px;left:'+left+'px;top:'+top+'px;'+
+      'clip-path:inset('+[53-top,left+side-field.clientWidth,top+side-field.clientHeight,-left].map(v=>Math.max(0,v)+'px').join(' ')+')';
     field.appendChild(canvas);
     ctx.translate(48,48);
     const px=(x,y,c=3,w=1,h=w)=>{ctx.fillStyle=typeof c==='string'?c:pal[c];ctx.fillRect(round(x),round(y),w,h)};
@@ -4261,10 +4275,93 @@ const JobArt=(()=>{
       shine(x,y,6*k);
     }
     const clamp=t=>Math.min(1,Math.max(0,t));
+    function ultimate(t){
+      const charge=clamp(t/.29),strike=clamp((t-.28)/.23),release=clamp((t-.49)/.51);
+      const rush=strike**2,burst=1-(1-release)**3;
+      const spin=tau*(.18*charge+.09*strike+.05*release);
+      // Gather from outside the silhouette, with a brief pause before impact.
+      if(t<.35)for(let j=0;j<15;j++){
+        const b=tau*j/15+spin,q=(charge+j/15)%1,l=45-25*q;
+        line(l*cos(b),l*sin(b),(l+5)*cos(b),(l+5)*sin(b),j%3?1:3);
+      }
+      if(job==='fighter'){
+        const radius=37-6*charge-14*rush+19*burst;
+        for(let j=0;j<5;j++){
+          const b=tau*j/5-1.57+(1-charge)*.65;
+          if(release<.45)blade(radius*cos(b),radius*sin(b),b+Math.PI,12,1);
+          const end=b+tau*2/5,l=30+9*burst,q=clamp(strike*3-j*.45);
+          if(q&&release<.73){
+            line(l*cos(b),l*sin(b),l*((1-q)*cos(b)+q*cos(end)),l*((1-q)*sin(b)+q*sin(end)),1,2);
+            line(l*cos(b),l*sin(b),l*((1-q)*cos(b)+q*cos(end)),l*((1-q)*sin(b)+q*sin(end)),3);
+            shine(l*cos(b),l*sin(b),3);
+          }
+        }
+      }else if(job==='mage'){
+        for(let j=0;j<8;j++){
+          const b=tau*j/8+spin,r=22+9*charge+8*burst;
+          arc(r,b,b+.65,2);arc(r-4,b,b+.48,1);
+          line(r*cos(b),r*sin(b),(r+4)*cos(b),(r+4)*sin(b),3);
+          if(j%2===0)shine(r*cos(b),r*sin(b),3);
+        }
+        if(strike&&release<.48)for(const s of [-1,1]){
+          for(let j=0;j<8*strike;j++){
+            const x=k=>s*(14+((k*7+Math.floor(t*19))%11)+burst*8);
+            line(x(j),j*9-37,x(j+1),j*9-28,1,3);
+            line(x(j),j*9-37,x(j+1),j*9-28,3);
+          }
+        }
+      }else if(job==='ranger'){
+        for(const s of [-1,1]){
+          const b=s>0?0:Math.PI;
+          arc(34-9*charge+14*burst,b-.84,b+.84,2);
+          for(let j=0;j<6;j++){
+            const q=clamp((t-.14-j*.068)*3.1),x=s*(18+j%3*6+10*(1-q)),y=-43+q*64;
+            if(q>0&&q<1){blade(x,y,1.57+.16*s,15,1);px(x+s*4,y-19,2,2)}
+            if(q===1&&release<.8)shine(x,21-j%3*5,3);
+          }
+        }
+      }else if(job==='rogue'){
+        for(const s of [-1,1]){
+          const b=(s>0?0:Math.PI)+spin+strike*2.2;
+          for(let j=0;j<5;j++)arc(34-j+6*burst,b+j*.19,b+2.25-j*.17,j===0?3:j<3?2:1);
+          const q=clamp((t-(s>0?.27:.36))*4);
+          if(q&&release<.48){
+            const l=35-70*q;
+            blade(l*s,l*.82,s>0?-2.45:-.69,26,1);
+            line(33*s,27,l*s,l*.82,2);
+          }
+        }
+      }else if(job==='druid'){
+        for(const s of [-1,1]){
+          const x=s*(31-10*charge+12*burst),y=-27+10*rush;
+          // Bear ears, brow and glowing eyes above the target.
+          line(x,y,x-s*5,y-9,1,3);line(x-s*5,y-9,x-s*12,y-4,2,2);
+          line(x-s*12,y-4,0,y-6,1,2);line(x-s*7,y,6*s,y+3,3,2);
+          for(let j=0;j<3;j++){
+            const q=clamp(strike*1.5-.22*j),u=s*(17+j*6+8*burst);
+            if(q&&release<.72){
+              line(u+6*s,-20,u,48*q-20,1,3);line(u+6*s,-20,u,48*q-20,3);
+              px(u,48*q-20,2,3);
+            }
+          }
+        }
+      }
+      if(release>0)for(let j=0;j<20;j++){
+        const b=tau*j/20,l=15+burst*(j%2?25:30);
+        arc(l,b,b+.2,j%2?1:2,.88);
+        if(j%4===0)shine(l*cos(b),l*sin(b)*.88,Math.ceil(4*(1-release)));
+        else px(l*cos(b),l*sin(b)+release*6,3,2);
+      }
+      // Keep the sprite readable even through crossing blades.
+      ctx.save();ctx.globalCompositeOperation='destination-out';
+      ctx.fillStyle='rgba(0,0,0,.76)';ctx.beginPath();ctx.arc(0,0,14,0,tau);ctx.fill();ctx.restore();
+      for(const box of labels)ctx.clearRect(...box);
+    }
     function draw(t){
       const u=clamp(t*1.65),rise=1-(1-u)**3,r=9+21*rise,a=t*tau;
       ctx.clearRect(-48,-48,96,96);
       canvas.style.opacity=.8*Math.min(1,t*10,(1-t)*3.6);
+      if(n===5)return ultimate(t);
       switch(job+n){
         case 'fighter3':
           for(let j=0;j<3;j++){
@@ -4276,12 +4373,6 @@ const JobArt=(()=>{
           shield(0,12-12*rise,rise);
           for(const s of [-1,1])blade(s*(34-33*u),19-23*u,s>0?-2.55:-.59,20,1);
           break;
-        case 'fighter5':
-          for(let j=0;j<5;j++){
-            const b=j*tau/5-1.57,q=clamp(1.9*t-.12*j);
-            blade((34-35*q)*cos(b),(34-35*q)*sin(b),b+Math.PI,13,1);
-            if(t>.4)line(r*cos(b),r*sin(b),r*cos(b+2*tau/5),r*sin(b+2*tau/5),2);
-          }break;
         case 'mage3':
           for(let j=0;j<3;j++){const b=a+j*tau/3;arc(r,b,b+1.4,1,.57);shine(r*cos(b),r*sin(b)*.57,4)}
           for(let j=0;j<7;j++)px(sin(j*7)*12,22-(j*9+t*54)%51,2,2);
@@ -4295,26 +4386,12 @@ const JobArt=(()=>{
             }
             shine(cx,0,5);
           }break;
-        case 'mage5':
-          arc(r,0,tau,2);arc(r-4,0,tau,1);
-          for(let j=0;j<8;j++){const b=j*tau/8+a*.4;shine(r*cos(b),r*sin(b),3)}
-          for(let j=0;j<7*u;j++){
-            const x=i=>i%2?7:-6;
-            line(x(j),j*11-37,x(j+1),j*11-26,1,4);
-            line(x(j),j*11-37,x(j+1),j*11-26,3,2);
-          }break;
         case 'ranger3':
           for(let j=0;j<3;j++){const q=clamp(t*2.2-j*.32);blade(68*q-38,21-41*q+j*5,-.54,19,1)}
           break;
         case 'ranger4':
           for(let j=0;j<4;j++){const b=j*tau/4;arc(34-19*rise,b+.18,b+1.4,2);line(8*cos(b),8*sin(b),24*cos(b),24*sin(b),3)}
           shine(0,0,4);break;
-        case 'ranger5':
-          for(let j=0;j<9;j++){
-            const q=clamp(t*2.3-(j*5%9)*.125);
-            if(q>0&&q<1)blade(44-j*7-16*q,-44+76*q,1.78,18,1);
-            if(q===1)shine(28-j*7,28-(j%3)*4,2);
-          }break;
         case 'rogue3':
           for(const s of [-1,1])blade(s*(57*u-30),28-56*u,s===1?-.79:-2.35,32,1);
           break;
@@ -4324,9 +4401,6 @@ const JobArt=(()=>{
             line(x-13,y+6,x+6,y-8,j===0?3:1,2);px(x-4,y-9,2,6,3);
             line(x-5,y+2,x-12,y+10,1,3);line(x-5,y+2,x+3,y+10,2,2);
           }break;
-        case 'rogue5':
-          for(const s of [-1,1]){const b=a*.69+(s===1?0:Math.PI);for(let j=0;j<5;j++)arc(r-j,b+j*.24,b+2.45-j*.18,j===0?3:j<3?2:1)}
-          if(t>.35)blade(0,65*t-32,1.57,29,1);break;
         case 'druid3':
           shield(0,0,rise);
           for(let j=0;j<10;j++){const b=j*tau/10;line(15*cos(b),15*sin(b),r*cos(b),r*sin(b),1,2);px(r*cos(b),r*sin(b),2,2)}
@@ -4338,15 +4412,6 @@ const JobArt=(()=>{
           }
           for(let j=0;j<4;j++)shine((j%2?1:-1)*7,22-(j*14+t*36)%48,3);
           break;
-        case 'druid5':
-          for(let j=0;j<4;j++){
-            const q=clamp(2.3*t-.2*j),x=j*9-23;
-            line(x+15,-29,x+15-22*q,55*q-29,1,4);
-            line(x+15,-29,x+15-22*q,55*q-29,3,2);
-            if(t>.46)px(j*8-14,-15+Math.abs(j-1.5)*4,2,5,7);
-          }
-          if(t>.46)for(let j=-10;j<=10;j++)px(j,Math.abs(j)*.6,2,1,10);
-          break;
       }
       if(t>.42)for(let j=0;j<n*2;j++){
         const b=tau*j/(n*2),l=(t-.42)*65;
@@ -4354,13 +4419,13 @@ const JobArt=(()=>{
       }
     }
     let frame,last=-1;
-    const start=performance.now(),duration=420+n*65;
+    const start=performance.now(),duration=n===5?1060:420+n*65,steps=n===5?36:20;
     function end(){cancelAnimationFrame(frame);canvas.remove();active.delete(end)}
     function tick(now){
       const t=(now-start)/duration;
       if(t>=1||B!==owner||B.over||reduce.matches||!canvas.isConnected||$('battle').classList.contains('hide'))return end();
-      const step=Math.floor(t*20);
-      if(last!==step){draw(step/20);last=step;}
+      const step=Math.floor(Math.max(0,t)*steps);
+      if(last!==step){draw(step/steps);last=step;}
       frame=requestAnimationFrame(tick);
     }
     active.add(end);frame=requestAnimationFrame(tick);
@@ -4538,7 +4603,8 @@ const JobCombo=(()=>{
       '<div class="locatePicks">'+(picks?'<p>點選定位手牌，不會出牌</p>'+picks:'<p>'+(state.used.length===3?'本回合已完成三招':'目前沒有可接招的手牌')+'</p>')+'</div>'+
       '<button id="ok" class="go">繼續戰鬥</button>'+legend()+table(state)+
       '<div class="mode-info">'+m.name+(m.reward?'　'+m.rule+' · '+m.reward.effect+(state.bonus?' ✓':''):'')+'</div>'+
-      rules+'</div>',null,el=>{
+        rules+(typeof lgPort!=='undefined'&&lgPort?'<button id="battleDisplay">畫面設定</button>':'')+'</div>',null,el=>{
+          if(el.closest('#battleDisplay')){lgPort.postMessage({kind:'displaySetup'});return false;}
         const pick=el.closest('[data-locate]');
         if(!pick)return el.id==='ok';
         const index=Number(pick.dataset.locate);
@@ -12038,6 +12104,33 @@ function drawFieldBg(){
   mist.addColorStop(0,'#7876a663');mist.addColorStop(.55,'#4b487535');mist.addColorStop(1,'#31315c00');
   g.fillStyle=mist;g.fillRect(0,0,W,H);
   g.restore();
+  // The scenery extends under the notch, without moving combat hit targets.
+  const edge=document.documentElement.dataset.insets?.split(',').map(Number);
+  let backdrop=$('battleScenery');
+  if(!edge?.some(Boolean)||!W||!H){
+    backdrop?.remove();c.style.visibility='';return;
+  }
+  if(!backdrop){
+    backdrop=document.createElement('canvas');backdrop.id='battleScenery';
+    backdrop.setAttribute('aria-hidden','true');
+    backdrop.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;image-rendering:pixelated';
+    $('battle').prepend(backdrop);
+  }
+  const battle=$('battle');
+  backdrop.width=battle.clientWidth;backdrop.height=battle.clientHeight;
+  const bg=backdrop.getContext('2d');
+  bg.imageSmoothingEnabled=false;
+  const landscape=f.clientWidth<battle.clientWidth-edge[1]-edge[3]-20;
+  const w=landscape?f.offsetLeft+W:battle.clientWidth,h=landscape?battle.clientHeight:f.offsetTop+H;
+  bg.drawImage(c,0,0,w,h);
+  // Reflect a dimmed continuation behind the command panel.
+  bg.globalAlpha=.42;
+  if(landscape){
+    bg.translate(battle.clientWidth,0);bg.scale(-1,1);bg.drawImage(c,0,0,battle.clientWidth-w,h);
+  }else{
+    bg.translate(0,battle.clientHeight);bg.scale(1,-1);bg.drawImage(c,0,0,w,battle.clientHeight-h);
+  }
+  c.style.visibility='hidden';
 }
 
 function startReinforceClock(){ renderReinf(); }
@@ -14879,7 +14972,10 @@ const DungeonClimb=(()=>{
     for(const m of mobs){
       if(!m.alive||m===goal||!seen[m.y]?.[m.x])continue;
       risk.set(id(m.x,m.y),S.hp<S.maxhp*.4?10:4);
-      for(const [x,y] of coneTiles(m))if(!risk.has(id(x,y)))risk.set(id(x,y),1);
+      for(const [x,y] of coneTiles(m)){
+        const pos=id(x,y);
+        risk.set(pos,(risk.get(pos)||0)+(S.hp<S.maxhp*.4?4:1));
+      }
     }
     const paths=[{x:P.x,y:P.y,first:-1,cost:0}];
     dist.set(id(P.x,P.y),0);
@@ -14936,7 +15032,12 @@ const DungeonClimb=(()=>{
   function choose(){
     const alive=B.foes.filter(f=>!f.dead),front=alive.filter(f=>!f.row);
     const targets=front.length?front:alive;
-    const danger=f=>f.frozen?0:f.boss?(foePlan(f).urgent?bossBeamDamage(f):0):f.act==='atk'?Number(f.intent)||0:0;
+    const danger=f=>{
+      if(f.frozen||B.skipEnemy>0)return 0;
+      if(f.boss)return foePlan(f).urgent?bossBeamDamage(f):0;
+      if(f.act!=='atk'||!f.intent)return 0;
+      return Math.max(1,f.intent-Math.min(Math.max(0,Number(S.armor)||0),Math.floor(f.intent*.35)));
+    };
     const risk=Math.max(0,alive.reduce((n,f)=>n+danger(f),0)-B.block);
     const hand=B.hand.map(effCard);
     let best=null;
@@ -14954,6 +15055,10 @@ const DungeonClimb=(()=>{
       // 複製寶石可能令零費護盾或回魔牌無限回手。無進度時交回合。
       if(c.back&&!c.dmg&&!c.sp&&!c.burn&&run.replayed.get(o)===B.turnNo)return;
       const colorBonus=jobBonus(o.id,c,cont,risk);
+      const combo=typeof JobCombo==='undefined'?null:JobCombo.preview(o.id);
+      const extra=k=>(combo?.skill?.[k]||0)+(combo?.bonus?.[k]||0);
+      const guard=Math.round((c.block||0)*Math.min(1.35,1+(chain-1)*.05))+extra('guard');
+      const heal=Math.min(S.maxhp-S.hp,(c.heal||0)+extra('heal'));
       // Only score a second skill if the next card is already held and affordable.
       let follow=false,planned=0;
       for(let j=0;j<hand.length;j++){
@@ -14977,10 +15082,15 @@ const DungeonClimb=(()=>{
       };
       const area=c.all?alive.reduce((n,f)=>n+Math.min(f.hp+(f.shield||0),predict(f)),0):0;
       for(const f of targets){
-        const hit=predict(f);
+        const hit=predict(f)+(f.boss&&chain<5&&extra('hit')?Math.max(1,Math.round(extra('hit')*.35)):extra('hit'));
         const lethal=hit>=f.hp+(f.shield||0);
-        const save=Math.min(risk,c.block||0)+Math.min(S.maxhp-S.hp,c.heal||0);
-        const score=(cont?27:0)+(follow?18:0)+(interrupts?75:0)+colorBonus+(lethal?0:planned)+
+        const save=Math.min(risk,guard)+heal;
+        // Re-evaluate after every play. Count each stopped attack only once.
+        const prevented=alive.reduce((n,v)=>n+((v===f?lethal:c.all&&predict(v)>=v.hp+(v.shield||0))||
+          (interrupts&&v.boss)?danger(v):0),0);
+        const remaining=S.hp+heal-(c.selfDmg||0)-Math.max(0,risk-guard-prevented);
+        const safety=remaining<=0?-500+Math.max(-100,remaining)*5:0;
+        const score=safety+(cont?27:0)+(follow?18:0)+(interrupts?75:0)+colorBonus+(lethal?0:planned)+
           Math.min(48,c.all?area:hit)+(lethal?45+danger(f):0)+(lethal&&alive.length===1?200:0)+
           save*(risk>=S.hp?8:S.hp<S.maxhp*.4?4:1.3)+(c.draw||0)*6+(c.manaGain&&B.mana<4?15:0)+
           (c.neg&&unlocks?17:0)-(c.selfDmg||0)*2+(c.drain&&S.hp<S.maxhp?10:0)-Math.min(9,f.hp*.045)+danger(f)*.3;
@@ -18895,6 +19005,15 @@ window.addEventListener('message',function start(event){
  document.documentElement.classList.toggle('townHost',!!hero?.avatarData);
  lgDeck=questions;
  lgPort.onmessage=({data})=>{
+  if(data.kind==='viewport'&&Array.isArray(data.insets)){
+   const root=document.documentElement;
+   const values=data.insets.map(v=>Math.max(0,Math.min(120,Number(v)||0)));
+   if(values.length!==4||root.dataset.insets===values.join(','))return;
+   root.dataset.insets=values.join(',');
+   ['top','right','bottom','left'].forEach((k,i)=>root.style.setProperty('--edge-'+k,values[i]+'px'));
+   requestAnimationFrame(()=>{if(B&&!B.over&&!$('battle').classList.contains('hide')){drawFieldBg();layoutFoes()}});
+   return;
+  }
   if(data.kind==='guardReady'&&lgGuard?.zone===data.zone){
    Object.assign(lgGuard,{pending:false,error:data.error,question:data.question});
    if(lgOpenGuard){const open=lgOpenGuard;lgOpenGuard=null;open();}

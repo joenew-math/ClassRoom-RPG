@@ -14,13 +14,11 @@ small{font-size:14px;color:#c7c1e8}
 button{border:1px solid #fbdfa1;background:#ffd78c;color:#392546;min-height:46px;border-radius:10px;box-shadow:0 4px #a36f40;font:800 17px system-ui;margin:12px 0;width:100%}
 iframe{width:100%;height:100%;min-width:0;min-height:0;border:0;display:block}
 #stage.playing{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#111020;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#stage.playing iframe{flex:1}
+#stage.playing iframe{position:absolute;inset:0;max-width:none;max-height:none}
+html:has(#stage.playing),body:has(#stage.playing){background:#15132a;overflow:hidden;overscroll-behavior:none}
 #settings{color:#ffeab8;background:#211d37;border:1px solid #947953;border-radius:14px;padding:16px;width:min(80vw,300px);max-height:88dvh}
 #settings::backdrop{background:#080518bb}
 #settings button{margin:6px 0;min-height:38px}
-@media(orientation:portrait){
- #stage.playing.landscape{inset:0 auto auto 100%;transform:rotate(90deg);transform-origin:0 0;width:100dvh;height:100vw;padding:env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top)}
-}
 </style></head>
 <body><main id="stage">
 <section><small>◆　獨立試玩　◆</small><h1>地城連擊</h1>
@@ -31,7 +29,6 @@ iframe{width:100%;height:100%;min-width:0;min-height:0;border:0;display:block}
 </main>
 <dialog id="settings" aria-label="畫面設定"><b>畫面設定</b>
  <button id="screenSize" type="button">全螢幕</button>
- <button id="direction" type="button">操作方向 · 自動</button>
  <button id="done" type="button">返回遊戲</button>
 </dialog>
 
@@ -45,10 +42,6 @@ sizeButton.onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen({navigationUI:'hide'});}
  catch{sizeButton.textContent='已填滿瀏覽器畫面'}
 };
-document.getElementById('direction').onclick=e=>{
- const wide=stage.classList.toggle('landscape');
- e.currentTarget.textContent='操作方向 · '+(wide?'固定橫向':'自動');
-};
 document.getElementById('done').onclick=()=>settings.close();
 const prefix='dungeon:standalone:v1:';
 const keys=['mathDungeonChar','mathDungeonHealthV1:player','mathDungeonVisualQuality'];
@@ -57,6 +50,17 @@ frame.title='地城連擊';
 frame.sandbox='allow-scripts';
 frame.referrerPolicy='no-referrer';
 let pending=false,channel;
+function fitStage(){
+ if(!pending)return;
+ const vv=window.visualViewport;
+ if(vv&&vv.scale>1.01)return;
+ stage.style.width=Math.ceil(vv?.width||innerWidth)+'px';
+ stage.style.height=Math.ceil(vv?.height||innerHeight)+'px';
+ const css=getComputedStyle(stage);
+ channel?.postMessage({kind:'viewport',insets:[css.paddingTop,css.paddingRight,css.paddingBottom,css.paddingLeft].map(x=>parseFloat(x)||0)});
+}
+window.visualViewport?.addEventListener('resize',fitStage);
+window.addEventListener('resize',fitStage);
 const note=document.getElementById('note'),enter=document.getElementById('enter');
 try{
  if(localStorage.getItem(prefix+'notice')==='1'){note.hidden=true;enter.textContent='進入地城';}
@@ -67,6 +71,7 @@ function begin(){
  try{localStorage.setItem(prefix+'notice','1')}catch{}
  stage.classList.add('playing');
  stage.replaceChildren(frame);
+ fitStage();
  frame.src='./game.html';
  if(matchMedia('(pointer:coarse)').matches&&document.fullscreenEnabled&&!document.fullscreenElement){
   document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
@@ -77,6 +82,7 @@ window.addEventListener('message',event=>{
  if(channel||event.source!==frame.contentWindow||event.origin!=='null'||event.data?.kind!=='lg-dungeon-ready')return;
  const pair=new MessageChannel(),saved={};
  channel=pair.port1;
+ fitStage();
  try{for(const key of keys){const value=localStorage.getItem(prefix+key);if(value)saved[key]=value}}catch{}
  channel.onmessage=({data:m})=>{
   if(m?.kind==='displaySetup'&&!settings.open){sizeLabel();settings.showModal();}
