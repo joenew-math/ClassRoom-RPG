@@ -2589,6 +2589,7 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 .gem-hole{position:absolute;top:1px;right:1px;width:16px;height:16px;border-radius:50%;border:2px solid #dfc590;background:#120f24;box-shadow:inset 1px 2px 3px #000,0 1px 2px #150c25;display:grid;place-items:center;z-index:4;pointer-events:none}
 .gem-hole b{width:9px;height:9px;transform:rotate(45deg);background:linear-gradient(135deg,white,var(--stone) 43%,#36234b);box-shadow:0 0 6px var(--stone)}
 .gem-trace{position:absolute;left:0;top:0;width:11px;height:11px;border:2px solid white;background:currentColor;box-shadow:0 0 12px 5px currentColor;z-index:39;pointer-events:none;border-radius:50%}
+.gem-trace.lance-trace{margin:-10px 0 0 -5px;height:20px;border-radius:0;clip-path:polygon(50% 0,100% 70%,65% 55%,50% 100%,35% 55%,0 70%);opacity:.85}
 #veilCard .dtIcon{position:relative}
 #battle #cmd #hand .card[data-boost] .runeArt:after{content:'↑';color:#ffe55e;transform:none;background:none;box-shadow:none;top:2px;right:12px;font-size:14px}
 #veilCard:has(#openForge){overflow:auto;max-height:94dvh}
@@ -2649,6 +2650,13 @@ body:has(#battle:not(.hide)):has(#veil.hide) #toast{visibility:hidden}
 #field .foe.back .fnum{top:-10px}
 #field .foe.back .finfo{display:flex;align-items:center;justify-content:center;gap:3px;min-height:22px}
 #field .foe.back .infoWord{display:none}
+#field .foe.reserveRank .inf{display:none}
+#field .foe.raidRank.back .monsterSprite{filter:brightness(var(--rankLight)) saturate(.86) blur(var(--rankBlur)) drop-shadow(0 4px 2px #0c0a22)!important}
+#field .foe.raidRank.back .rowTag{display:none}
+#field .foe.raidRank.reserveRank .inf{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #field .foe.raidRank{transition:left .32s ease-out,top .32s ease-out,width .32s ease-out}
+}
 #field .foe.back .finfo span{font-size:10px}
 #field .foe:not(.airborne):not(.wallwalker)::before{content:"";position:absolute;top:calc(100% - 5px);left:7%;width:86%;height:10px;background:radial-gradient(ellipse,#060413dd,transparent 69%);pointer-events:none}
 #field .foe.front::before{top:calc(var(--feet) - 8px)!important;height:15px}
@@ -3145,13 +3153,14 @@ dungeonStartBootProgress();
    但可無視序列接續連擊，稀有以上每次出牌最多回復一點法力。 */
 const CARDS={
   // ── 費用 0 ──
-  knife:{n:'2B 鉛筆飛鏢',c:0,dmg:4,t:'鉛筆飛射，<b>4</b> 傷害',evo:'edge',gem:'bracer',r:'C'},
-  poe:{n:'墨水波紋',c:0,dmg:2,all:1,t:'墨水擴散，全體 <b>2</b> 傷害',r:'C'},
-  pebble:{n:'橡皮擦盾',c:0,block:5,t:'橡皮屑屏障，獲得 <b>5</b> 護盾',r:'C'},
+  knife:{n:'2B 鉛筆飛鏢',c:0,dmg:4,t:'鉛筆飛射，<b>4</b> 傷害<br>起手盾 +2',evo:'edge',gem:'bracer',r:'R',opener:1},
+  lance:{n:'穿陣長矛',c:2,dmg:13,r:'R',pierce:1,t:'直刺 <b>13</b>，每排再穿 1 名，首排後方 65%，逐排遞減'},
+  poe:{n:'墨水波紋',c:0,dmg:2,all:1,t:'墨水擴散，全體 <b>2</b> 傷害<br>起手盾 +2',r:'R',opener:1},
+  pebble:{n:'橡皮擦盾',c:0,block:5,t:'橡皮屑屏障，獲得 <b>5</b> 護盾<br>起手盾 +2',r:'R',opener:1},
   coin:{n:'補償法力',c:0,wild:1,manaGain:1,TEMP:1,r:'R',
     t:'<em>接續不變</em>，回復 <b>1</b> 點法力<br>後手專屬 · 用完消失'},
   curse:{n:'墨漬廢紙',r:'C',c:1,t:'<em>無任何效果</em>　打出後從牌堆消失',CURSE:1},
-  dagger:{n:'雙頭麥克筆',c:0,dmg:3,t:'筆尖快攻 <b>3</b>',r:'C'},
+  dagger:{n:'雙頭麥克筆',c:0,dmg:3,t:'筆尖快攻 <b>3</b><br>起手盾 +2',r:'R',opener:1},
   // ── 通用卡（有費用；無視序列也能接續連擊）──
   blank:{n:'活頁筆記',c:2,wild:1,t:'<em>通用接續</em>　消耗 2，<b>回魔 +1</b>',r:'R',manaGain:1},
   clock:{n:'考試計時器',c:2,wild:1,draw:1,t:'<em>通用接續</em>，抽 1，<b>回魔 +1</b>',r:'R',manaGain:1},
@@ -3252,7 +3261,7 @@ const RARITY={
 
 const GEMS={
   orbit:{n:'星環石',ic:'◎',col:'#6fffdc',d:'環繞目標，同排其餘敵人各受 40% 傷害'},
-  pierce:{n:'穿雲石',ic:'➹',col:'#8fd5ff',d:'穿透主目標 50% 護盾，並貫穿後排一名敵人，造成 65% 傷害'},
+  pierce:{n:'穿雲石',ic:'➹',col:'#8fd5ff',d:'每排穿透 1 名，每擊至少一半傷害穿盾。後排從 65% 逐排遞減，長矛鑲嵌後從 85% 起算'},
   bounce:{n:'折光石',ic:'⟡',col:'#fc95fa',d:'彈射至另外兩名敵人，依序造成 60%、35% 傷害'},
   spinach:{n:'強化鉛芯',ic:'✏️',col:'#8fd455',d:'該卡傷害 +40%'},
   candel:{n:'萬向圓規',ic:'📐',col:'#ecc24e',d:'該卡改為<b>全體攻擊</b>'},
@@ -3648,7 +3657,8 @@ const SQUADS={
   // 樓層守衛：頭目與護衛都隨區域更換
   bossGuard:{icon:'boss',n:'守衛親衛隊',speed:2,delta:1,trait:null,
     roster:()=>{const zi=S.zone||0;
-      return [ZONE_BOSS[zi]||'boss'].concat(ZONE_ESC[zi]||['skel','skel']);}},
+      const escort=ZONE_ESC[zi]||['skel','skel'];
+      return [ZONE_BOSS[zi]||'boss',...Array.from({length:2*Math.min(5,2+zi)},(_,i)=>escort[i%escort.length])];}},
 };
 
 const MONSTER_BATTLE_DESC={
@@ -3904,7 +3914,7 @@ const ZONES=[
  {k:'z1',n:'符文地窖',floors:12,vol:1,col:'#8fe86a',ic:'🕯',
   d:'第一冊：正負數、指數律、因數倍數與分數運算。',
   acts:['正負石窟','因數菌林','分數雲台','整數星庭'],
-  cards:['knife','dagger','pebble','wand','garlic','guard','whip','imelda','blank'],
+  cards:['knife','dagger','pebble','wand','garlic','guard','whip','imelda','blank','lance'],
   gems:['spinach','armor','orbit','pierce','bounce'],
   npcs:['course1','guide','sage'], murals:['m1'],
   squads:['mushPack','batSwarm']},
@@ -4034,45 +4044,45 @@ function potionScreen(fromBattle){
 const JOBS={
  ext:{n:'外部角色',ic:'🧬',col:'#bfe8ff',vol:'匯入',
    d:'由外部 RPG 系統匯入的角色。',
-   deck:['knife','dagger','wand','garlic','whip','imelda','axe','bible','blank','clock'],
+   deck:['knife','guard','wand','garlic','whip','imelda','axe','bible','blank','clock'],
    pas:'依匯入的能力而定',sup:'依匯入的能力而定'},
  geo:{n:'幾何劍士',ic:'🔺',col:'#ff9a5a',vol:'圖形與幾何',
    d:'高傷近戰。越打越猛，適合長回合。',
-   deck:['knife','dagger','wand','garlic','whip','imelda','axe','bible','blank','clock'],
+   deck:['knife','guard','wand','garlic','whip','imelda','axe','bible','blank','clock'],
    pas:'畢氏共鳴：本回合第 3 張起，傷害 +25%',
    sup:'畢氏斬：對目標造成 (a²+b²)×6 傷害（a、b 為前兩張費用）'},
  alg:{n:'代數術士',ic:'✖',col:'#8fd0ff',vol:'代數與方程式',
    d:'通用卡專家。善用回魔延長連擊。',
-   deck:['knife','dagger','wand','antonio','whip','water','axe','cross','blank','clock'],
+   deck:['poe','guard','wand','antonio','whip','water','axe','cross','blank','clock'],
    pas:'移項自如：打出通用卡時額外抽 1 張',
    sup:'等量公理：維持目前序列，並抽 2 張'},
  stat:{n:'統計射手',ic:'📊',col:'#bfe8ff',vol:'統計與資料',
    d:'手牌多、選擇多。穩定輸出型。',
-   deck:['knife','poe','wand','garlic','imelda','whip','axe','bible','blank','clock'],
+   deck:['knife','guard','wand','garlic','imelda','whip','axe','bible','blank','clock'],
    pas:'樣本充足：每回合首次用稀有以上的牌達 3 連以上抽 1 張，連擊 ≥5 時傷害 +20%',
    sup:'資料蒐集：抽 3 張'},
  prob:{n:'機率盜賊',ic:'🎲',col:'#e26bd6',vol:'機率與統計',
    d:'高風險高回報。運氣好時法力用不完。',
-   deck:['knife','dagger','wand','antonio','whip','imelda','pasqua','cross','blank','clock'],
+   deck:['guard','dagger','wand','antonio','whip','imelda','pasqua','cross','blank','clock'],
    pas:'期望值：每張牌有 22% 機率<b>不消耗法力</b>',
    sup:'亂數風暴：全體 25 傷害'},
  num:{n:'數論僧侶',ic:'🔢',col:'#8fe86a',vol:'數與量',
    d:'質數信仰者。專打 2 費與 3 費。',
-   deck:['dagger','pebble','wand','guard','whip','water','axe','bible','blank','clock'],
+   deck:['focus','pebble','wand','guard','whip','water','axe','bible','blank','clock'],
    pas:'質數之力：費用為<b>質數</b>（2、3）的牌傷害 +50%',
    sup:'因數分解：本回合所有傷害 +50%'},
  bard:{n:'級數詩人',ic:'🎵',col:'#ffe38a',vol:'數列與級數',
    d:'越連越硬。靠護盾撐過援軍浪潮。',
-   deck:['knife','poe','wand','garlic','imelda','water','pasqua','bible','blank','clock'],
+   deck:['guard','poe','wand','garlic','imelda','water','pasqua','bible','blank','clock'],
    pas:'累加護盾：每次接續連擊 +2 護盾',
    sup:'調和級數：立即獲得 25 護盾'},
 };
 
-function jobDmgMul(c){
+function jobDmgMul(c,played=B.played,chain=B.chain){
   let m=1;
   const j=S.job;
-  if(j==='geo' && (B.played||0)>=3) m*=1.25;
-  if(j==='stat' && B.chain>=5) m*=1.2;
+  if(j==='geo' && (played||0)>=3) m*=1.25;
+  if(j==='stat' && chain>=5) m*=1.2;
   if(j==='num' && isPrime(c.c)) m*=1.5;
   if(B.supBoost) m*=1.5;
   return m;
@@ -4505,6 +4515,16 @@ const JobCombo=(()=>{
     }
     return 0;
   }
+  function fivePaths(){
+    const state=B?.jobCombo;
+    if(!enabled()||!state||state.used.includes(5))return [];
+    const path=book().paths[2],options=[];
+    for(let n=Math.min(4,state.recent.length);n>=0;n--){
+      const prefix=n?state.recent.slice(-n):'';
+      if(matches(prefix,path))options.push({remaining:path.slice(n),wild:prefix.includes('白')});
+    }
+    return options;
+  }
   function preview(id,state=B?.jobCombo){
     if(!enabled()||!state)return {before:0,after:0,skill:null,bonus:null};
     const mode=styles[state.style],before=length(state.recent,state.used);
@@ -4523,7 +4543,7 @@ const JobCombo=(()=>{
       used:start.skill?[...state.used,start.after]:state.used,
       bonus:state.bonus||!!start.bonus});
   }
-  function apply(move,hits){
+  function apply(move,hits,finisher){
     if(move.guard)gainPlayerBlock(move.guard,60);
     if(move.mana)grantCardMana(move.mana);
     if(move.draw)drawCards(move.draw);
@@ -4535,7 +4555,12 @@ const JobCombo=(()=>{
     const foe=targetFoe();
     if(!foe)return;
     // 追擊不吃乘算加成，沿用頭目破勢門檻、護盾、傷害記錄與擊倒佇列。
-    const amount=foe.boss&&B.chain<5?Math.max(1,Math.round(move.hit*.35)):move.hit;
+    const behind=finisher&&B.foes?Runes.lane(B.foes.filter(f=>!f.dead),foe):[];
+    for(const target of [foe,...behind])strike(target,target===foe?move.hit:Math.round(move.hit*.5),hits);
+    return foe.uid;
+  }
+  function strike(foe,hit,hits){
+    const amount=foe.boss&&B.chain<5?Math.max(1,Math.round(hit*.35)):hit;
     const blocked=Math.min(foe.shield||0,amount),dealt=Math.min(foe.hp,amount-blocked);
     foe.shield=(foe.shield||0)-blocked;foe.hp-=dealt;
     if(!foe.hp)foe.dead=true;
@@ -4543,7 +4568,6 @@ const JobCombo=(()=>{
     let h=hits.find(h=>h.uid===foe.uid);
     if(!h){h={uid:foe.uid,d:0,blocked:0,pre:'✦ '};hits.push(h);}
     h.d+=dealt;h.blocked+=blocked;h.broken ||= blocked>0&&!foe.shield;h.crit=true;
-    return foe.uid;
   }
   function play(id,hits){
     if(!enabled())return;
@@ -4555,7 +4579,7 @@ const JobCombo=(()=>{
     if(p.bonus){state.bonus=true;events.push(p.bonus);}
     if(!events.length)return;
     for(const move of events){
-      const uid=apply(move,hits);state.log.push(move.name);
+      const uid=apply(move,hits,move===p.skill&&p.after===5);state.log.push(move.name);
       if(move===p.skill&&typeof JobArt!=='undefined')JobArt.play(family(),p.after,uid);
     }
     if(typeof combatCaption==='function')combatCaption((p.skill?p.after+' 連 · ':'')+events.map(m=>m.name).join('＋'),2050,3);
@@ -4582,7 +4606,7 @@ const JobCombo=(()=>{
     }).join('')+'</div>';
   }
   const legend=()=>'<div class="skill-key">'+Object.values(roles).map(([c,l])=>'<span>'+dots(c)+l+'</span>').join('')+'</div>';
-  const rules='<p>各招依完整配色獨立發動，同回合每招限一次。白牌可補一色，費用另計。詛咒中斷牌色。回魔、抽牌限稀有以上，每張牌合計各限 1。</p>';
+  const rules='<p>五連貫穿每個後排各 1 名，追加一半追擊傷害。各招依完整配色獨立發動，同回合每招限一次。白牌可補一色，費用另計。詛咒中斷牌色。回魔、抽牌限稀有以上，每張牌合計各限 1。</p>';
   function guide(id){
     return '<details class="skill-fold"><summary>'+jobName()+'連招　·　此牌為'+color(id)+'色'+label(id)+'</summary>'+
       table(null)+rules+'</details>';
@@ -4655,7 +4679,7 @@ const JobCombo=(()=>{
       });
     $('veilCard').scrollTop=0;
   }
-  return {role,label,guide,reset,preview,previewPair,play,paint,select,styleName:()=>jobName()+'・'+styles[style].name};
+  return {role,color,fivePaths,label,guide,reset,preview,previewPair,play,paint,select,styleName:()=>jobName()+'・'+styles[style].name};
 })();
 
 </script>
@@ -4672,15 +4696,33 @@ const JobCombo=(()=>{
     return '<span class="gem-hole" title="'+(g?g.n+' · '+g.d:'空寶石孔')+'">'+(g?'<b style="--stone:'+g.col+'"></b>':'')+'</span>';
   }
   function plan(o,c,alive,primary){
-    const buff=eligible(o,c)?B.supportBuff||{}:{};
+    const result=preview(o,c,alive,primary);
     if(eligible(o,c))B.supportBuff={};
     if(c.buff){
       const [v,name]=boosts[c.buff];
       (B.supportBuff??={})[c.buff]=v;
       toast('本回合下張紅牌 · '+name+' +'+v+'%',1600);
     }
+    return result;
+  }
+  // Shared geometry, without consuming the pending buff or touching enemy state.
+  function lane(alive,primary){
+    const rows=new Map();
+    for(const foe of alive){
+      const row=foe.row||0;
+      if(!rows.has(row))rows.set(row,[]);
+      rows.get(row).push(foe);
+    }
+    const start=primary?.row||0,line=rows.get(start)||[];
+    const x=(line.indexOf(primary)+.5)/Math.max(1,line.length);
+    return [...rows].filter(([r])=>r>start).sort(([a],[b])=>a-b)
+      .map(([,group])=>primary?.lane!=null?group.find(f=>f.lane===primary.lane||f.boss):
+        group[Math.max(0,Math.floor(x*group.length))]).filter(Boolean);
+  }
+  function preview(o,c,alive,primary,pending=B.supportBuff){
+    const buff=eligible(o,c)?pending||{}:{};
     const gem=o.gem,others=alive.filter(f=>f!==primary);
-    const back=others.find(f=>f.row===1);
+    const through=gem==='pierce'||c.pierce?lane(alive,primary):[];
     const targets=new Map();
     for(const f of alive){
       const i=others.indexOf(f);
@@ -4688,20 +4730,35 @@ const JobCombo=(()=>{
       if(f!==primary){
         scale+=(buff.splash||0)/100;
         if(gem==='orbit'&&f.row===primary?.row)scale+=.4;
-        if(gem==='pierce'&&f===back)scale+=.65;
+        const depth=through.indexOf(f);
+        if(depth>=0)scale+=Math.max(.35,(c.pierce&&gem==='pierce'?.85:.65)-depth*.075);
         if(gem==='bounce'&&i<2)scale+=i===0?.6:.35;
       }
-      if(scale)targets.set(f,scale*(1+(buff.attack||0)/100));
+      if(scale)targets.set(f,scale*(1+(buff.attack||0)/100)*(f.row>0&&!through.includes(f)?.6:1));
     }
     return {targets,shots:(c.hits||1)*(1+(buff.shots||0)/100)};
   }
   function animate(item,field){
-    const g=item.o.gem;
+    const g=CARDS[item.o.id]?.pierce?'pierce':item.o.gem;
     if(!['orbit','pierce','bounce'].includes(g)||!item.point)return;
-    const pt=item.point,others=item.hits.filter(h=>h.point&&h.uid!==pt.uid).map(h=>h.point);
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const pt=item.point,secondary=item.hits.filter(h=>h.point&&h.uid!==pt.uid);
+    if(g==='pierce')secondary.sort((a,b)=>a.row-b.row);
+    const others=secondary.map(h=>h.point);
     const points=g==='orbit'?Array.from({length:17},(_,i)=>({x:pt.x+49*Math.cos(i*Math.PI/8),y:pt.y+27*Math.sin(i*Math.PI/8)})):
       [{x:25,y:field.clientHeight*.8},pt,...others];
     const el=document.createElement('span');el.className='gem-trace';
+    if(g==='pierce'){
+      el.classList.add('lance-trace');
+      points[0]={x:pt.x,y:Math.min(field.clientHeight-12,pt.y+62)};
+      for(let i=1;i<points.length;i++){
+        const p=points[i-1],q=points[i],dx=q.x-p.x,dy=q.y-p.y;
+        const streak=document.createElement('i');
+        streak.style.cssText='position:absolute;pointer-events:none;z-index:28;height:2px;background:#bff6ff;box-shadow:0 0 5px #42baff;transform-origin:0 50%;left:'+p.x+'px;top:'+p.y+'px;width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(dy,dx)+'rad)';
+        field.appendChild(streak);
+        streak.animate([{opacity:0},{opacity:.68,offset:.24},{opacity:0}],{duration:250,delay:500*(i-1)/(points.length-1),fill:'both'}).onfinish=()=>streak.remove();
+      }
+    }
     el.style.color=GEMS[g].col;field.appendChild(el);
     el.animate(points.map(p=>({transform:'translate('+p.x+'px,'+p.y+'px)'})),{duration:560,easing:'linear'}).onfinish=()=>el.remove();
   }
@@ -4718,7 +4775,16 @@ const JobCombo=(()=>{
     });
     $('veilCard').scrollTop=0;
   }
-  return {info,socket,plan,animate,forge};
+  function volley(raw,shots,hp,shield,pierce){
+    const before=hp,start=shield;
+    for(let h=0;h<shots&&hp>0;h++){
+      const d=Math.max(1,Math.round(raw*Math.min(1,shots-h)));
+      const absorbed=Math.min(shield,pierce?Math.floor(d/2):d);
+      shield-=absorbed;hp=Math.max(0,hp-d+absorbed);
+    }
+    return {hp,shield,dealt:before-hp,blocked:start-shield};
+  }
+  return {info,socket,plan,preview,volley,lane,animate,forge};
 })();
 
 </script>
@@ -4986,6 +5052,7 @@ let animQ=[], animRunning=false;
 function rarityOf(c){ return RARITY[(c&&c.r)||'C'] || RARITY.C; }
 function rarityAbilityText(c){
   if(!c)return '';
+  if(c.opener)return '起手盾：本回合第一張牌打出時獲得 2 護盾，不觸發精準文具';
   if(c.r==='R')return '精準文具：每回合首次使用，返還 1 法力並獲得 3 護盾';
   if(c.r==='L')return '靈感突破：每場戰鬥首次使用，返還 1 法力並抽 1 張';
   return '';
@@ -4993,7 +5060,7 @@ function rarityAbilityText(c){
 /* 每張卡的專屬圖示 —— 依卡牌本身的意象，而不是只看效果類型 */
 const CARD_ICON={
   // 文具攻擊：只更換可見意象，內部代號保留以相容舊存檔
-  knife:'✏️', dagger:'🖍️', edge:'✒️', wand:'🖊️', holy:'🖋️',
+  knife:'✏️', dagger:'🖍️', edge:'✒️', wand:'🖊️', holy:'🖋️', lance:'➹',
   whip:'📏', bloody:'📐', axe:'✂️', garlic:'🧭', water:'🖌️',
   poe:'💧', cross:'📐', heaven:'◉', bible:'📘', vespers:'📚',
   imelda:'📝', antonio:'📎', pasqua:'✂️', pebble:'▱', guard:'📋',
@@ -5036,7 +5103,7 @@ function queueCardAnim(o,targetUid,hits,chain){
     return el?{uid,x:el.offsetLeft+el.offsetWidth/2,y:el.offsetTop+Math.min(47,el.offsetWidth*.44)}:null;
   };
   animQ.push({o,targetUid,owner:B,point:locate(targetUid),
-    hits:(hits||[]).map(h=>({...h,point:locate(h.uid)})),chain:chain||1});
+    hits:(hits||[]).map(h=>({...h,row:B.foes.find(f=>f.uid===h.uid)?.row||0,point:locate(h.uid)})),chain:chain||1});
   renderAnimQ();
   runAnimQ();
 }
@@ -11721,10 +11788,11 @@ function startBattle(list,byPlayer,contact){
 function deploySquad(m,animate){
   if(m.guardian||m.elite)B.guardian=true;
   m.roster.forEach((kind,i)=>{
-    if(B.foes.filter(f=>!f.dead).length>=MAX_FOES)return;
+    if(B.foes.filter(f=>!f.dead).length>=(m.sq==='bossGuard'?11:MAX_FOES))return;
     const base=FOES[kind];
     const fr=[[1,4],[1,3],[2,5]][rand(3)];
-    const eliteMul=m.elite?1.35:1;
+    const escort=m.sq==='bossGuard'&&!base.boss;
+    const eliteMul=escort?Math.min(1,2/(m.roster.length-1)):m.elite?1.35:1;
     const floorVitality=1+Math.min(.90,Math.max(0,fl)*.075);
     const prologue=firstDungeonPrologueActive();
     const bh=prologue?Math.max(6,Math.round(base.hp*.22)):Math.max(8,Math.round(base.hp*DIFFS[diff].hp*eliteMul*floorVitality));
@@ -11734,6 +11802,24 @@ function deploySquad(m,animate){
       fresh:true,delay:i*110,uid:'f'+m.id+'_'+i,row:0,intent:0};
     insertFoe(f,animate);if(f.boss&&fl===zoneOf().floors-1)lgGuardStart(f);
   });
+  const living=B.foes.filter(f=>!f.dead);
+  const boss=living.find(f=>f.boss);
+  if(boss||B.deepRaid){
+    const guards=living.filter(f=>!f.boss);
+    const lanes=[[],[]];
+    for(const f of guards)if(f.lane!=null)lanes[f.lane].push(f);
+    for(const line of lanes)line.sort((a,b)=>a.row-b.row);
+    for(const f of guards.filter(f=>f.lane==null).sort((a,b)=>a.row-b.row)){
+      f.lane=lanes[0].length<=lanes[1].length?0:1;
+      lanes[f.lane].push(f);
+    }
+    for(const line of lanes)line.forEach((f,row)=>{
+      if(f.row!==row){f.row=row;rollIntent(f);}
+    });
+    if(boss)boss.row=Math.max(...lanes.map(line=>line.length));
+    B.deepRaid=true;
+    B.target=B.foes.indexOf(lanes[0][0]||lanes[1][0]||boss);
+  }
   if(animate)DungeonScore.sync();
 }
 
@@ -11755,8 +11841,8 @@ function bossCutscene(f,done){
 
 function bossNpcBriefing(f,done,idx=0){
   const steps=[
-    {title:'先觀察再行動',html:'手牌會從牌組<b>真正隨機抽 5 張</b>。先停一下、看清費用，再安排 <b>0 → 1 → 2 → 3 → 4</b>；通用卡可跨過缺少的費用並補回法力。'},
-    {title:'五連打斷 BOSS 集氣',html:'<b>連擊達 5</b> 會發動「破勢」，關閉已睜開的蓄力眼並造成額外傷害。若連擊中斷，先調整策略，不必急著責怪自己。'},
+    {title:'穿過護衛，直擊魔王',html:'點選左或右前排鎖定路線。<b>穿陣長矛、穿雲石、職業五連</b>可沿該列打到魔王。護衛倒下由同列往前補。只有前兩排護衛會行動，魔王仍會蓄力。'},
+    {title:'五連打斷 BOSS 集氣',html:'用 <b>0 → 1 → 2 → 3 → 4</b> 等費用順序接滿五張可「破勢」，關閉蓄力眼並造成額外傷害。職業五連另看牌色，不一定同時破勢。'},
   ];
   const s=steps[Math.max(0,Math.min(steps.length-1,idx))];
   overlay(`<div class="npcbox"><div class="nhead"><canvas class="nport" id="bossCoachPort"></canvas>
@@ -11778,7 +11864,7 @@ function insertFoe(f,animate=true){
   const support=x=>!x.boss&&['ward','regen','chorus','hex'].includes(x.battleType);
   const reserve=rowOf(1).length<MAX_FOES-FRONT_CAP;
   f.row=reserve&&frontN&&!f.boss&&(support(f)||frontN>=FRONT_CAP)?1:0;
-  if(reserve&&!support(f)){
+  if(!B.deepRaid&&reserve&&!support(f)){
     const ally=rowOf(0).find(support);
     if(ally){ally.row=1;f.row=0;}
   }
@@ -11889,10 +11975,23 @@ function companionAbilityFx(kind,index=0,triggerEffect=null,skillLabel=''){
   field.appendChild(root);setTimeout(()=>root.remove(),980);return true;
 }
 
-function advanceRows(){
-  if(rowOf(0).length||!rowOf(1).length)return false;
-  for(const f of rowOf(1)){
-    f.row=0;f.intent=rollIntent(f);
+function advanceRows(previous){
+  const living=B.foes.filter(f=>!f.dead);
+  const rows=[...new Set(living.map(f=>f.row))].sort((a,b)=>a-b);
+  if(!rows.length)return false;
+  const next=new Map(),old=previous||B.foes[B.target];
+  if(B.deepRaid){
+    const lanes=[0,1].map(lane=>living.filter(f=>f.lane===lane).sort((a,b)=>a.row-b.row));
+    for(const list of lanes)list.forEach((f,i)=>next.set(f,i));
+    for(const f of living)if(f.boss)next.set(f,Math.max(...lanes.map(list=>list.length)));
+  }
+  let moved=false,promoted=false;
+  for(const f of living){
+    const row=next.get(f)??rows.indexOf(f.row);
+    if(row===f.row)continue;
+    moved=true;f.row=row;
+    if(row<=1&&!f.boss)rollIntent(f);
+    if(!row)promoted=true;
     const el=document.getElementById(f.uid);
     if(el){
       el.classList.remove('advance','arrive');
@@ -11901,8 +12000,11 @@ function advanceRows(){
       el.classList.add('advance');
     }
   }
-  toast('後排前進！',1300);
-  return true;
+  if(promoted){
+    if(!old||old.dead||old.row>0)B.target=B.foes.indexOf(rowOf(0).find(f=>f.lane===old?.lane)||rowOf(0)[0]);
+    toast('後排前進！',1300);
+  }
+  return moved;
 }
 
 function foeScale(n,idx){
@@ -11913,6 +12015,7 @@ function foeScale(n,idx){
 
 function bossBeamDamage(f){return Math.round(f.atk*2.2*enemyAttackScale());}
 function foePlan(f){
+  if(!f.boss&&f.row>1)return {label:'待命',detail:'第 '+(f.row+1)+' 排，推進到前兩排才會行動。'};
   if(f.boss){
     const left=Math.max(1,(f.eyes||6)-(f.open||0)),power=bossBeamDamage(f);
     return {label:'剩'+left+'張',power,urgent:left===1,
@@ -11939,7 +12042,8 @@ function layoutFoes(){
   // Keep rear faces in the gaps, with their lower bodies behind front shoulders.
   const farSize=Math.min(nearSize*.8,H*.26,112);
   const farFeet=nearFeet-nearSize*.36;
-  for(const row of [0,1]){
+  const rankCount=1+Math.max(0,...B.foes.filter(f=>!f.dead).map(f=>f.row));
+  for(let row=0;row<rankCount;row++){
     const line=B.foes.filter(f=>!f.dead&&f.row===row);
     const n=line.length;
     if(!n)continue;
@@ -11950,6 +12054,29 @@ function layoutFoes(){
     line.forEach((f,i)=>{
       const el=document.getElementById(f.uid);
       if(!el)return;
+      el.classList.toggle('raidRank',!!B.deepRaid&&rankCount>1);
+      if(B.deepRaid&&rankCount>1){
+        const front=!row,deep=f.boss,gap=W/2;
+        const perspective=1/(1+.34*row);
+        const size=Math.max(18,Math.floor(deep?Math.min(90,W*.2,H*.21):
+          Math.min(126,W*.27,H*.285)*perspective));
+        const side=f.lane===0?-1:1;
+        const anchor=deep?.5:.5+side*[.235,.355,.248,.19,.136][row];
+        const near=H-58,far=Math.max(111,H*.28);
+        const y=deep?far:front?near-size:Math.max(92,far+(near-size-far)*[0,.64,.34,.16,.015][row]);
+        el.classList.remove('wallwalker','airborne');
+        el.classList.toggle('compactPlan',!front||gap<80);
+        el.style.setProperty('--feet',size+'px');
+        el.style.setProperty('--infoWidth',Math.floor(front?Math.min(126,W*.43):deep?Math.min(120,W*.41):Math.min(83,W*.26))+'px');
+        el.style.setProperty('--rankLight',String(.84-.055*row));
+        el.style.setProperty('--rankBlur',(.4+.25*row)+'px');
+        el.style.setProperty('--r',Math.floor(size*.41)+'px');
+        el.style.width=size+'px';
+        el.style.left=Math.round(W*anchor-size/2)+'px';
+        el.style.top=Math.round(y)+'px';
+        el.style.zIndex=String(20-row*3);
+        return;
+      }
       const sc=foeScale(n,i)*(f.boss?1.55:f.teacherBoss?1.45:1)*(row?.68:1);
       const ratio=f.teacherBoss?1.5:1;
       const meta=f.boss?66:49;
@@ -12269,8 +12396,9 @@ function renderFoes(){
     el.classList.toggle('mathTeacherFoe',!!f.teacherBoss);
     const motion=monsterMotionProfile(f.art);
     ['hover','skitter','coil','stomp','bounce','pounce'].forEach(v=>el.classList.toggle('motion-'+v,v===motion));
-    const locked=f.row===1&&rowOf(0).length>0;
-    el.classList.toggle('back',f.row===1);
+    const locked=f.row>0&&rowOf(0).length>0;
+    el.classList.toggle('back',f.row>0);
+    el.classList.toggle('reserveRank',f.row>1&&!f.boss);
     el.classList.toggle('front',f.row===0);
     el.classList.toggle('locked',locked);
     el.classList.toggle('sel',B.foes[B.target]===f);
@@ -12280,7 +12408,7 @@ function renderFoes(){
       const idx=B.foes.indexOf(f);
       if(idx<0)return;
       const frontAlive=B.foes.some(x=>!x.dead&&x.row===0);
-      if(f.row===1&&frontAlive){ toast('前排還沒清空，打不到後排',1400); return; }
+      if(f.row>0&&frontAlive){foeDetail(f);return;}
       B.target=idx; renderFoes();
       toast('目標：'+f.n,900);
     };
@@ -12311,7 +12439,7 @@ function renderFoes(){
       });
       ring.classList.toggle('full',(f.open||0)>=(f.eyes||6));
     }
-    el.querySelector('.rowTag').textContent=f.row?'後':'前';
+    el.querySelector('.rowTag').textContent=f.row?(B.deepRaid?String(f.row+1)+'排':'後'):'前';
     const plan=foePlan(f);
     el.classList.toggle("urgentPlan",!!plan.urgent);
     // 卡面只留最關鍵資訊：血量與下一步意圖，其餘點 ⓘ 才展開
@@ -12341,7 +12469,7 @@ function foeDetail(f){
       ${f.boss?`<div class="ml">👁 蓄力之眼 <b>${f.open||0}/${f.eyes||6}</b> —— 每出一張牌就睜眼；<b>達 5 連會破勢、歸零集氣</b></div><div class="ml">🛡 BOSS 鎧甲：5 連前只承受 35% 傷害；5 連後破甲增傷</div>`:''}
       ${f.abilityName?(()=>{const g=monsterSkillGroupMeta(monsterBattleSkillGroup(f.battleType));return `<div class="ml">${g.ic} <b style="color:${g.color}">${g.n}</b>｜<b>${hesc(f.abilityName)}</b><br>${hesc(MONSTER_BATTLE_DESC[f.battleType]||'會依物種特性改變戰鬥行動。')}</div>`;})():''}
       ${traitTxt?`<div class="ml">${traitTxt}</div>`:''}
-      <div class="ml">站位：${f.row?'後排（前排清空才打得到）':'前排'}</div>
+      <div class="ml">站位：${f.row?'第 '+(f.row+1)+' 排（可用穿透攻擊）':'前排'}</div>
     </div>
     <button class="go" id="ok">關閉</button>`);
 }
@@ -12350,7 +12478,7 @@ function targetFoe(){
   let t=B.foes[B.target];
   const front=rowOf(0);
   if(front.length){
-    if(!t||t.dead||t.row===1) { t=front[0]; B.target=B.foes.indexOf(t); }
+    if(!t||t.dead||t.row>0) { t=front[0]; B.target=B.foes.indexOf(t); }
     return t;
   }
   if(!t||t.dead){
@@ -12566,7 +12694,6 @@ function _playCard(i){
   if(c.dmg){
     let tot=0;
     for(const [t,scale] of plan.targets){
-      const rowCut=t.row===1?.6:1;          // 後排距離遠，全體傷害衰減
       // 質數剋星：只有質數費用的卡打得痛
       const primeCut = B.trait==='prime' ? (isPrime(c.c)?1.5:0.6) : 1;
       // BOSS 鎧甲：五連前大幅減傷；達五連後破甲，鼓勵用完整連段取勝。
@@ -12575,14 +12702,10 @@ function _playCard(i){
       // 分數護盾：擋下固定比例
       const fracCut = 1;
       const before=t.hp,shieldBefore=t.shield||0;
-      let sub=0;
-      for(let h=0;h<plan.shots;h++){
-        let d=Math.max(1,Math.round(c.dmg*mul*rowCut*primeCut*fracCut*bossChainCut*areaCut*scale*Math.min(1,plan.shots-h)));
-        if(t.shield){ const ab=Math.min(t.shield,o.gem==='pierce'&&t===aim?Math.floor(d/2):d); t.shield-=ab; d-=ab; }
-        const dealt=Math.min(t.hp,d);
-        t.hp-=dealt;tot+=dealt;sub+=dealt;
-        if(t.hp<=0){t.hp=0;t.dead=true;break;}
-      }
+      const hit=Runes.volley(c.dmg*mul*primeCut*fracCut*bossChainCut*areaCut*scale,plan.shots,before,shieldBefore,o.gem==='pierce');
+      const sub=hit.dealt;
+      t.hp=hit.hp;t.shield=hit.shield;tot+=sub;
+      if(!t.hp)t.dead=true;
       fxHits.push({uid:t.uid,d:Math.min(before,sub),shots:Math.ceil(plan.shots),blocked:shieldBefore-(t.shield||0),broken:shieldBefore>0&&!t.shield,crit:big||B.chain>=8,pre:plan.shots>1?Math.ceil(plan.shots)+'× ':''});
     }
     if(tot){ creditDamage(tot); if(DUEL&&!DUEL.done) DUEL.myDmg+=tot; }
@@ -12603,11 +12726,13 @@ function _playCard(i){
   if(c.mul)B.nextMul=c.mul;
   const rolledCost=jobManaCost(c),paidCost=B.chain>3&&cont&&!c.wild&&!c.neg?Math.min(1,rolledCost):rolledCost;
   B.mana-=Math.max(0,paidCost);
-  const refund=(c.neg||c.manaGain||c.r==='R'&&!B.rareSpark||c.r==='L'&&!B.legendSpark)?grantCardMana():0;
+  const rare=c.r==='R'&&!c.opener&&!B.rareSpark;
+  const refund=(c.neg||c.manaGain||rare||c.r==='L'&&!B.legendSpark)?grantCardMana():0;
   if(c.wild&&metaVal('wild'))gainPlayerBlock(1,0);
   if(refund)toast('法力 +1',1100);
   // 品質能力有次數限制，讓高稀有卡有特色但不會形成無限回魔。
-  if(c.r==='R'&&!B.rareSpark){
+  if(c.opener&&B.played===1)gainPlayerBlock(2,0);
+  if(rare){
     B.rareSpark=true;
     gainPlayerBlock(3,0);
     toast('精準文具 · 護盾 +3'+(refund?'、法力 +1':''),1500);
@@ -12667,7 +12792,8 @@ function _playCard(i){
   B.best=Math.max(B.best,B.chain);
   creditChain(B.chain);
   ultimateCheck();
-  advanceRows();
+  advanceRows(aim);
+  targetFoe();
   popCombo();renderAll();
   if(teacherFinisher)return;
   if(B.foes.every(f=>f.dead)){queueBattleVictory();return;}
@@ -12724,6 +12850,7 @@ function enemyPhase(i,done){
   if(i>=alive.length){done&&done();return;}
   B.busy=true;
   const f=alive[i];
+  if(!f.boss&&f.row>1){enemyPhase(i+1,done);return;}
   if(f.frozen>0){
     f.frozen--;popDmg(f,0,false,'❄ 凍結');toast('❄️ '+f.n+' 被凍結，無法行動',1100);
     setTimeout(()=>enemyPhase(i+1,done),360);return;
@@ -14938,7 +15065,7 @@ const DungeonClimb=(()=>{
     running=false;
     const star=props.find(p=>p.t==='stargate')&&!StarRoom.claimed();
     overlay('<div class="ai-panel"><div class="kicker">'+zoneOf().n+'　／　'+(fl+1)+'F</div>'+
-      '<h1>AI 自動爬塔</h1><p>自動選敵、接費用和職業牌色連招。<br>答題、收下夥伴與選獎勵時等你操作。</p>'+
+      '<h1>AI 自動爬塔</h1><p>依手牌規劃職業五連，挑選穿透、環繞和彈射目標。<br>答題、收下夥伴與選獎勵時等你操作。</p>'+
       '<label class="ai-capture"><input type="checkbox" id="aiCapture">遇到新物種，等我決定是否收服</label>'+
       '<button id="aiStart"><b>▶　自動爬塔</b><small>找鑰匙、走樓梯，直到本區通關</small></button>'+
       (star?'<button id="aiStar"><b>★　尋找星紋密室</b><small>自動戰鬥，抵達星門就停下</small></button>':'')+
@@ -15028,18 +15155,57 @@ const DungeonClimb=(()=>{
     if(bonus)return 13;
     return after>before?(before?10:4):0;
   }
+  // Search only the outstanding colours. Do not assume future draws or random discounts.
+  function fiveStarts(hand){
+    const scores=new Map();
+    if(typeof JobCombo==='undefined'||!JobCombo.fivePaths)return scores;
+    const paths=JobCombo.fivePaths();
+    if(!paths.length)return scores;
+    const colors=B.hand.map(o=>JobCombo.color(o.id)),limit=manaStorageLimit(B);
+    const used=new Set();
+    let budget=2400;
+    function search(path,pos,wild,step,chain,mana,rare,legend,first,quality){
+      if(pos===path.length){
+        scores.set(first,Math.max(scores.get(first)||0,145-10*path.length+quality));
+        return;
+      }
+      if(--budget<0)return;
+      for(let i=0;i<hand.length;i++){
+        const c=hand[i],joker=colors[i]==='白';
+        if(used.has(i)||c.CURSE||c.neg||c.selfDmg||(joker?wild:colors[i]!==path[pos]))continue;
+        if(c.back&&!c.dmg&&!c.sp&&!c.burn&&run.replayed.get(B.hand[i])===B.turnNo)continue;
+        const cont=c.wild||c.c===step;
+        const cost=cont&&chain>=3&&!c.wild?Math.min(1,c.c):c.c;
+        if(cost>mana)continue;
+        const spark=c.r==='R'&&!rare&&!c.opener,flash=c.r==='L'&&!legend;
+        const gain=(spark||flash||c.manaGain)&&mana-cost<limit?1:0;
+        const reusable=c.back&&c.dmg;
+        if(!reusable)used.add(i);
+        search(path,pos+1,wild||joker,c.wild?step:nextStep(c.c),cont?chain+1:1,
+          mana-cost+gain,rare||spark,legend||flash,pos?first:i,
+          quality+(cont?5:0)-cost-(joker?3:0));
+        if(!reusable)used.delete(i);
+      }
+    }
+    for(const {remaining,wild} of paths){
+      search(remaining,0,wild,B.step,B.chain,B.mana,B.rareSpark,B.legendSpark,-1,0);
+      if(scores.size)break;
+    }
+    return scores;
+  }
   // 先排除不合法的牌，再預估連擊後可接的下一張、敵方預告傷害與擊殺收益。
   function choose(){
     const alive=B.foes.filter(f=>!f.dead),front=alive.filter(f=>!f.row);
     const targets=front.length?front:alive;
     const danger=f=>{
-      if(f.frozen||B.skipEnemy>0)return 0;
+      if(f.frozen||B.skipEnemy>0||!f.boss&&f.row>1)return 0;
       if(f.boss)return foePlan(f).urgent?bossBeamDamage(f):0;
       if(f.act!=='atk'||!f.intent)return 0;
       return Math.max(1,f.intent-Math.min(Math.max(0,Number(S.armor)||0),Math.floor(f.intent*.35)));
     };
     const risk=Math.max(0,alive.reduce((n,f)=>n+danger(f),0)-B.block);
     const hand=B.hand.map(effCard);
+    const five=fiveStarts(hand);
     let best=null;
     B.hand.forEach((o,i)=>{
       const c=hand[i];
@@ -15057,7 +15223,7 @@ const DungeonClimb=(()=>{
       const colorBonus=jobBonus(o.id,c,cont,risk);
       const combo=typeof JobCombo==='undefined'?null:JobCombo.preview(o.id);
       const extra=k=>(combo?.skill?.[k]||0)+(combo?.bonus?.[k]||0);
-      const guard=Math.round((c.block||0)*Math.min(1.35,1+(chain-1)*.05))+extra('guard');
+      const guard=Math.round((c.block||0)*Math.min(1.35,1+(chain-1)*.05))+extra('guard')+(c.opener&&!B.played?2:0);
       const heal=Math.min(S.maxhp-S.hp,(c.heal||0)+extra('heal'));
       // Only score a second skill if the next card is already held and affordable.
       let follow=false,planned=0;
@@ -15075,26 +15241,33 @@ const DungeonClimb=(()=>{
       const mul=Math.min(3.25,1+Math.min(count,4)*step+Math.max(0,count-4)*step*.35)*
         B.nextMul*S.dmgMul*(1-(B.dmgPenalty||0))*(1+(B.followerPower||0));
       const prime=B.trait==='prime'?(isPrime(c.c)?1.5:.6):1;
-      const predict=f=>{
-        const armor=f.boss?(chain>=5?1.35:.35):1;
-        const damage=c.dmg?Math.max(1,Math.round(c.dmg*mul*(f.row===1?.6:1)*armor*prime*(c.all?.68:1)))*(c.hits||1):0;
-        return damage+(c.sp?10:0);
-      };
-      const area=c.all?alive.reduce((n,f)=>n+Math.min(f.hp+(f.shield||0),predict(f)),0):0;
+      const power=mul*prime*(c.all?.68:1)*(B.luckHits>0?1.35:1)*jobDmgMul(c,B.played+1,chain);
+      const pursuit=extra('hit');
       for(const f of targets){
-        const hit=predict(f)+(f.boss&&chain<5&&extra('hit')?Math.max(1,Math.round(extra('hit')*.35)):extra('hit'));
-        const lethal=hit>=f.hp+(f.shield||0);
-        const save=Math.min(risk,guard)+heal;
-        // Re-evaluate after every play. Count each stopped attack only once.
-        const prevented=alive.reduce((n,v)=>n+((v===f?lethal:c.all&&predict(v)>=v.hp+(v.shield||0))||
-          (interrupts&&v.boss)?danger(v):0),0);
-        const remaining=S.hp+heal-(c.selfDmg||0)-Math.max(0,risk-guard-prevented);
+        const plan=Runes.preview(o,c,alive,f);
+        const behind=combo?.skill&&combo.after===5?Runes.lane(alive,f):[];
+        let damage=0,blocked=0,kills=0,prevented=0;
+        for(const v of alive){
+          const scale=plan.targets.get(v)||0;
+          const raw=(c.dmg||0)*power*scale*(v.boss?(chain>=5?1.35:.35):1);
+          const hit=Runes.volley(raw,raw?plan.shots:0,v.hp,v.shield||0,o.gem==='pierce');
+          const strike=v===f?pursuit:behind.includes(v)?Math.round(combo.skill.hit*.5):0;
+          const followUp=strike&&v.boss&&chain<5?Math.max(1,Math.round(strike*.35)):strike;
+          const lost=hit.dealt+Math.min(hit.hp,Math.max(0,followUp-hit.shield));
+          damage+=lost;blocked+=hit.blocked+Math.min(hit.shield,followUp);
+          if(lost>=v.hp){kills++;prevented+=danger(v);}
+          else if(interrupts&&v.boss)prevented+=danger(v);
+        }
+        const recovery=Math.min(S.maxhp-S.hp,heal+(c.drain?Math.round(damage*.12):0));
+        const save=Math.min(risk,guard)+recovery;
+        const remaining=S.hp+recovery-(c.selfDmg||0)-Math.max(0,risk-guard-prevented);
         const safety=remaining<=0?-500+Math.max(-100,remaining)*5:0;
-        const score=safety+(cont?27:0)+(follow?18:0)+(interrupts?75:0)+colorBonus+(lethal?0:planned)+
-          Math.min(48,c.all?area:hit)+(lethal?45+danger(f):0)+(lethal&&alive.length===1?200:0)+
+        const route=five.get(i)||0;
+        const score=safety+(cont?27:0)+(follow?18:0)+(interrupts?170:0)+colorBonus+(kills?0:planned)+route+
+          Math.min(60,damage+blocked*.45+(c.sp?10:0))+kills*45+prevented+(kills===alive.length?320:0)+
           save*(risk>=S.hp?8:S.hp<S.maxhp*.4?4:1.3)+(c.draw||0)*6+(c.manaGain&&B.mana<4?15:0)+
           (c.neg&&unlocks?17:0)-(c.selfDmg||0)*2+(c.drain&&S.hp<S.maxhp?10:0)-Math.min(9,f.hp*.045)+danger(f)*.3;
-        if(!best||score>best.score)best={i,f,score};
+        if(!best||score>best.score)best={i,f,score,finisher:combo?.skill&&combo.after===5};
       }
     });
     return best;
@@ -15114,7 +15287,7 @@ const DungeonClimb=(()=>{
     card.scrollIntoView({block:'nearest',inline:'nearest'});
     card.click();
     if(run&&B.cardResolving&&effCard(entry).back)run.replayed.set(entry,turn);
-    return 780;
+    return best.finisher?1100:780;
   }
   function handleOverlay(){
     const root=$('veilCard');
@@ -18724,7 +18897,7 @@ document.addEventListener('click',e=>{ if(e.target&&e.target.id==='dClaim') duel
 let lastHpShown=0;
 
 /* ===================== 升級 / 寶箱 ===================== */
-const POOL=['focus','resonate','overload','knife','dagger','poe','pebble','blank','clock','candle','trip','wand','garlic',
+const POOL=['focus','resonate','overload','lance','knife','dagger','poe','pebble','blank','clock','candle','trip','wand','garlic',
   'antonio','guard','whip','imelda','water','axe','pasqua','bible','cross',
   'gaussC','pythaC','euclidC','fermatC','pascalC','eulerC','archiC','descartesC',
   'nDebt','nOver','nInv','nImag','nUnit','scroll','spring','wellspring'];
