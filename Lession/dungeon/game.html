@@ -3675,6 +3675,22 @@ const PET_SPECIAL_TECHNIQUES={
 };
 
 const ZONE_BOSS=['boss','boss2','boss3','boss4','boss5','boss6'];
+const FIELD_MOVES={
+ mush:['venom','迷眠孢子'],bat:['leech','血月掠影'],skel:['breaker','裂骨斬'],
+ slime:['regen','凝膠再生'],moth:['hex','蝕字鱗粉'],garg:['ward','砂岩堡壘'],
+ tri:['fury','三角蓄勢'],bird:['swift','發條俯衝'],cloud:['chorus','積雲雷鳴'],
+ crab:['ward','紫晶壁壘'],ghostm:['leech','幽魂汲取'],dice:['chaos','命運擲骰'],knight:['breaker','赤鋒破甲']
+};
+for(const [kind,[battleType,abilityName]] of Object.entries(FIELD_MOVES))
+ Object.assign(FOES[kind],{battleType,abilityName});
+const BOSS_MOVES=[
+ ['獄火隕落','#ff713d','有護盾時，隕火威力降低兩成。'],
+ ['等式崩解','#5dcaff','穿過護盾的傷害最多轉成 8 點魔王護盾。'],
+ ['稜鏡封城','#70f6ba','三角結界先給魔王 9 點護盾，攻擊威力減一成。'],
+ ['疊浪天梯','#ffca51','每次施放提高一成威力，最多兩次。破勢可重置。'],
+ ['蝕月輪迴','#cf9aff','吸收實際扣血的三成，最多回復 10 點。'],
+ ['命運六面','#ff80b1','依蓄力眼數決定威力，眼睛越多威力越高。']
+];
 
 const ZONE_ESC=[['skel','skel'],['slime','slime'],['garg','tri'],
                 ['bird','bird'],['crab','ghostm'],['knight','dice']];
@@ -12037,7 +12053,7 @@ function monsterAbilityFx(f){
   const group=monsterSkillGroupMeta(monsterBattleSkillGroup(f.battleType));
   const root=document.createElement('div');root.className='monsterSkillFx ms-'+f.battleType;
   root.classList.add('motion-'+monsterMotionProfile(f.art),'mtier-'+Math.min(7,monsterTier(f.art)));
-  root.style.setProperty('--mc',group.color);root.style.setProperty('--sx',sx+'px');root.style.setProperty('--sy',sy+'px');
+  root.style.setProperty('--mc',meta.color);root.style.setProperty('--sx',sx+'px');root.style.setProperty('--sy',sy+'px');
   root.style.setProperty('--tx',tx+'px');root.style.setProperty('--ty',ty+'px');
   const title=document.createElement('div');title.className='ms-title';title.style.color=group.color;title.textContent=group.ic+' '+group.n+'｜'+(f.abilityName||f.n+'技能');root.appendChild(title);
   const sigil=document.createElement('div');sigil.className='ms-sigil';sigil.textContent=meta.glyph;root.appendChild(sigil);
@@ -12046,8 +12062,13 @@ function monsterAbilityFx(f){
   const caster=foeArt(f.art);caster.className='ms-caster';root.appendChild(caster);
   for(let i=0;i<7;i++){
     const p=document.createElement('i');p.className='ms-particle';p.textContent=meta.bit;p.style.setProperty('--i',i);
-    const ang=(i/7*Math.PI*2)+(Math.random()*.45),r=34+Math.random()*48;
-    p.style.setProperty('--dx',Math.round(Math.cos(ang)*r)+'px');p.style.setProperty('--dy',Math.round(Math.sin(ang)*r)+'px');root.appendChild(p);
+    const a=i/7*Math.PI*2,j=i-3;
+    const [dx,dy]=({
+      swift:[j*5+32,24+j*12],breaker:[j*16,-j*11],leech:[42*Math.sin(a),28*Math.cos(a)],
+      venom:[j*14,-55+j*j*4],hex:[j*10,-28-24*(i%2)],regen:[j*10,-70+12*(i%3)],
+      ward:[j*15,30-j*j*6],chorus:[j*19,Math.sin(j)*18],fury:[j*7,-68+12*Math.abs(j)]
+    })[f.battleType]||[65*Math.cos(a),65*Math.sin(a)];
+    p.style.setProperty('--dx',Math.round(dx)+'px');p.style.setProperty('--dy',Math.round(dy)+'px');root.appendChild(p);
   }
   field.appendChild(root);setTimeout(()=>root.remove(),980);return true;
 }
@@ -12137,7 +12158,11 @@ function foeScale(n,idx){
   return base*(1-off*.05);
 }
 
-function bossBeamDamage(f){return Math.round(f.atk*2.2*enemyAttackScale());}
+function bossIndex(f){return ZONE_BOSS.indexOf(f.kind||f.art);}
+function bossBeamDamage(f){
+  const scale=[B.block>0?.8:1,.94,.9,.9+Math.min(2,f.surge||0)*.1,.93,.85+.08*((f.eyes||6)-5)];
+  return Math.round(f.atk*2.2*enemyAttackScale()*(scale[bossIndex(f)]??1));
+}
 function frontAid(f){
   if(f.dead||f.row>0||f.frozen>0||f.boss||f.act!=='def'||B.pvp||B.skipEnemy>0)return null;
   const heal=f.battleType==='regen';
@@ -12178,16 +12203,23 @@ function foePlan(f){
   if(f.row>0)return {label:'待命',detail:'第 '+(f.row+1)+' 排，移到第一排才會'+(f.boss?'蓄力。':'行動。')};
   if(f.boss){
     const left=Math.max(1,(f.eyes||6)-(f.open||0)),power=bossBeamDamage(f);
-    return {label:'剩'+left+'張',power,urgent:left===1,
-      detail:'再出 '+left+' 張會觸發光束，威力 '+power+'。每達五連擊可優先打斷蓄力。'};
+    const [name,,rule]=BOSS_MOVES[bossIndex(f)]||['毀滅光束','',''];
+    return {label:'剩'+left+'張',power,move:name,urgent:left===1,
+      detail:name+' · 再出 '+left+' 張發動，威力 '+power+'。'+rule+'費用五連可打斷。'};
   }
   if(B.skipEnemy>0)return {label:'先制',detail:'本回合敵方跳過行動。'};
   if(f.frozen>0)return {label:'凍結',detail:'本回合無法行動。'};
   const aid=frontAid(f);
   if(aid)return {label:aid.label+'+'+aid.amount,detail:'自身護盾 +'+(f.intent-(aid.heal?0:aid.amount))+'，'+aid.ally.n+(aid.heal?' 回復生命 ':' 獲得護盾 ')+aid.amount+'。'};
   if(f.act==='def')return {label:'盾+'+f.intent,detail:'將獲得 '+f.intent+' 點護盾。'};
-  if(f.act==='buff')return {label:'強化',detail:'將提高敵方攻擊力。'};
+  if(f.act==='buff')return f.battleType==='chorus'?{label:'合奏',detail:'全隊攻擊力 +1。'}:{label:'強化',detail:'自身攻擊力 +3。'};
   if(f.act==='curse')return {label:'詛咒',detail:'將施放詛咒。'};
+  const move={
+    breaker:['破盾','約三成傷害穿過護盾。'],leech:['汲取','吸取實際扣血的四分之一，最多回復 5 點。'],
+    venom:['毒粉','造成生命傷害時有 30% 機率混入詛咒牌。'],
+    swift:['突襲','突襲加成已計入預告。'],chaos:['擲骰','已擲出本回合威力。']
+  }[f.battleType];
+  if(move)return {label:move[0]+' '+f.intent,detail:f.abilityName+' · 威力 '+f.intent+'。'+(B.trait==='abs'?'本場以攻擊與護盾差的絕對值結算。':move[1])};
   return {label:'攻 '+f.intent,detail:'預告攻擊力 '+f.intent+'，實際扣血依場地、防禦與護盾結算。'};
 }
 
@@ -12611,7 +12643,7 @@ function renderFoes(){
       `<div class="fbar"><i style="width:${Math.max(0,f.hp/f.max*100)}%"></i>
         <div class="fnum">${f.hp}/${f.max}</div></div>
        <button type="button" class="finfo" aria-label="${hesc(f.n)}，${hesc(plan.detail)} 查看詳情">
-         <span class="fint ${f.row?'wait':f.act||'atk'}">${plan.label}</span>${f.boss&&!f.row?'<span class="beamPower">光束 '+plan.power+'</span>':''}
+         <span class="fint ${f.row?'wait':f.act||'atk'}">${plan.label}</span>${f.boss&&!f.row?'<span class="beamPower">'+plan.move.slice(0,2)+' '+plan.power+'</span>':''}
          <span class="inspectLabel">${f.burn||f.shield?'<span class="infoWord">ⓘ 詳情 </span>':'ⓘ<span class="infoWord"> 詳情</span>'}${f.burn?'🔥':''}${f.shield?'盾'+f.shield:''}</span>
        </button>`;
     const chip=el.querySelector('.finfo');
@@ -13050,7 +13082,7 @@ function enemyPhase(i,done){
   if(f.act==='buff'){                      // 強化：永久提升攻擊力
     if(f.battleType==='chorus')B.foes.filter(x=>!x.dead).forEach(x=>x.atk+=1);else f.atk+=3;
     triggerFollowerSkills('assist',{status:'enemyBuff'});
-    setTimeout(()=>{ popDmg(f,3,true,'▲ ATK+'); refreshStatus();
+    setTimeout(()=>{ popDmg(f,f.battleType==='chorus'?1:3,true,'▲ ATK+'); refreshStatus();
       setTimeout(()=>enemyPhase(i+1,done),320); },360);
     if(el)setTimeout(()=>el.classList.remove('acting'),720);
     return;
@@ -13435,6 +13467,7 @@ function shakeQuake(cardName){
 
 function bossBreakCharge(f){
   if(!B||B.over||!f||f.dead)return;
+  f.surge=0;
   const before=f.open||0,dmg=Math.max(20,Math.round((f.max||f.hp||100)*.06));
   f.open=0;f.breaks=(f.breaks||0)+1;f.hp=Math.max(0,f.hp-dmg);if(f.hp<=0)f.dead=true;
   popDmg(f,dmg,true,'💥 破勢 ');creditDamage(dmg);
@@ -13442,12 +13475,74 @@ function bossBreakCharge(f){
   toast('💥 5 連破勢！關閉 '+before+' 顆蓄力眼，BOSS -'+dmg+' HP',2200);shake(3);
 }
 
+function bossPixelCast(f,index){
+  const field=$('field'),el=$(f.uid);
+  if(!field||!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  field.querySelector('.bossPixelCast')?.remove();
+  const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+  const w=cv.width=240,h=cv.height=Math.max(72,Math.round(240*field.clientHeight/Math.max(1,field.clientWidth)));
+  cv.className='bossPixelCast';
+  cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:8;opacity:.76';
+  const box=field.getBoundingClientRect(),r=el.getBoundingClientRect();
+  const x=(r.left+r.width/2-box.left)*w/box.width,y=(r.top+r.height*.44-box.top)*h/box.height;
+  const color=BOSS_MOVES[index][1],start=performance.now(),owner=B;
+  field.appendChild(cv);
+  const dot=(a,b,size=2,c=color)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(a),Math.round(b),size,size)};
+  const line=(a,b,c,d,size=1)=>{
+    const n=Math.ceil(Math.hypot(c-a,d-b))||1;
+    for(let i=0;i<=n;i++)dot(a+(c-a)*i/n,b+(d-b)*i/n,size);
+  };
+  function draw(now){
+    const t=Math.max(0,(now-start)/920);
+    if(t>=1||B!==owner||!cv.isConnected){cv.remove();return;}
+    ctx.clearRect(0,0,w,h);ctx.globalAlpha=Math.min(1,t*9,(1-t)*4);
+    const u=Math.max(0,(t-.2)/.8),radius=12+u*54;
+    for(let i=0;i<24;i++){
+      const a=i*Math.PI/12+t*3;
+      dot(x+Math.cos(a)*radius,y+Math.sin(a)*radius*.55,i%3?1:2,i%3?color:'#fff6ce');
+    }
+    for(let i=-3;i<=3;i++){
+      const q=Math.min(1,Math.max(0,u*1.5-Math.abs(i)*.14));
+      const X=x+(120+i*31-x)*q,Y=y+(h-y)*q;
+      if(index===0){
+        for(let k=8;k>=0;k--)dot(X+k*2,Y-k*3,k>4?2:4,k<2?'#fff29b':color);
+      }else if(index===1){
+        for(const d of [-2,2])line(X-7,Y+d,X+7,Y+d,2);
+        line(X,Y+5,X+Math.sin(t*8+i)*9,Y+17);
+      }else if(index===2){
+        const R=5+q*16;
+        line(X,Y-R,X-R,Y+R*.6);line(X-R,Y+R*.6,X+R,Y+R*.6);line(X+R,Y+R*.6,X,Y-R);
+      }else if(index===3){
+        for(let k=0;k<5;k++)line(X-12+k*5,Y-k*3,X-7+k*5,Y-k*3,2);
+      }else if(index===4){
+        for(let k=0;k<34;k++){
+          const a=k*.16+t*7+i;
+          dot(X+Math.cos(a)*14,Y+Math.sin(a)*9,k<12?2:1);
+        }
+      }else{
+        ctx.fillStyle=color;ctx.fillRect(X-8,Y-8,17,17);
+        ctx.fillStyle='#301f51';ctx.fillRect(X-7,Y-7,15,15);
+        const face=1+(i+3+Math.floor(Math.min(t,.62)*12))%6;
+        for(const side of [-4,4]){
+          if(face>1)dot(X+side-1,Y+side-1,3,'#fff');
+          if(face>=4)dot(X+side-1,Y-side-1,3,'#fff');
+          if(face===6)dot(X+side-1,Y-1,3,'#fff');
+        }
+        if(face%2)dot(X-1,Y-1,3,'#fff');
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);setTimeout(()=>cv.remove(),1100);
+}
 function bossEyeBlast(f){
   if(!B||B.over||f.dead||f.row>0||!B.foes.includes(f))return;
   const el=document.getElementById(f.uid);
   if(el){ el.classList.remove('blast'); void el.offsetWidth; el.classList.add('blast'); }
   const field=$('field');
-  if(field){
+  const index=bossIndex(f),move=BOSS_MOVES[index];
+  if(move)bossPixelCast(f,index);
+  else if(field){
     const fw=field.clientWidth, fh=field.clientHeight;
     for(let i=0;i<10;i++){
       const b=document.createElement('div');
@@ -13465,9 +13560,12 @@ function bossEyeBlast(f){
     field.appendChild(fl); setTimeout(()=>fl.remove(),400);
   }
   const raw=bossBeamDamage(f);
-  cineBoss(f.n,raw);          // 全畫面毀滅演出
-  shake(4);
+  if(!move)cineBoss(f.n,raw);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)shake(2);
   const ab=Math.min(B.block,raw), toHp=raw-ab;
+  if(index===1||index===2)f.shield=(f.shield||0)+(index===1?Math.min(8,toHp):9);
+  if(index===3)f.surge=Math.min(2,(f.surge||0)+1);
+  if(index===4)f.hp=Math.min(f.max,f.hp+Math.min(10,Math.floor(toHp*.3)));
   B.block-=ab;
   if(ab){battleCues.show(B.block?'block':'shatter',$('battleActor'),ab);popPlayer('🛡 -'+ab,'shield',0);}
   if(toHp){
@@ -13476,7 +13574,7 @@ function bossEyeBlast(f){
     flash();
     if(!B.pvp&&!(DUEL&&!DUEL.done)&&S.hp>0){triggerFollowerSkills('defense',{damage:toHp,boss:true});triggerFollowerSkills('recovery',{damage:toHp,boss:true});}
   }
-  toast('👁 '+f.n+' 全眼齊開 — 毀滅光束！',2000);
+  toast(f.n+' · '+(move?.[0]||'毀滅光束')+'　'+raw,1500);
   renderAll();
   const hp=(B.pvp||(DUEL&&!DUEL.done))?B.myHp:S.hp;
   if(hp<=0){ if(B.pvp||(DUEL&&!DUEL.done))B.myHp=0; else S.hp=0; setTimeout(loseGame,600); }
