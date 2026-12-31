@@ -12138,6 +12138,42 @@ function foeScale(n,idx){
 }
 
 function bossBeamDamage(f){return Math.round(f.atk*2.2*enemyAttackScale());}
+function frontAid(f){
+  if(f.dead||f.row>0||f.frozen>0||f.boss||f.act!=='def'||B.pvp||B.skipEnemy>0)return null;
+  const heal=f.battleType==='regen';
+  if(!heal&&f.battleType!=='ward')return null;
+  const ally=B.foes.filter(x=>x!==f&&!x.dead&&!x.boss&&!x.row&&x.hp>0&&
+    (heal?x.hp<x.max:(x.shield||0)<6)).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
+  if(!ally)return null;
+  const amount=heal?Math.min(4,ally.max-ally.hp):Math.min(6-(ally.shield||0),Math.floor(f.intent/2));
+  return amount>0?{ally,heal,amount,label:heal?'春芽':'分盾'}:null;
+}
+function castFrontAid({ally,heal,amount}){
+  if(heal)ally.hp+=amount;else ally.shield=(ally.shield||0)+amount;
+  const host=$(ally.uid);
+  if(!host)return;
+  popDmg(ally,amount,false,heal?'回復 +':'盾 +');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const icon=document.createElement('canvas');
+  icon.width=icon.height=16;
+  icon.className='front-aid';
+  icon.style.cssText='position:absolute;pointer-events:none;z-index:4;left:25%;top:25%;width:50%;height:auto;image-rendering:pixelated;opacity:.86';
+  const ctx=icon.getContext('2d');
+  const rows=heal?['00011000','00011000','01111110','01111110','00011000','00011000']:
+    ['00111100','11111111','11000011','11000011','01100110','00111100','00011000'];
+  rows.forEach((row,y)=>[...row].forEach((bit,x)=>{
+    if(bit==='0')return;
+    ctx.fillStyle=y<2?'#fffcdc':heal?'#64ff9b':'#64deff';
+    ctx.fillRect(x+4,y+4,1,1);
+  }));
+  ctx.fillStyle=heal?'#aaff60':'#c3f6ff';
+  for(const [x,y] of [[2,5],[12,2],[13,10],[4,13],[9,1]]){
+    ctx.fillRect(x,y,1,1);ctx.fillRect(x-1,y,3,1);ctx.fillRect(x,y-1,1,3);
+  }
+  host.appendChild(icon);
+  icon.animate([{opacity:0,transform:'translateY(22%) scale(.55)'},{opacity:.9,transform:'scale(1.1)',offset:.38},
+    {opacity:0,transform:heal?'translateY(-36%)':'scale(1.32)'}],{duration:640,easing:'ease-out'}).onfinish=()=>icon.remove();
+}
 function foePlan(f){
   if(f.row>0)return {label:'待命',detail:'第 '+(f.row+1)+' 排，移到第一排才會'+(f.boss?'蓄力。':'行動。')};
   if(f.boss){
@@ -12147,6 +12183,8 @@ function foePlan(f){
   }
   if(B.skipEnemy>0)return {label:'先制',detail:'本回合敵方跳過行動。'};
   if(f.frozen>0)return {label:'凍結',detail:'本回合無法行動。'};
+  const aid=frontAid(f);
+  if(aid)return {label:aid.label+'+'+aid.amount,detail:'自身護盾 +'+(f.intent-(aid.heal?0:aid.amount))+'，'+aid.ally.n+(aid.heal?' 回復生命 ':' 獲得護盾 ')+aid.amount+'。'};
   if(f.act==='def')return {label:'盾+'+f.intent,detail:'將獲得 '+f.intent+' 點護盾。'};
   if(f.act==='buff')return {label:'強化',detail:'將提高敵方攻擊力。'};
   if(f.act==='curse')return {label:'詛咒',detail:'將施放詛咒。'};
@@ -12999,9 +13037,11 @@ function enemyPhase(i,done){
   if(f.teacherBoss)teacherTextbookAttackFx(f,'奧義・課本演算連擊');
   else if(!usedSpeciesFx&&(f.act==='atk'||f.act==='curse'))monsterStrikeTrail(f,el);
   if(f.act==='def'){                       // 上盾：自己獲得護盾
-    f.shield=(f.shield||0)+f.intent;
+    const aid=frontAid(f),own=f.intent-(aid&&!aid.heal?aid.amount:0);
+    f.shield=(f.shield||0)+own;
+    if(aid)castFrontAid(aid);
     let regen=0;if(f.battleType==='regen'&&f.hp<f.max){regen=Math.min(6,f.max-f.hp);f.hp+=regen;}
-    setTimeout(()=>{ popDmg(f,f.intent,false,'🛡 +'); refreshStatus();
+    setTimeout(()=>{ popDmg(f,own,false,'🛡 +'); refreshStatus();
       if(regen)toast('🌿 '+f.n+' 再生 HP +'+regen,1000);
       setTimeout(()=>enemyPhase(i+1,done),320); },360);
     if(el)setTimeout(()=>el.classList.remove('acting'),720);
