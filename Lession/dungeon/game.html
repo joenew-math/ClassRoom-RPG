@@ -3208,6 +3208,9 @@ dungeonStartBootProgress();
 const CARDS={
   // ── 費用 0 ──
   knife:{n:'2B 鉛筆飛鏢',c:0,dmg:4,t:'鉛筆飛射，<b>4</b> 傷害<br>起手盾 +2',evo:'edge',gem:'bracer',r:'R',opener:1},
+  echoDisk:{n:'回聲飛盤',c:2,dmg:12,r:'R',pattern:'bounce',t:'打出 <b>12</b>，彈向另兩敵 60%、35%。同款寶石再加 20%、15%'},
+  starRing:{n:'星軌圓規',c:1,dmg:8,r:'R',pattern:'orbit',t:'打出 <b>8</b>，環繞同排其餘敵人 40%。同款寶石提升至 70%'},
+  gatePike:{n:'守門長戟',c:3,dmg:16,block:6,r:'R',pierce:1,t:'護盾 <b>6</b>，直刺 <b>16</b>，同列逐排穿透'},
   lance:{n:'穿陣長矛',c:2,dmg:13,r:'R',pierce:1,t:'直刺 <b>13</b>，每排再穿 1 名，首排後方 65%，逐排遞減'},
   poe:{n:'墨水波紋',c:0,dmg:2,all:1,t:'墨水擴散，全體 <b>2</b> 傷害<br>起手盾 +2',r:'R',opener:1},
   pebble:{n:'橡皮擦盾',c:0,block:5,t:'橡皮屑屏障，獲得 <b>5</b> 護盾<br>起手盾 +2',r:'R',opener:1},
@@ -3975,21 +3978,21 @@ const ZONES=[
  {k:'z2',n:'代數迴廊',floors:12,vol:2,col:'#8fd0ff',ic:'✖',
   d:'第二冊：聯立方程式、坐標、比例與不等式。',
   acts:['等式水道','坐標庭園','比例雲橋','代數天廊'],
-  cards:['clock','antonio','water','poe','axe','focus'],
+  cards:['clock','antonio','water','poe','axe','focus','echoDisk'],
   gems:['empty'],
   npcs:['course2','gate','merchant'], murals:['m2'],
   squads:['slimeBand','mothSwarm','skelSquad','mushPack']},
  {k:'z3',n:'幾何聖堂',floors:12,vol:3,col:'#ff9a5a',ic:'🔺',
   d:'第三冊：乘法公式、根式、畢氏定理與因式分解。',
   acts:['多項式長廊','根式岩殿','畢氏空園','因式聖壇'],
-  cards:['candle','pasqua','bible','nDebt','nInv'],
+  cards:['candle','pasqua','bible','starRing','nDebt','nInv'],
   gems:['bracer','hollow'],
   npcs:['course3','smith','teller'], murals:['m3'],
   squads:['gargPair','triGang','skelSquad','slimeBand']},
  {k:'z4',n:'數列高塔',floors:12,vol:4,col:'#ffe38a',ic:'📈',
   d:'第四冊：數列、一次函數、三角形與四邊形。',
   acts:['等差階梯','函數機房','三角雲海','四邊天台'],
-  cards:['trip','cross','nOver','spring','gaussC','pythaC'],
+  cards:['gatePike','trip','cross','nOver','spring','gaussC','pythaC'],
   gems:['candel'],
   npcs:['course4','sage','stat'], murals:['m1','m3'],
   squads:['birdFlock','cloudBand','gargPair','triGang']},
@@ -4803,17 +4806,17 @@ const JobCombo=(()=>{
       let scale=c.all||f===primary?1:0;
       if(f!==primary){
         scale+=(buff.splash||0)/100;
-        if(gem==='orbit'&&f.row===primary?.row)scale+=.4;
+        if((gem==='orbit'||c.pattern==='orbit')&&f.row===primary?.row)scale+=gem==='orbit'&&c.pattern==='orbit'?.7:.4;
         const depth=through.indexOf(f);
         if(depth>=0)scale+=Math.max(.35,(c.pierce&&gem==='pierce'?.85:.65)-depth*.075);
-        if(gem==='bounce'&&i<2)scale+=i===0?.6:.35;
+        if((gem==='bounce'||c.pattern==='bounce')&&i<2)scale+=(gem==='bounce'&&c.pattern==='bounce'?[.8,.5]:[.6,.35])[i];
       }
       if(scale)targets.set(f,scale*(1+(buff.attack||0)/100)*(f.row>0&&!through.includes(f)?.6:1));
     }
     return {targets,shots:(c.hits||1)*(1+(buff.shots||0)/100)};
   }
   function animate(item,field){
-    const g=CARDS[item.o.id]?.pierce?'pierce':item.o.gem;
+    const g=CARDS[item.o.id]?.pierce?'pierce':CARDS[item.o.id]?.pattern||item.o.gem;
     if(!['orbit','pierce','bounce'].includes(g)||!item.point)return;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const pt=item.point,secondary=item.hits.filter(h=>h.point&&h.uid!==pt.uid);
@@ -5134,7 +5137,7 @@ function rarityAbilityText(c){
 /* 每張卡的專屬圖示 —— 依卡牌本身的意象，而不是只看效果類型 */
 const CARD_ICON={
   // 文具攻擊：只更換可見意象，內部代號保留以相容舊存檔
-  knife:'✏️', dagger:'🖍️', edge:'✒️', wand:'🖊️', holy:'🖋️', lance:'➹',
+  knife:'✏️', dagger:'🖍️', edge:'✒️', wand:'🖊️', holy:'🖋️', echoDisk:'🪃', starRing:'🪐', gatePike:'🔱', lance:'➹',
   whip:'📏', bloody:'📐', axe:'✂️', garlic:'🧭', water:'🖌️',
   poe:'💧', cross:'📐', heaven:'◉', bible:'📘', vespers:'📚',
   imelda:'📝', antonio:'📎', pasqua:'✂️', pebble:'▱', guard:'📋',
@@ -11917,6 +11920,14 @@ function bossCutscene(f,done){
 }
 
 function bossNpcBriefing(f,done,idx=0){
+  const chapter=[
+    '米蕾派你來的？聽，鐘聲從護衛背後傳來。巡守隊在牆上刻了兩條直線，指著同一扇門。',
+    '門後只剩一面飛盤。我扔出去，竟從三處傳回敲擊聲！用回聲飛盤彈向另外兩名敵人，替他們回信。',
+    '三短一長，是巡守隊的暗號！他們被圍在鐘樓下。用星軌圓規掃過同排，替他們開路。',
+    '找到隊長了。他把守門長戟塞給我，自己卻轉身撐住閘門。快，沿著最深的一列刺進去！',
+    '隊長說每響一次鐘，就有一名隊員忘記自己的名字。只剩最後一聲了。你打頭陣，我來喊他們的名字。',
+    '鐘槌落下前，門後傳來整隊的應答聲。這次換我守住退路。擊倒最後的守衛，我們一起回家！'
+  ][S.zone||0];
   const steps=[
     {title:'穿過護衛，直擊魔王',html:'點選左或右前排鎖定路線。<b>穿陣長矛、穿雲石、職業五連</b>可沿該列打到魔王。護衛倒下由同列往前補。只有第一排能行動，魔王到最前排才會蓄力。'},
     {title:'五連打斷 BOSS 集氣',html:'用 <b>0 → 1 → 2 → 3 → 4</b> 等費用順序接滿五張可「破勢」，關閉蓄力眼並造成額外傷害。職業五連另看牌色，不一定同時破勢。'},
@@ -11925,7 +11936,7 @@ function bossNpcBriefing(f,done,idx=0){
   overlay(`<div class="npcbox"><div class="nhead"><canvas class="nport" id="bossCoachPort"></canvas>
       <div><div class="nname" style="color:#ffe38a">守衛教官 · 雷昂</div><div class="ntopic">${hesc(s.title)}</div></div>
       <div class="nprog">${idx+1} / ${steps.length}</div></div>
-    ${idx===0?'<div class="nintro">「先別衝！這種守衛不能只靠單張大牌硬打。」</div>':''}
+    ${idx===0?'<div class="nintro">「'+hesc(chapter)+'」</div>':''}
     <div class="dsteps"><div class="dstep now fresh"><span class="dn">${idx+1}</span><div class="dtx">${s.html}</div></div></div>
     </div><button class="go" id="bossCoachGo">${idx===steps.length-1?'開始 BOSS 戰':'下一步 ▼'}</button>`,null,el=>{
       if(el.id!=='bossCoachGo')return false;
@@ -13676,6 +13687,7 @@ function openChest(rare){
     const next=()=>cardId?offerCard(cardId,backToDungeon):backToDungeon();
     let picked=false;
     overlay(`<section class="boss-chest"><h1>魔王寶箱</h1>
+      ${S.zone===5?'<p>鐘停了。米蕾在門口一個個點名，最後一聲「到」是雷昂喊的。巡守隊全員歸來。</p>':''}
       ${evolution}
       <div class="chest-award">◉ 金幣 +${gold}　${I.ic} ${I.n} ×1</div>
       <div class="chest-info">${I.d}</div>
@@ -15371,7 +15383,7 @@ const DungeonClimb=(()=>{
       for(const f of targets){
         const plan=Runes.preview(o,c,alive,f);
         const behind=combo?.skill&&combo.after===5?Runes.lane(alive,f):[];
-        let damage=0,blocked=0,kills=0,prevented=0;
+        let damage=0,blocked=0,kills=0,prevented=0,formation=0;
         for(const v of alive){
           const scale=plan.targets.get(v)||0;
           const raw=(c.dmg||0)*power*scale*(v.boss?(chain>=5?1.35:.35):1);
@@ -15379,6 +15391,12 @@ const DungeonClimb=(()=>{
           const strike=v===f?pursuit:behind.includes(v)?Math.round(combo.skill.hit*.5):0;
           const followUp=strike&&v.boss&&chain<5?Math.max(1,Math.round(strike*.35)):strike;
           const lost=hit.dealt+Math.min(hit.hp,Math.max(0,followUp-hit.shield));
+          // 按實際扣血估算旁擊，避免滿盾、溢傷或單純排數拉高分數。
+          // 前排能立即出手，後排則依距離降低優先度。
+          if(v!==f&&lost>0){
+            const urgency=v.row>0?1/(1+.12*v.row):danger(v)>0?1.35:1;
+            formation+=urgency*(Math.min(12,lost)*.45+Math.min(1,lost/v.hp)*4);
+          }
           damage+=lost;blocked+=hit.blocked+Math.min(hit.shield,followUp);
           if(lost>=v.hp){kills++;prevented+=danger(v);}
           else if(interrupts&&v.boss)prevented+=danger(v);
@@ -15388,8 +15406,11 @@ const DungeonClimb=(()=>{
         const remaining=S.hp+recovery-(c.selfDmg||0)-Math.max(0,risk-guard-prevented);
         const safety=remaining<=0?-500+Math.max(-100,remaining)*5:0;
         const route=routes.get(i)||0;
-        const score=safety+(five&&route?85:0)+(cont?27:0)+(follow?18:0)+(interrupts?170:0)+colorBonus+(kills?0:planned)+route+
-          Math.min(60,damage+blocked*.45+(c.sp?10:0))+kills*45+prevented+(kills===alive.length?320:0)+
+        // 高連擊時總傷容易超過 60，仍要區分穿透列、彈射落點與環繞範圍。
+        const impact=damage+blocked*.45+(c.sp?10:0);
+        const coverage=Math.min(26,formation)+Math.min(15,Math.max(0,impact-60)*.15);
+        const score=safety+(five&&route?85:0)+(cont?27:0)+(follow?18:0)+(interrupts?170:0)+colorBonus+(kills?0:planned)+route+coverage+
+          Math.min(60,impact)+kills*45+prevented+(kills===alive.length?320:0)+
           save*(risk>=S.hp?8:S.hp<S.maxhp*.4?4:1.3)+(c.draw||0)*6+(c.manaGain&&B.mana<4?15:0)+
           (c.neg&&unlocks?17:0)-(c.selfDmg||0)*2+(c.drain&&S.hp<S.maxhp?10:0)-Math.min(9,f.hp*.045)+danger(f)*.3;
         if(!best||score>best.score)best={i,f,score,finisher:combo?.skill&&combo.after===5,win:kills===alive.length,remaining};
@@ -15596,7 +15617,7 @@ const NPCS={
 
  guide:{name:'引路人 · 米蕾',art:'guide',col:'#8fe86a',
   topic:'地城基礎 · 你需要知道的一切',
-  intro:'第一次來？別急著往前衝，我用一分鐘把規矩講完。',
+  intro:'昨晚，地城深處傳來六聲鐘響。雷昂進去找失蹤的巡守隊，只留下這張地圖。跟著鑰匙走，幫我找到他。',
   steps:[
    {t:`這裡是<b>格子迷宮</b>。你走一格，世界就前進一回合 —— 你不動，怪也不動。<br>上滑前進、下滑後退、左右滑轉向，兩側按鈕是水平平移。`},
    {t:`每層樓的<b>樓梯都被封印</b>。先找到這一層的<b>鑰匙</b>，樓梯才會開。<br>地圖每次都不一樣，鑰匙位置也是隨機的 —— 看小地圖找路。`},
@@ -19123,7 +19144,7 @@ document.addEventListener('click',e=>{ if(e.target&&e.target.id==='dClaim') duel
 let lastHpShown=0;
 
 /* ===================== 升級 / 寶箱 ===================== */
-const POOL=['focus','resonate','overload','lance','knife','dagger','poe','pebble','blank','clock','candle','trip','wand','garlic',
+const POOL=['focus','resonate','overload','lance','echoDisk','starRing','gatePike','knife','dagger','poe','pebble','blank','clock','candle','trip','wand','garlic',
   'antonio','guard','whip','imelda','water','axe','pasqua','bible','cross',
   'gaussC','pythaC','euclidC','fermatC','pascalC','eulerC','archiC','descartesC',
   'nDebt','nOver','nInv','nImag','nUnit','scroll','spring','wellspring'];
