@@ -254,8 +254,6 @@ html,body{height:100%;overflow:hidden;background:#07050f;color:#f3ecff;
 .foe .rowTag{position:absolute;top:-2px;right:-2px;font-size:7px;font-weight:900;
   padding:1px 3px;border-radius:2px;background:#2a2050;border:1px solid #6a5aa0;color:#bfb3e8}
 .foe.front .rowTag{background:#4a1520;border-color:#a03040;color:#ffb3b3}
-.foe.advance{animation:adv .5s cubic-bezier(.3,1.3,.4,1)}
-@keyframes adv{0%{transform:translateY(-16px) scale(.85)}100%{transform:none}}
 
 /* Boss 登場演出 */
 #bossCut{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;
@@ -2506,10 +2504,20 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 .skill-line{display:grid;grid-template-columns:1fr auto;padding:7px;margin:5px 0;gap:4px;text-align:left;
   color:#e0d7ff;font:600 12px/1.35 system-ui;background:#13122b;border:1px solid #564574;border-radius:7px}
 .skill-line>div{grid-column:1/-1}
+.comboHelp .skill-line>div{display:flex;align-items:center;flex-wrap:wrap;gap:1px}
+.comboHelp .linked{box-shadow:inset 0 -3px #0e714d}
+.comboHelp .needed{outline:2px solid #fbf1b3;outline-offset:1px;margin-inline:4px}
+.comboHelp .later{opacity:.55}
+.comboHelp .pathCount{margin-left:5px;color:#f6edc8;font-size:11px}
+.comboHelp .pathNext,.comboHelp .pathShort{margin-left:auto;font:800 11px/1.2 system-ui}
+.comboHelp .pathNext{min-height:32px;color:#a4ffda;border:1px solid #4ab599;background:#103a39;border-radius:6px;padding:4px 7px}
+.comboHelp .pathShort{color:#ffb598;padding:4px}
 .skill-line b{color:#ffdf88}
 .skill-line span{text-align:right}
 .skill-line.earned{border-color:#83c8ae;background:#12312f}
 .skill-line.earned b{color:#bdffe2}
+#hand .card[data-finish] .role-name{background:#183831;color:#b9ffe2;box-shadow:0 0 0 1px #75e6bf}
+#hand .card[data-finish="5"] .role-name{background:#ffe18a;color:#422800;box-shadow:0 0 5px #ffc243}
 .skill-fold{color:#e9dffc;margin:8px 0}
 .skill-fold summary{font:700 13px/1.5 system-ui;cursor:pointer;padding:9px 3px;background:#2c2147;border-radius:6px;text-align:center}
 .mode-info{padding:7px;border-radius:6px;background:#332a52;color:#ffe3a0;font:700 13px system-ui}
@@ -2639,11 +2647,8 @@ body:has(#battle:not(.hide)):has(#veil.hide) #toast{visibility:hidden}
 .prepSound label{display:flex;align-items:center;gap:5px;white-space:nowrap;min-width:0}
 .prepSound input{min-width:0;width:100%;accent-color:#f7ca68}
 #field #battleActor{visibility:hidden;left:50%;bottom:0}
-#field .foe.back .monsterSprite{filter:brightness(.68) saturate(.78) blur(1.1px) drop-shadow(0 4px 2px #0c0a22)!important}
+#field .foe.back .monsterSprite{filter:drop-shadow(0 4px 2px #0c0a22) brightness(.68) saturate(.78) blur(1.1px)!important}
 #field .foe.front .monsterSprite{filter:drop-shadow(0 4px 1px #090818b8)}
-@media(prefers-reduced-motion:no-preference){
- #field .foe.advance.front .monsterSprite{transition:filter .24s ease-out}
-}
 #field .foe.front .rowTag{top:calc(var(--feet) - 20px);right:0;pointer-events:none}
 #field .foe.back .inf{position:absolute;bottom:calc(100% + 4px)}
 #field .foe.back .fbar{height:8px}
@@ -2651,11 +2656,48 @@ body:has(#battle:not(.hide)):has(#veil.hide) #toast{visibility:hidden}
 #field .foe.back .finfo{display:flex;align-items:center;justify-content:center;gap:3px;min-height:22px}
 #field .foe.back .infoWord{display:none}
 #field .foe.reserveRank .inf{display:none}
-#field .foe.raidRank.back .monsterSprite{filter:brightness(var(--rankLight)) saturate(.86) blur(var(--rankBlur)) drop-shadow(0 4px 2px #0c0a22)!important}
+#field .foe.raidRank.back .monsterSprite{filter:drop-shadow(0 4px 2px #0c0a22) brightness(var(--rankLight)) saturate(.86) blur(var(--rankBlur))!important}
 #field .foe.raidRank.back .rowTag{display:none}
 #field .foe.raidRank.reserveRank .inf{display:none}
 @media(prefers-reduced-motion:no-preference){
  #field .foe.raidRank{transition:left .32s ease-out,top .32s ease-out,width .32s ease-out}
+ /* Feet follow the perspective line. Only the sprite sways, never the UI. */
+ #field .foe.advance{
+   --approach:var(--walkTime) cubic-bezier(.42,.06,.5,1) var(--walkDelay);
+   transition:left var(--approach),top var(--approach),width var(--approach),opacity .3s;
+ }
+ #field .foe.advance .monsterSprite{
+   transition:filter var(--walkTime) cubic-bezier(.58,0,.68,1) var(--walkDelay);
+   transform-origin:50% 96%;
+ }
+ #field .foe.advance:not(.acting,.hurt,.dying,.attack) .monsterSprite{
+   animation:rankStride var(--walkTime) ease-in-out var(--walkDelay) both;
+ }
+ #field .foe.advance.glideIn:not(.acting,.hurt,.dying,.attack) .monsterSprite{animation-name:rankGlide}
+ #field .foe.advance::before{visibility:hidden}
+ #field .foe.advance:not(.glideIn)::after{
+   content:'';position:absolute;pointer-events:none;left:0;top:0;width:100%;aspect-ratio:1;z-index:-1;
+   background:radial-gradient(ellipse 46% 8% at 50% 95%,#060413d9,transparent);
+ }
+ #field .foe.advance :is(.inf,.rowTag,.eyering,.targetCorners){
+   animation:rankReveal var(--walkTime) ease-out var(--walkDelay) both!important;
+ }
+ @keyframes rankStride{
+   0%,32%,64%,100%{transform:translate(0,0) rotate(0)}
+   15%{transform:translate(-2%,-4%) rotate(-3deg)}
+   48%{transform:translate(2.6%,-5%) rotate(3deg)}
+   81%{transform:translate(-2%,-4%) rotate(-2.5deg)}
+   92%{transform:scale(1.025,.97)}
+ }
+ @keyframes rankGlide{
+   0%,100%{transform:none}
+   45%{transform:translateY(-7%) rotate(-3deg)}
+   78%{transform:translateY(-2%) rotate(2deg)}
+ }
+ @keyframes rankReveal{0%,54%{opacity:0}90%,100%{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){
+ #field .foe{transition:none!important}
 }
 #field .foe.back .finfo span{font-size:10px}
 #field .foe:not(.airborne):not(.wallwalker)::before{content:"";position:absolute;top:calc(100% - 5px);left:7%;width:86%;height:10px;background:radial-gradient(ellipse,#060413dd,transparent 69%);pointer-events:none}
@@ -2834,6 +2876,18 @@ html[data-insets] #toast{top:max(10px,var(--edge-top))}
 #veilCard:has(.lg-hero) .lab-actions button.go:is(#ok,#labOpen,#menuOpen){width:100%;margin:0;padding:7px 2px;line-height:1.3;min-height:44px}
 @media(max-width:370px){#veilCard:has(.lg-hero){padding-inline:10px}.lab-actions{gap:4px}}
 @media(max-height:380px){#veilCard:has(.lg-hero) .lg-hero img{height:42px;width:34px}.lg-gear{margin:2px auto}.lab-actions{margin:5px auto}}
+.soloSupport{max-width:560px;margin:auto;text-align:left}
+.soloSupport>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:1;background:#1b1731;padding:5px}
+.soloSupport h1{font:900 18px/1.2 system-ui;margin:0;color:#ffdb85}
+.soloSupport p{font:13px/1.5 system-ui;color:#d2d5ed;margin:8px 0}
+.soloSupport #supBack{min-height:38px;padding:4px 10px;border:1px solid #ac9ee2;background:#393465;color:white;border-radius:7px}
+.soloChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:7px}
+.soloChoices button{display:flex;align-items:center;text-align:left;gap:9px;padding:8px;color:#fff4d2;background:linear-gradient(120deg,#293752,#211c40);border:1px solid #6389a9;border-radius:8px;cursor:pointer}
+.soloChoices button:disabled,#supBtn:disabled{opacity:.58;cursor:default}
+.soloChoices button:not(:disabled):active{border-color:#abffdd;background:#14484b}
+.soloChoices img,.soloBadge{width:42px;height:46px;object-fit:contain;image-rendering:pixelated;font-size:28px;text-align:center}
+.soloChoices b,.soloChoices small,.soloChoices span span{display:block;line-height:1.4}
+.soloChoices b{font-size:15px}.soloChoices small{color:#b2bedb;font-size:12px}.soloChoices span span{color:#97f7da;font-size:13px}
 </style></head>
 <body>
 <div id="dungeonBoot" role="status" aria-live="polite" aria-label="地下城下載進度">
@@ -4515,16 +4569,17 @@ const JobCombo=(()=>{
     }
     return 0;
   }
-  function fivePaths(){
+  function pathsFor(size){
     const state=B?.jobCombo;
-    if(!enabled()||!state||state.used.includes(5))return [];
-    const path=book().paths[2],options=[];
-    for(let n=Math.min(4,state.recent.length);n>=0;n--){
+    if(!enabled()||!state||state.used.includes(size))return [];
+    const path=book().paths[size-3],options=[];
+    for(let n=Math.min(size-1,state.recent.length);n>=0;n--){
       const prefix=n?state.recent.slice(-n):'';
       if(matches(prefix,path))options.push({remaining:path.slice(n),wild:prefix.includes('白')});
     }
     return options;
   }
+  const fivePaths=()=>pathsFor(5);
   function preview(id,state=B?.jobCombo){
     if(!enabled()||!state)return {before:0,after:0,skill:null,bonus:null};
     const mode=styles[state.style],before=length(state.recent,state.used);
@@ -4597,12 +4652,31 @@ const JobCombo=(()=>{
     const part=n?recent.slice(-n):'';
     return [...new Set(book().paths.filter(p=>p.length>n&&!B.jobCombo.used.includes(p.length)&&matches(part,p)).map(p=>p[n]))].join('');
   }
+  function recipeStatus(path,state){
+    if(!state||state.used.includes(path.length))return dots(path);
+    const option=pathsFor(path.length)[0];
+    if(!option)return dots(path);
+    const progress=path.length-option.remaining.length;
+    const candidates=B.hand.flatMap((o,i)=>{
+      const hue=color(o.id),need=option.remaining[0];
+      if(CARDS[o.id].CURSE||!(hue===need||hue==='白'&&!option.wild))return [];
+      const p=preview(o.id);
+      if(progress===path.length-1&&p.after!==path.length)return [];
+      return [{i,cost:previewManaCost(o),wild:hue==='白'}];
+    }).sort((a,b)=>a.cost-b.cost||a.wild-b.wild);
+    const c=candidates[0],ready=c&&c.cost<=B.mana;
+    const tip=!c?'缺'+option.remaining[0]+'牌':!ready?'差 '+(c.cost-B.mana)+' 魔':
+      progress===path.length-1?'可發動':(c.wild?'白代'+option.remaining[0]:'接'+option.remaining[0])+' · '+Math.max(0,c.cost)+' 費';
+    const marks=[...path].map((h,i)=>'<i data-hue="'+h+'" class="'+(i<progress?'linked':i===progress?'needed':'later')+'">'+h+'</i>').join('');
+    return marks+'<small class="pathCount">'+progress+'/'+path.length+'</small>'+
+      (ready?'<button type="button" class="pathNext" data-path-card="'+c.i+'" aria-label="定位手牌 '+hesc(CARDS[B.hand[c.i].id].n)+'">'+tip+'</button>':'<small class="pathShort">'+tip+'</small>');
+  }
   function table(state){
     const data=book();
     return '<div class="skill-table"><div class="classStyle">'+data.style+'</div>'+data.moves.map((m,i)=>{
       const n=i+3,done=state?.used.includes(n);
       return '<div class="skill-line'+(done?' earned':'')+'"><b>'+n+' 連　'+m.name+(done?' ✓':'')+'</b><span>'+m.effect+
-        '</span><div>'+dots(data.paths[i])+'</div></div>';
+        '</span><div>'+recipeStatus(data.paths[i],state)+'</div></div>';
     }).join('')+'</div>';
   }
   const legend=()=>'<div class="skill-key">'+Object.values(roles).map(([c,l])=>'<span>'+dots(c)+l+'</span>').join('')+'</div>';
@@ -4629,9 +4703,9 @@ const JobCombo=(()=>{
       '<div class="mode-info">'+m.name+(m.reward?'　'+m.rule+' · '+m.reward.effect+(state.bonus?' ✓':''):'')+'</div>'+
         rules+(typeof lgPort!=='undefined'&&lgPort?'<button id="battleDisplay">畫面設定</button>':'')+'</div>',null,el=>{
           if(el.closest('#battleDisplay')){lgPort.postMessage({kind:'displaySetup'});return false;}
-        const pick=el.closest('[data-locate]');
+        const pick=el.closest('[data-locate],[data-path-card]');
         if(!pick)return el.id==='ok';
-        const index=Number(pick.dataset.locate);
+        const index=Number(pick.dataset.locate??pick.dataset.pathCard);
         if(B?.jobCombo===state)locateBattleCard(index,hand[index]);
         return true;
       });
@@ -4679,7 +4753,7 @@ const JobCombo=(()=>{
       });
     $('veilCard').scrollTop=0;
   }
-  return {role,color,fivePaths,label,guide,reset,preview,previewPair,play,paint,select,styleName:()=>jobName()+'・'+styles[style].name};
+  return {role,color,pathsFor,fivePaths,label,guide,reset,preview,previewPair,play,paint,select,styleName:()=>jobName()+'・'+styles[style].name};
 })();
 
 </script>
@@ -11979,6 +12053,36 @@ function companionAbilityFx(kind,index=0,triggerEffect=null,skillLabel=''){
   field.appendChild(root);setTimeout(()=>root.remove(),980);return true;
 }
 
+// Keep the original rendered position until layoutFoes supplies the new rank.
+const rankWalks=new Map();
+function endRankWalk(el){
+  const walk=rankWalks.get(el);
+  if(!walk)return;
+  clearTimeout(walk.timer);
+  el.classList.remove('advance','glideIn');
+  el.style.removeProperty('--walkTime');
+  el.style.removeProperty('--walkDelay');
+  rankWalks.delete(el);
+}
+function clearRankWalks(){for(const el of rankWalks.keys())endRankWalk(el);}
+addEventListener('resize',clearRankWalks);
+function startRankWalk(el,f){
+  el.classList.remove('arrive');
+  el.style.animationDelay='';
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||
+     document.documentElement.dataset.dungeonQuality==='reduced'){
+    endRankWalk(el);return;
+  }
+  const duration=f.row?720:f.boss?1280:1040,delay=65+f.row*45;
+  const prior=rankWalks.get(el);
+  if(prior)clearTimeout(prior.timer);
+  el.style.setProperty('--walkTime',duration+'ms');
+  el.style.setProperty('--walkDelay',delay+'ms');
+  el.classList.toggle('glideIn',el.matches('.airborne,.motion-hover,.wallwalker'));
+  el.classList.add('advance');
+  rankWalks.set(el,{arrives:performance.now()+duration+delay,
+    timer:setTimeout(()=>endRankWalk(el),duration+delay+50)});
+}
 function advanceRows(previous){
   const living=B.foes.filter(f=>!f.dead);
   const rows=[...new Set(living.map(f=>f.row))].sort((a,b)=>a-b);
@@ -11997,13 +12101,9 @@ function advanceRows(previous){
     if(!f.boss)rollIntent(f);
     if(!row)promoted=true;
     const el=document.getElementById(f.uid);
-    if(el){
-      el.classList.remove('advance','arrive');
-      el.style.animationDelay='';
-      void el.offsetWidth;
-      el.classList.add('advance');
-    }
+    if(el)startRankWalk(el,f);
   }
+  if(moved&&rankWalks.size)void $('field').offsetWidth;
   if(promoted){
     if(!old||old.dead||old.row>0)B.target=B.foes.indexOf(rowOf(0).find(f=>f.lane===old?.lane)||rowOf(0)[0]);
     toast('後排前進！',1300);
@@ -12372,6 +12472,7 @@ function renderFoes(){
     if(el.classList.contains('dying'))continue;
     const foe=B.foes.find(f=>f.uid===el.id);
     if(!foe||foe.dead){
+      endRankWalk(el);
       if(foe?.dead&&!foe.hitQueued)battleCues.show('ko',el);
       el.classList.add('dying');setTimeout(()=>el.remove(),450);
     }
@@ -12539,6 +12640,7 @@ function addBattleHandLimit(n){
 }
 
 function clearBattleTemporaryState(){
+  clearRankWalks();
   DungeonDrops.clear();
   battleCues.clear();
   if(!B)return;
@@ -12856,6 +12958,12 @@ function enemyPhase(i,done){
   B.busy=true;
   const f=alive[i];
   if(f.row>0){enemyPhase(i+1,done);return;}
+  const approaching=rankWalks.get($(f.uid));
+  if(approaching&&approaching.arrives>performance.now()){
+    const owner=B;
+    setTimeout(()=>{if(B===owner&&!owner.over)enemyPhase(i,done);},Math.ceil(approaching.arrives-performance.now()));
+    return;
+  }
   if(f.frozen>0){
     f.frozen--;popDmg(f,0,false,'❄ 凍結');toast('❄️ '+f.n+' 被凍結，無法行動',1100);
     setTimeout(()=>enemyPhase(i+1,done),360);return;
@@ -12965,6 +13073,10 @@ function refreshStatus(){
 }
 
 function renderAll(){
+  const support=$('supBtn');
+  support.disabled=!!(B.pvp||(DUEL&&!DUEL.done)||B.manualSupport);
+  support.textContent=B.manualSupport?'已支援':'👥 支援';
+  support.title=B.manualSupport?'本場已使用「'+B.manualSupport+'」':support.disabled?'對戰不開放支援':'支援技能';
   updateBattleMathButton();
   renderFoes();renderReinf();
   $('comboBig').textContent=B.chain;
@@ -13106,14 +13218,18 @@ function renderHandAndCombo(){
     const boost=Runes.info(o,c);
     if(boost){el.dataset.boost=boost;el.title=boost;}
     const hint=JobCombo.preview(o.id),skill=ok&&(hint.skill||hint.bonus);
-    if(skill){el.classList.add('can-skill');el.title='可發動 '+skill.name+' · '+skill.effect;}
+    if(skill){
+      el.classList.add('can-skill');
+      if(hint.skill)el.dataset.finish=hint.after;
+      el.title=[boost,...[hint.skill,hint.bonus].filter(Boolean).map(m=>'可發動 '+m.name+' · '+m.effect)].filter(Boolean).join('，');
+    }
     const rank=RARITY[c.r||'C'],gem=o.gem&&GEMS[o.gem],description=cardEffectText(o,c);
     const upgrade=c.FUSE?'合成 '+c.FUSE:c.EVO?'進化':'';
     el.innerHTML=`<div class="cost${exact?' need':''}${c.neg?' neg':''}">${cardCostText(c)}</div>
       <div class="chip ${!ok?'short':isNeg?'ng':cont?'go':'rs'}">${tag}</div>
       ${Runes.socket(o)}${battleGlyph(o,c)}
       <div class="cn">${c.n}</div><div class="ct">${description}</div>
-      <div class="cardNotes"><span class="role-name">${JobCombo.label(o.id)}</span><span style="color:${rank.col}">${rank.n}</span>
+      <div class="cardNotes"><span class="role-name">${ok&&hint.skill?hint.after+'連':JobCombo.label(o.id)}</span><span style="color:${rank.col}">${rank.n}</span>
        ${upgrade?'<span>'+upgrade+'</span>':''}
        ${gem?'<span style="color:'+gem.col+'">◆'+(o.perfect?'+3':'')+'</span>':''}
       </div>`;
@@ -15161,17 +15277,18 @@ const DungeonClimb=(()=>{
     return after>before?(before?10:4):0;
   }
   // Search only the outstanding colours. Do not assume future draws or random discounts.
-  function fiveStarts(hand){
+  function fiveStarts(hand,size=5){
     const scores=new Map();
     if(typeof JobCombo==='undefined'||!JobCombo.fivePaths)return scores;
-    const paths=JobCombo.fivePaths();
+    const paths=JobCombo.pathsFor(size);
     if(!paths.length)return scores;
     const colors=B.hand.map(o=>JobCombo.color(o.id)),limit=manaStorageLimit(B);
     const used=new Set();
     let budget=2400;
     function search(path,pos,wild,step,chain,mana,rare,legend,first,quality){
       if(pos===path.length){
-        scores.set(first,Math.max(scores.get(first)||0,145-10*path.length+quality));
+        const base=size===5?145:size===4?69:46;
+        scores.set(first,Math.max(scores.get(first)||0,base-(size===5?10:5)*path.length+quality));
         return;
       }
       if(--budget<0)return;
@@ -15210,7 +15327,9 @@ const DungeonClimb=(()=>{
     };
     const risk=Math.max(0,alive.reduce((n,f)=>n+danger(f),0)-B.block);
     const hand=B.hand.map(effCard);
-    const five=fiveStarts(hand);
+    let routes=fiveStarts(hand);
+    if(!routes.size)routes=fiveStarts(hand,4);
+    if(!routes.size)routes=fiveStarts(hand,3);
     let best=null;
     B.hand.forEach((o,i)=>{
       const c=hand[i];
@@ -15267,7 +15386,7 @@ const DungeonClimb=(()=>{
         const save=Math.min(risk,guard)+recovery;
         const remaining=S.hp+recovery-(c.selfDmg||0)-Math.max(0,risk-guard-prevented);
         const safety=remaining<=0?-500+Math.max(-100,remaining)*5:0;
-        const route=five.get(i)||0;
+        const route=routes.get(i)||0;
         const score=safety+(cont?27:0)+(follow?18:0)+(interrupts?170:0)+colorBonus+(kills?0:planned)+route+
           Math.min(60,damage+blocked*.45+(c.sp?10:0))+kills*45+prevented+(kills===alive.length?320:0)+
           save*(risk>=S.hp?8:S.hp<S.maxhp*.4?4:1.3)+(c.draw||0)*6+(c.manaGain&&B.mana<4?15:0)+
@@ -17873,8 +17992,73 @@ const SUPPORTS={
  num:{n:'因數分解',f:()=>{B.supBoost=1;return '本回合所有傷害 +50%';}},
   bard:{n:'調和級數',f:()=>{const n=gainPlayerBlock(25,0);return '獲得 '+n+' 護盾';}},
 };
+// Manual support belongs to this battle only. Automatic companion procs keep
+// their own trigger counts and continue to share the normal effect caps.
+function manualSupportReady(){
+  return B&&!B.over&&!B.busy&&!B.cardResolving&&!B.mathQuizPending&&!B.openingPending&&
+    !B.victoryQueued&&!B.leveling&&!B.pvp&&!(DUEL&&!DUEL.done)&&S.hp>0;
+}
+function supportAvailable(e){
+  const t=B.followerTotals||{};
+  switch(e.type){
+    case 'block':return B.block<playerShieldCap()&&(t.block||0)<32;
+    case 'heal':return S.hp<S.maxhp&&(t.heal||0)<24;
+    case 'mana':return B.mana<manaStorageLimit(B)||(B.followerMana||0)<2;
+    case 'draw':return B.hand.length&&(B.draw.length||B.disc.length)&&(t.draw||0)<2;
+    case 'power':return (B.followerPower||0)<.25;
+    case 'strike':return !B.teacherFinal&&B.foes.some(f=>!f.dead&&!f.row&&f.hp>1)&&(t.strike||0)<18;
+    case 'burn':return !B.teacherFinal&&(t.burn||0)<12;
+    case 'weaken':return (B.followerWeaken||0)<.2;
+    case 'luck':return (B.luckHits||0)<2;
+    case 'cleanse':return (t.cleanse||0)<2&&[...B.hand,...B.draw,...B.disc].some(o=>o.id==='curse');
+    case 'regen':return (B.followerRegen||0)<6;
+    default:return false;
+  }
+}
+function soloSupportScreen(){
+  const owner=B;
+  const skills=(S.followers||[]).filter(k=>FOES[k]&&S.monsterDex?.includes(k)).slice(0,5).map(kind=>{
+    const d=companionDef(kind);
+    return {kind,name:d.n,skill:d.skill,effects:fusionEffectsOf(kind)};
+  });
+  const job=JOBS[S.job]||JOBS.ext;
+  const [skill,type,value]=({
+    geo:['幾何壁壘','block',12],alg:['術式強化','power',.08],stat:['精準瞄準','luck',1],
+    prob:['幸運一擊','luck',1],num:['數列回春','regen',2],bard:['和弦守護','block',12]
+  })[S.job]||['緊急架盾','block',10];
+  skills.push({name:job.n,skill,effects:[{type,value}]});
+  const rows=skills.map((s,i)=>{
+    const effects=s.effects.filter(supportAvailable);
+    const detail=effects.map(e=>supportEffectLabel(e.type,e.value)).join(' · ');
+    const icon=s.kind?'<img src="'+petCardArtData(s.kind)+'" alt="">':'<span class="soloBadge">'+job.ic+'</span>';
+    return '<button type="button" data-call="'+i+'" '+(effects.length?'':'disabled')+'>'+icon+
+      '<span><small>'+hesc(s.name)+'</small><b>'+hesc(s.skill)+'</b><span>'+hesc(detail||'已達上限或目前無法生效')+'</span></span></button>';
+  }).join('');
+  overlay('<section class="soloSupport"><div><h1>戰鬥支援</h1><button id="supBack">返回戰鬥</button></div>'+
+    '<p>每場選一招，點選立即發動。不耗法力，保留連招。</p>'+
+    '<div class="soloChoices">'+rows+'</div><p>'+(skills.length===1?'到研究所的「編隊與培育」加入同行夥伴，就能選用牠們的技能。':'同行夥伴仍會自動支援。手動與自動效果共用能力上限。')+'</p></section>',null,el=>{
+    if(el.closest('#supBack'))return true;
+    const btn=el.closest('[data-call]');
+    if(!btn||btn.disabled||owner!==B||!manualSupportReady()||B.manualSupport)return false;
+    const i=Number(btn.dataset.call),s=skills[i];
+    if(!s||s.kind&&!S.followers.includes(s.kind))return false;
+    const effects=s.effects.filter(supportAvailable);
+    if(!effects.length)return false;
+    B.manualSupport=s.skill;
+    const notes=effects.map(applyOneFollowerEffect);
+    $('veil').classList.add('hide');
+    if(s.kind&&!matchMedia('(prefers-reduced-motion: reduce)').matches)companionAbilityFx(s.kind,i,effects[0],s.skill);
+    renderAll();toast(s.skill+' · '+notes.join('＋'),2200);
+    return true;
+  });
+  $('veilCard').scrollTop=0;
+}
 function supportScreen(){
-  if(!coop||!PARTY.length){ toast('非合作模式',1200); return; }
+  if(!manualSupportReady()||!$('veil').classList.contains('hide'))return;
+  if(!coop||!PARTY.length){
+    if(B.manualSupport){toast('本場已使用「'+B.manualSupport+'」');return;}
+    soloSupportScreen();return;
+  }
   const rows=PARTY.map((m,i)=>{
     const J=JOBS[m.job], SP=SUPPORTS[m.job];
     return `<div class="prow${m.used?' used':''}" data-s="${i}">
@@ -17895,6 +18079,7 @@ function supportScreen(){
       if(m.used){ toast(m.name+' 這場已經支援過了',1300); return false; }
       m.used=true;
       const txt=SUPPORTS[m.job].f();
+      advanceRows();targetFoe();
       shake();
       $('veil').classList.add('hide');
       toast(m.name+' 的「'+SUPPORTS[m.job].n+'」：'+txt,2200);
