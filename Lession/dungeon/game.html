@@ -2156,6 +2156,15 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 #field .foe button.finfo > span{display:block;line-height:14px}
 #field .foe button.finfo .fint{font-size:12px;color:#ffd69b}
 #field .foe .beamPower{color:#ffb5a9}
+#field .royal-disk{position:absolute;left:0;top:0;width:calc(var(--r)*2.72);height:auto;transform:translate(-50%,-50%);image-rendering:pixelated;opacity:.52;pointer-events:none}
+#field .eyering.full .royal-disk{opacity:.92;filter:drop-shadow(0 0 3px var(--royal))}
+#field .eyering .beye{width:14px;height:14px;margin:-7px;border-radius:3px;border-color:#75658d;box-shadow:0 0 0 1px #140e27}
+#field .eyering .beye.on{background:var(--royal,#ff784a);border-color:#fff4c9;box-shadow:0 0 6px var(--royal,#ff784a)}
+#field .eyering .beye.on i{background:#24132b;border-radius:0}
+#field .eyering.full .beye{animation:none}
+#field .eyering .beye.just{animation:royalPulse .38s steps(5)}
+@keyframes royalPulse{0%{scale:.7}45%{scale:1.35;filter:brightness(1.65)}100%{scale:1}}
+@media(prefers-reduced-motion:reduce){#field .eyering .beye.just{animation:none}}
 #field .foe button.finfo .def{color:#a2ebff}
 #field .foe button.finfo .curse{color:#efb3ff}
 #field .foe.urgentPlan button.finfo{border-color:#ffb377;background:#612238}
@@ -2199,7 +2208,10 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 .battleCue b{background:#111328b8;text-shadow:0 1px 2px #080a20;border:1px solid currentColor;border-radius:4px;padding:0 3px}
 #field .cue-ko{color:#ffe39a}
 #field .cue-burn{color:#ffb17f}
-#field .foe .eyering{top:calc(var(--feet)*.48)}
+#field .foe .eyering{top:calc(var(--feet)*.36)}
+#field .foe.urgentPlan .beamPower{color:#fff0cb;text-shadow:0 0 5px var(--royal)}
+#field .foe.urgentPlan .eyering .beye:not(.on){border-color:#fff7aa;background:#27192e;box-shadow:0 0 0 2px #160d21,0 0 9px #ffd549}
+#field .foe.urgentPlan .eyering .beye:not(.on) i{background:#fff7aa}
 #field .foe.front.sel .rowTag{top:calc(var(--feet)*.64)}
 #field .foe.sel:not(.dying) .targetCorners{
  position:absolute;inset:3% 5% auto;height:calc(var(--feet)*.87);
@@ -12354,6 +12366,37 @@ function paintArena(g,W,H,zone){
   }
   g.restore();
 }
+// 六座封印共用像素圖案，牆燈與蓄力環使用同一套形狀和色盤。
+const royalMarks=[
+  [8,12,22,55,59,30,12],[0,63,63,0,63,63,0],[12,12,18,18,33,63,0],
+  [3,3,15,12,60,48,48],[14,24,48,48,49,30,12],[63,51,33,45,33,51,63]
+];
+function stampRoyal(g,id,x,y,s){
+  royalMarks[id].forEach((bits,j)=>{
+    for(let i=0;i<6;i++)if(bits&(32>>i))g.fillRect(x+(i-3)*s,y+(j-3)*s,s,s);
+  });
+}
+function paintTorches(g,w,h,id){
+  if(!BOSS_MOVES[id]||w<200||h<90)return;
+  const tint=BOSS_MOVES[id][1];
+  g.save();
+  for(const side of [-1,1])for(const t of [.38,.64,1]){
+    const x=Math.round(w*(.5+side*.445*t)),y=Math.round(h*(.37+.12*t)),s=Math.max(1,Math.round(Math.min(w/200,h/115)*t));
+    const glow=g.createRadialGradient(x,y,0,x,y,24*s);
+    glow.addColorStop(0,tint+'80');glow.addColorStop(1,tint+'00');
+    g.globalAlpha=.28+t*.56;g.fillStyle=glow;g.fillRect(x-24*s,y-24*s,48*s,48*s);
+    g.fillStyle='#0e0c20';g.fillRect(x-5*s,y-6*s,10*s,13*s);
+    g.fillStyle='#766186';g.fillRect(x-6*s,y-7*s,12*s,s);g.fillRect(x-6*s,y+6*s,12*s,s);
+    g.fillStyle=tint;stampRoyal(g,id,x,y,s);
+    g.fillRect(x-4*s,y+8*s,8*s,s);
+    g.fillStyle='#fff3bf';g.fillRect(x-2*s,y+8*s,4*s,s);
+    for(let j=0;j<6;j++){
+      g.globalAlpha=t*(.52-j*.08);g.fillStyle=tint;
+      g.fillRect(x+side*j*s-3*s,y+(11+j*2)*s,(6+j)*s,s);
+    }
+  }
+  g.restore();
+}
 function drawFieldBg(){
   const c=$('fieldBg'),f=$('field');
   const W=c.width=f.clientWidth,H=c.height=f.clientHeight;
@@ -12424,6 +12467,7 @@ function drawFieldBg(){
   const mist=g.createRadialGradient(vx,vy,0,vx,vy,Math.min(W,H)*.42);
   mist.addColorStop(0,'#7876a663');mist.addColorStop(.55,'#4b487535');mist.addColorStop(1,'#31315c00');
   g.fillStyle=mist;g.fillRect(0,0,W,H);
+  paintTorches(g,W,H,S.zone||0);
   g.restore();
   // The scenery extends under the notch, without moving combat hit targets.
   const edge=document.documentElement.dataset.insets?.split(',').map(Number);
@@ -12611,11 +12655,30 @@ function renderFoes(){
     if(f.boss&&f.row>0)el.querySelector('.eyering')?.remove();
     if(f.boss&&!f.row){
       let ring=el.querySelector('.eyering');
-      if(!ring||ring.dataset.n!=String(f.eyes||6)){
+      if(!ring||ring.dataset.n!=String(f.eyes||6)||ring.dataset.boss!==String(bossIndex(f))){
         if(ring) ring.remove();
         ring=document.createElement('div');
         ring.className='eyering';
         ring.dataset.n=String(f.eyes||6);
+        ring.dataset.boss=String(bossIndex(f));
+        const id=bossIndex(f);
+        if(id>=0){
+          const tint=BOSS_MOVES[id][1];
+          el.style.setProperty('--royal',tint);
+          const disk=document.createElement('canvas');
+          disk.width=disk.height=128;disk.className='royal-disk';
+          const ink=disk.getContext('2d');
+          ink.fillStyle=tint;
+          for(let k=0;k<192;k++){
+            const angle=k*Math.PI/96;
+            for(const r of [47,57]){
+              if(r===57&&k%16<4)continue;
+              ink.fillRect(Math.round(64+r*Math.cos(angle)),Math.round(64+r*Math.sin(angle)),1,1);
+            }
+            if(k%32===0)stampRoyal(ink,id,Math.round(64+52*Math.cos(angle)),Math.round(64+52*Math.sin(angle)),1);
+          }
+          ring.appendChild(disk);
+        }
         const n=f.eyes||6;
         for(let i=0;i<n;i++){
           const a=(i/n)*360-90;
@@ -12633,7 +12696,7 @@ function renderFoes(){
         if(on&&!e.classList.contains('on')){ e.classList.add('on','just'); setTimeout(()=>e.classList.remove('just'),400); }
         if(!on) e.classList.remove('on','just');
       });
-      ring.classList.toggle('full',(f.open||0)>=(f.eyes||6));
+      ring.classList.toggle('full',(f.open||0)>=(f.eyes||6)-1);
     }
     el.querySelector('.rowTag').textContent=f.row?(B.deepRaid?String(f.row+1)+'排':'後'):'前';
     const plan=foePlan(f);
