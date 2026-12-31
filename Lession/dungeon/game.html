@@ -4235,7 +4235,15 @@ function restoreCharacter(d,includeStoredProgress){
 }
 
 function saveChar(){
-  try{lgStore.setItem('mathDungeonChar',JSON.stringify(characterSnapshot()));}
+  try{
+    const snapshot=characterSnapshot();
+    // 勝利已確定時先保存動畫中的掉落。只改快照，重複存檔也不會累加。
+    if(B?.victoryQueued&&!B.lootCollected&&!B.pvp){
+      snapshot.gold+=B.pendingGold||0;
+      snapshot.xp+=B.pendingXp||0;
+    }
+    lgStore.setItem('mathDungeonChar',JSON.stringify(snapshot));
+  }
   catch(e){ /* 無痕模式或檔案協定可能不允許，忽略 */ }
 }
 
@@ -11148,6 +11156,7 @@ function afterMove(){
       if(firstDungeonPrologueActive()){
         teacherPrologueEncounter();return;
       }
+      if(DungeonClimb.stopAtStairs())return;
       const nextFloor=fl+1;
       markRebirthFloor(nextFloor);
       const k=zoneOf().k;
@@ -13495,6 +13504,7 @@ function queueBattleVictory(){
     B.victoryFinalizing=true;winBattle();
   };
   emitUnclaimedKillLoot();
+  saveChar();
   const owner=B;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(()=>{if(B===owner&&!owner.over&&!owner.lootCollected)DungeonDrops.collect();},reduced?40:850);
@@ -15162,7 +15172,18 @@ const DungeonClimb=(()=>{
   const toggle=$('climbSwitch'), battleToggle=$('climbStop');
   const optional=new Set(['npc','shop','shrine','forge','beastshrine','numline','stargate','waypoint']);
   let run=null,timer=0,shown=null,shownAt=0;
-  function allowed(){return !firstDungeonPrologueActive()&&!restSave&&!encounterLocked();}
+  // fl 從 0 起算。能手動進入的下一層尚未通關，不列入重刷範圍。
+  function clearLimit(){
+    const z=zoneOf();
+    if((S.cleared??-1)>=(S.zone||0))return z.floors;
+    return Math.min(z.floors-1,Math.max(0,Number(S.meta?.zoneDepth?.[z.k])||0,Number(S.zoneProgress?.[z.k])||0));
+  }
+  function allowed(){return !firstDungeonPrologueActive()&&!restSave&&!encounterLocked()&&fl>=0&&fl+1<=clearLimit();}
+  function stopAtStairs(){
+    if(!run||fl+2<=clearLimit())return false;
+    stop('已到通關上限，請手動走上樓梯挑戰下一層');
+    return true;
+  }
   function canFight(){return B&&!B.over&&!B.pvp&&!B.teacherPrologue&&!B.teacherFinal&&!DUEL&&allowed();}
   function paint(){
     toggle.classList.toggle('locked',!allowed());
@@ -15193,14 +15214,14 @@ const DungeonClimb=(()=>{
   }
   toggle.onclick=()=>{
     if(run){stop('已切換手動');return;}
-    if(!allowed()){toast(restSave?'請先離開密室':'完成序章後開放 AI 爬塔',2000);return;}
+    if(!allowed()){toast(restSave?'請先離開密室':firstDungeonPrologueActive()?'請先完成序章':'AI 只開放已通關樓層，請先手動通關本層',2400);return;}
     if(!running||busy||bigMapOn)return;
     running=false;
     const star=props.find(p=>p.t==='stargate')&&!StarRoom.claimed();
     overlay('<div class="ai-panel"><div class="kicker">'+zoneOf().n+'　／　'+(fl+1)+'F</div>'+
       '<h1>AI 自動爬塔</h1><p>依手牌規劃職業五連，挑選穿透、環繞和彈射目標。<br>答題、收下夥伴與選獎勵時等你操作。</p>'+
       '<label class="ai-capture"><input type="checkbox" id="aiCapture">遇到新物種，等我決定是否收服</label>'+
-      '<button id="aiStart"><b>▶　自動爬塔</b><small>找鑰匙、走樓梯，直到本區通關</small></button>'+
+      '<button id="aiStart"><b>▶　自動爬塔</b><small>本區僅可重刷至 '+clearLimit()+'F</small></button>'+
       (star?'<button id="aiStar"><b>★　尋找星紋密室</b><small>自動戰鬥，抵達星門就停下</small></button>':'')+
       '<button id="aiCancel">保持手動</button></div>',null,el=>{
         const id=el.closest('button')?.id;
@@ -15273,6 +15294,7 @@ const DungeonClimb=(()=>{
     }
     const dir=route(goal);
     if(dir<0){stop('前方道路不通，請手動探索');return;}
+    if(S.key&&props.some(p=>p.alive&&p.t==='stair'&&p.x===P.x+DIRV[dir][0]&&p.y===P.y+DIRV[dir][1])&&stopAtStairs())return;
     if(stuck([fl,P.x,P.y,P.dir,goal.t].join(':')))return;
     const turn=(dir-P.dir+4)%4;
     act(turn===0?'fw':turn===3?'tl':'tr');
@@ -15498,7 +15520,7 @@ const DungeonClimb=(()=>{
     if(p.t==='stargate'&&run.star){stop();return false;}
     return optional.has(p.t);
   }
-  return {onFloor,stop,paint,active:()=>!!run,skip};
+  return {onFloor,stop,paint,active:()=>!!run,skip,stopAtStairs};
 })();
 
 </script>
