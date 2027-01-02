@@ -2873,6 +2873,17 @@ html[data-insets] #veil #veilCard{
  max-width:100%;max-height:calc(100% - 2px)!important;
 }
 html[data-insets] #toast{top:max(10px,var(--edge-top))}
+#dungeon #bigMap{
+ box-sizing:border-box;
+ padding:max(8px,var(--edge-top)) max(8px,var(--edge-right)) max(8px,var(--edge-bottom)) max(8px,var(--edge-left));
+}
+#dungeon #bigMapCard{display:flex;flex-direction:column;width:min(100%,520px);max-width:100%;max-height:100%;box-sizing:border-box;padding:0 10px 10px;overflow:hidden}
+#bigMapScroll{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#bigMapHead{flex:none;padding:5px 0;margin:0;gap:5px}
+#bigMapHead #bigMapClose{width:44px;height:44px;flex:none;font-size:18px}
+#bigMapHead #bigMapPct{font-size:12px;white-space:nowrap}
+#bigMapLegend .li{font-size:12px;line-height:1.5}
+#bigMapHint{font-size:11px;line-height:1.5;color:#b6acce;letter-spacing:0}
 @media(max-width:640px),(max-height:545px){
  #battle #cmd #cmdTop{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:3px;align-items:center;padding:0 2px 3px;min-height:78px;flex-shrink:0}
  #battle #cmd #cmdTop :is(#hpBottle,#manaBottle){position:relative;inset:auto;transform:none;margin:0;align-self:center}
@@ -3016,11 +3027,13 @@ html[data-insets] #toast{top:max(10px,var(--edge-top))}
     <div id="bigMapCard">
       <div id="bigMapHead">
         <b class="px">🗺 樓層地圖</b><span id="bigMapPct">探索 0%</span>
-        <button id="bigMapClose">✕</button>
+        <button type="button" id="bigMapClose" aria-label="關閉樓層地圖">✕</button>
       </div>
+      <div id="bigMapScroll">
       <canvas id="bigMapCv" width="450" height="450"></canvas>
       <div id="bigMapLegend"></div>
       <div id="bigMapHint">按 M 鍵或點右上小地圖開關　·　陷阱不會顯示在地圖上</div>
+      </div>
     </div>
   </div>
 </div>
@@ -15206,7 +15219,16 @@ function toggleBigMap(force){
   if(!bmCv)return;
   bigMapOn=(force===undefined)?!bigMapOn:force;
   $('bigMap').classList.toggle('hide',!bigMapOn);
-  if(bigMapOn){buildMapLegend();drawBigMap();}
+  if(bigMapOn){
+    buildMapLegend();drawBigMap();
+    const scroll=$('bigMapScroll');
+    if(scroll){
+      const cell=Math.floor(Math.min(bmCv.width/MW,bmCv.height/MH));
+      const y=((bmCv.height-cell*MH)>>1)+(P.y+.5)*cell;
+      scroll.scrollTop=bmCv.clientHeight>scroll.clientHeight
+        ? Math.max(0,y/bmCv.height*bmCv.clientHeight-scroll.clientHeight/2) : 0;
+    }
+  }
 }
 
 function buildMapLegend(){
