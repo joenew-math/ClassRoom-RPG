@@ -884,6 +884,19 @@ code{background:#1a1230;padding:1px 4px;border-radius:3px;color:#ffe38a;font-siz
   border:2px solid #4a3b73;border-radius:6px;max-width:100%;cursor:pointer}
 #campusList{margin-top:8px;display:flex;flex-direction:column;gap:7px;
   max-height:30vh;overflow-y:auto}
+@media(max-width:600px),(max-height:500px){
+ #veilCard:has(#campusList){padding:10px 12px;overflow-y:auto;touch-action:pan-y}
+ #veilCard .campusHeading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+ #veilCard .campusHeading h1{font-size:20px;margin:0;letter-spacing:1px}
+ #veilCard .campusHeading .kicker{display:none}
+ #veilCard .campusHeading #cpBack{min-height:44px;margin:0;padding:6px 14px;letter-spacing:1px}
+ #campusCv{width:min(100%,330px,49vh);height:auto;margin:6px auto}
+ #campusList{max-height:none;overflow:visible;padding-bottom:6px}
+ #campusList .zrow{padding:8px;gap:8px;min-height:48px}
+ #campusList .zinfo{min-width:0;overflow-wrap:anywhere}
+ #campusList .zd{font-size:12px;line-height:1.45}
+}
+@media(max-width:240px){#campusList .zic{display:none}}
 .edgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 .edlbl{grid-column:1/-1;font-size:11px;color:#a99ec9;font-weight:900}
 .edbtn{padding:9px 4px;border-radius:4px;background:rgba(45,33,80,.8);
@@ -15624,7 +15637,8 @@ function zoneEntryScreen(i){
 }
 function campusScreen(msg){
   syncZones();
-  overlay(`<div class="kicker">CAMPUS MAP</div><h1>校園地圖</h1>
+  overlay(`<div class="campusHeading"><div class="kicker">CAMPUS MAP</div><h1>校園地圖</h1>
+    <button class="go" id="cpBack" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">返回</button></div>
     <div class="rank">已通關 ${(S.cleared===undefined?-1:S.cleared)+1} / ${ZONES.length} 棟</div>
     ${campusEdited?`<div class="shmsg" style="font-size:10px">目前使用<b>自訂配置</b>。
       ${canEditCampus()?'可到編輯器按「還原成範本」。':'地圖配置由教師管理。'}</div>`:''}
@@ -15634,7 +15648,7 @@ function campusScreen(msg){
       依<b>龍岡國中 115 學年度教室位置圖</b>建立。${canEditCampus()?'可用下方按鈕微調。':'配置由教師管理。'}</div>
     <div id="campusList"></div>
     ${canEditCampus()?'<button class="go" id="cpEdit" style="background:linear-gradient(180deg,#8fd0ff,#3f7fd0);border-color:#1a3a6a;color:#0a1030">✏ 編輯校園配置</button>':''}
-    <button class="go" id="cpBack" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">返回</button>`,
+    `,
     null,el=>{
       if(el.id==='cpBack'){ setTimeout(introScreen,10); return true; }
       if(el.id==='cpEdit'){ setTimeout(()=>campusEdit(),10); return true; }
@@ -15648,6 +15662,7 @@ function campusScreen(msg){
       return false;
     });
   // 畫圖並綁定點擊
+  $('veilCard').scrollTop=0;
   const cv=$('campusCv');
   if(cv){
     const geo=drawCampus(cv);
