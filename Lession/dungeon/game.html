@@ -2894,6 +2894,15 @@ html[data-insets] #toast{top:max(10px,var(--edge-top))}
  #battle #cmd #hand .ct{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-height:3.95em}
  #battle.bullet #field{transform:none}
 }
+#handStrip{display:none}
+@media(orientation:portrait) and (max-width:640px){
+ #battle #cmd #cmdBtns button{min-height:44px;min-width:44px;font-size:12px}
+ #battle #cmd #handRow{position:relative}
+ #battle #cmd #hand{padding-bottom:10px}
+ #handStrip:not([hidden]){display:flex;gap:3px;position:absolute;bottom:3px;left:9px;right:9px;height:3px;pointer-events:none}
+ #handStrip i{flex:1;border-radius:2px;opacity:.74}
+ #handStrip::after{content:"";position:absolute;inset-block:-2px;left:var(--start);width:var(--seen);box-sizing:border-box;border:1px solid #fff9df;border-radius:3px;background:#fff2}
+}
 @media(max-height:310px) and (orientation:landscape){
  #battle #cmd #hand{padding-block:5px;min-height:127px}
  #battle #cmd #hand .card{height:117px!important}
@@ -13805,6 +13814,40 @@ function updateChainGuide(){
     locateBattleCard(pick.i,pick.o);
   };
 }
+function syncHandStrip(hand){
+  let strip=$('handStrip');
+  if(!strip){
+    strip=document.createElement('div');
+    strip.id='handStrip';
+    strip.setAttribute('aria-hidden','true');
+    hand.parentElement.appendChild(strip);
+    let pending=false;
+    function sync(){
+      pending=false;
+      const width=hand.clientWidth,total=hand.scrollWidth;
+      strip.hidden=!width||total<=width+1;
+      if(strip.hidden)return;
+      const offset=Math.max(0,Math.min(total-width,hand.scrollLeft));
+      strip.style.setProperty('--seen',100*width/total+'%');
+      strip.style.setProperty('--start',100*offset/total+'%');
+    }
+    function queue(){
+      if(!pending){pending=true;requestAnimationFrame(sync);}
+    }
+    hand.addEventListener('scroll',queue,{passive:true});
+    if(typeof ResizeObserver!=='undefined')new ResizeObserver(queue).observe(hand);
+    window.addEventListener('resize',queue);
+    strip.refresh=queue;
+  }
+  const shades={attack:'#ff7067',defense:'#60c0ff',spell:'#cb8cff',support:'#ffdb56',wild:'#fff'};
+  strip.replaceChildren(...Array.from(hand.querySelectorAll('.card'),card=>{
+    const mark=document.createElement('i');
+    mark.style.backgroundColor=shades[card.dataset.role]||'#fff';
+    return mark;
+  }));
+  strip.refresh();
+}
+
 function renderHandAndCombo(){
 
   const m=chainMul()*B.nextMul*S.dmgMul;
@@ -13858,6 +13901,7 @@ function renderHandAndCombo(){
     el.setAttribute('aria-disabled',String(!ok));el.setAttribute('aria-label',c.n+'，'+JobCombo.label(o.id)+'，'+rank.n+upgrade+(gem?'，'+gem.n:'')+'，'+tag+'，'+description.replace(/<[^>]+>/g,'')+(skill?'，'+el.title:''));
     h.appendChild(el);
   });
+  syncHandStrip(h);
   updateChainGuide();
   JobCombo.paint();
   refreshBattleLootHud();
