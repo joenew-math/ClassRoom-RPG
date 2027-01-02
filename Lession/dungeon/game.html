@@ -2012,6 +2012,7 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 .dq-mine{background:#472639;color:#ffc4b6;border-color:#98556c}
 .dq-solution{font-size:clamp(16px,3.5vmin,18px);line-height:1.62;color:#f8f4fd;text-align:left}
 .dq-reward{color:#ffda8c;font-size:16px}
+#veilCard #dqRetry{background:#183f46;color:#beffef;border:1px solid #56b7ae;min-height:38px;padding:6px 10px;border-radius:8px;font-size:14px;width:100%}
 .dq-topics{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .dq-topics span{padding:4px 10px;border:1px solid #83668c;border-radius:6px;font-size:14px;color:#f1d5ff}
 #veilCard #again+button.dq-next{background:#302d50;color:#eeeaff;border-color:#8882a8;box-shadow:0 3px #110e27}
@@ -3434,7 +3435,7 @@ const FOES={
   mush:{n:'蘑菇怪',hp:40,atk:7,art:'mush'},
   bat:{n:'蝙蝠',hp:26,atk:5,art:'bat'},
   skel:{n:'骷髏',hp:54,atk:10,art:'skel'},
-  boss:{n:'地獄守衛',hp:320,atk:19,art:'boss',boss:1},
+  boss:{n:'熔門三首犬',hp:320,atk:19,art:'boss',boss:1},
   // ── 各區域專屬怪物：每個新區域都有自己的新面孔（血量攻擊隨深度成長）──
   slime:{n:'代數史萊姆',hp:34,atk:6,art:'slime'},      // z2
   moth:{n:'符文飛蛾',hp:30,atk:8,art:'moth'},          // z2
@@ -3447,11 +3448,11 @@ const FOES={
   dice:{n:'骰子魔',hp:85,atk:15,art:'dice'},           // z6
   knight:{n:'緋紅騎士',hp:120,atk:18,art:'knight'},    // z6
   // 各區域頭目（樓層守衛也跟著區域換人）
-  boss2:{n:'方程巨像',hp:400,atk:22,art:'boss2',boss:1},
-  boss3:{n:'幾何石像王',hp:500,atk:25,art:'boss3',boss:1},
-  boss4:{n:'級數天守',hp:620,atk:28,art:'boss4',boss:1},
-  boss5:{n:'圓環魔眼',hp:760,atk:32,art:'boss5',boss:1},
-  boss6:{n:'機率之王',hp:900,atk:36,art:'boss6',boss:1},
+  boss2:{n:'等衡巨像',hp:400,atk:22,art:'boss2',boss:1},
+  boss3:{n:'翠稜翼龍',hp:500,atk:25,art:'boss3',boss:1},
+  boss4:{n:'千階鐘樓',hp:620,atk:28,art:'boss4',boss:1},
+  boss5:{n:'蝕月環瞳',hp:760,atk:32,art:'boss5',boss:1},
+  boss6:{n:'擲命小丑皇',hp:900,atk:36,art:'boss6',boss:1},
 };
 
 const FLOOR_MONSTERS=[
@@ -6754,20 +6755,29 @@ function showDungeonQuiz(q,label,submit,{ordered=false,badge='',hint='選擇答�
   });
   const list=$('qopts'),status=$('lg-state');
 }
-function showDungeonResult(q,ok,selected,cb,{reward='',next='繼續',badge='',solution=q.sol}={}){
+function showDungeonResult(q,ok,selected,cb,{reward='',next='繼續',badge='',solution=q.sol,practice=false}={}){
   let completed=false;
   const answer=(type,text,value)=>'<div class="dq-line '+type+'"><span>'+text+'</span><strong>'+dqMath(value)+'</strong></div>';
   const result=(!ok?answer('dq-mine','你的答案',q.opts[selected]):'')+answer('dq-correct','正確答案',q.ans)+
     (solution?'<div class="dq-solution">'+dqMath(solution)+'</div>':'')+
     (reward?'<div class="dq-reward">'+hesc(reward)+'</div>':'')+
+    (!ok&&q.opts.some((_,i)=>dqMatches(q,i))?'<button type="button" id="dqRetry">再練一次 · 不重計分</button>':'')+
     '<button type="button" id="ok" class="dq-next" disabled>'+hesc(next)+'</button>';
-  dqOpen(dqFrame(q,ok?'答對了！':'訂正時間',badge||'第 '+quizStats.total+' 題',result,ok?'pass':'retry'),()=>{
+  dqOpen(dqFrame(q,ok?(practice?'訂正成功！':'答對了！'):'訂正時間',badge||'第 '+quizStats.total+' 題',result,ok?'pass':'retry'),()=>{
     if(completed)return;
     completed=true;
     cb(ok);
   });
   // 避免手機連點答案時，最後一擊剛好落在新出現的繼續按鈕。
   const btn=$('ok');
+  $('dqRetry')?.addEventListener('click',event=>{
+    event.stopPropagation();
+    if(completed||btn.disabled)return;
+    completed=true;
+    showDungeonQuiz(q,'訂正挑戰',i=>{
+      showDungeonResult(q,dqMatches(q,i),i,()=>cb(false),{practice:true,badge:'自主練習',next,solution});
+    },{badge:'不計分',hint:'找出正確答案，原本的成績與獎勵不變'});
+  });
   setTimeout(()=>{if(btn.isConnected)btn.disabled=false},240);
 }
 
@@ -8678,8 +8688,10 @@ function finishDungeonQuiz(q,idx,ok,cb,reward=''){
   else recordWrong(q,false);
   creditQuiz(ok);
   saveChar();
+  const count=quizStats.ok%3;
+  const goal=ok&&!count?'★ 完成三題挑戰！':'三題挑戰 '+count+'/3';
   showDungeonResult(q,ok,idx,cb,{
-    reward:[ok?'知識點 +'+points:'',reward].filter(Boolean).join('　')
+    reward:[ok?'知識點 +'+points:'',reward,goal].filter(Boolean).join('　')
   });
 }
 
@@ -8875,7 +8887,7 @@ function monsterLab(){
     <div class="lab-grid">
       <button id="labFuse">怪物合成<small>可合成 ${ready.length} 組 · 每次 20 金幣</small></button>
       <button id="labTree">七階合成樹<small>搜配方、查素材出處</small></button>
-      <button id="labTeam">編隊與培育<small>同行 ${S.followers.length}/5 · 點能力培育性格</small></button>
+      <button id="labTeam">夥伴編隊<small>同行 ${S.followers.length}/5 · 重新收服可比較性格</small></button>
       <button id="labDex">怪物圖鑑<small>查看物種與技能</small></button>
     </div>
     <div class="desc">${S.monsterDex.length?'研究所與地城共用這台裝置的夥伴和合成紀錄。':'進入地城戰鬥，勝利後有機會收服第一隻夥伴。'}<br>各區 5F、11F 找綠色「合」神殿，答對題目免金幣，第七階限定在神殿合成。</div>
@@ -8894,21 +8906,6 @@ function fusionBlock(r,lab){
   if(lab&&r.tier===7)return '第七階限定在神殿合成';
   if(lab&&!(S.gold>=20))return '地城金幣不足';
   return '';
-}
-function labTraining(kind,choice){
-  const current=monsterPersonality(kind),next=PERSONALITY_BY_ID[choice];
-  const label=p=>p.icon+' '+p.n+' · '+supportEffectLabel(p.extra.type,p.extra.value);
-  overlay(`<div class="kicker">性格培育 · 地城金幣 ${S.gold}</div><h1>${hesc(FOES[kind].n)}</h1>
-    <div class="rank">目前　${hesc(label(current))}</div>
-    ${next?`<div class="desc">花費 10 地城金幣將原性格改成 <b>${hesc(label(next))}</b>，原加成將被取代。<br>${hesc(next.desc)}</div><button class="go" id="trainYes" ${S.gold>=10?'':'disabled'}>${S.gold>=10?'確認培育':'地城金幣不足'}</button>`:
-      '<div class="lab-grid">'+MONSTER_PERSONALITIES.filter(p=>p!==current).map(p=>'<button data-trait="'+p.id+'">'+hesc(label(p))+'</button>').join('')+'</div>'}
-    <button class="go" id="trainBack">返回能力</button>`,null,el=>{
-    if(el.dataset.trait){setTimeout(()=>labTraining(kind,el.dataset.trait),10);return true}
-    if(el.id==='trainYes'&&next&&S.gold>=10&&S.monsterDex.includes(kind)&&S.monsterTraits[kind]!==choice){
-      S.monsterTraits[kind]=choice;S.gold-=10;saveChar();
-    }else if(el.id!=='trainBack')return false;
-    setTimeout(()=>companionInfoScreen(kind),10);return true;
-  });
 }
 function companionScreen(){
   cleanCompanions();
@@ -8968,8 +8965,8 @@ function companionInfoScreen(kind){
       <div class="ml"><b>個體性格｜${p.icon} ${hesc(p.n)}</b><br>${hesc(p.desc)}<br>性格加成：${hesc(supportEffectLabel(p.extra.type,p.extra.value))}</div>
       <div class="ml"><b>SEL 心聲</b><br>「${hesc(p.lines[0])}」<br>「${hesc(p.lines[1])}」</div>
       <div class="ml">隊伍平衡：同一觸發時機最多一隻寵物成功發動；各寵物有每場次數限制，治療、護盾、法力與增傷仍受全隊上限約束。</div></div>
-    ${villageLab?'<button class="go" id="train">培育性格 · 10 地城金幣</button>':''}<button class="go" id="compToggle">${on?'設為待命':'加入同行'}</button><button class="go" id="compInfoBack" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">返回夥伴列表</button>`,null,el=>{
-      if(el.id==='train'&&villageLab){setTimeout(()=>labTraining(kind),10);return true;}if(el.id==='compInfoBack'){setTimeout(companionScreen,10);return true;}
+    <div class="desc">性格天生固定。野生同種可重新收服，成功後再決定是否替換。</div><button class="go" id="compToggle">${on?'設為待命':'加入同行'}</button><button class="go" id="compInfoBack" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">返回夥伴列表</button>`,null,el=>{
+      if(el.id==='compInfoBack'){setTimeout(companionScreen,10);return true;}
       if(el.id==='compToggle'){
         if(on)S.followers=S.followers.filter(k=>k!==kind);else if(S.followers.length<MAX_FOLLOWERS)S.followers.push(kind);else{toast('同行隊伍已滿 '+MAX_FOLLOWERS+' 隻',1500);return true;}
         cleanCompanions();saveChar();setTimeout(()=>companionInfoScreen(kind),10);return true;
@@ -9308,8 +9305,9 @@ function scoutChance(correct,helper){
 
 function scoutTargets(list){
   return (list||[]).filter(m=>m&&m.alive&&!m.inBattle&&!m.boss&&!m.scoutAttempted)
-    .flatMap(m=>[...new Set(m.roster||[])].filter(k=>FOES[k]&&!FOES[k].boss&&!FOES[k].fusionOnly&&
-      !(S.monsterDex||[]).includes(k)).map(kind=>({mob:m,kind})));
+    .flatMap(m=>[...new Set(m.roster||[])].filter(k=>FOES[k]&&!FOES[k].boss&&!FOES[k].fusionOnly)
+      .map(kind=>({mob:m,kind,owned:(S.monsterDex||[]).includes(kind)})))
+    .sort((a,b)=>Number(a.owned)-Number(b.owned));
 }
 
 function beginMonsterEncounter(list,byPlayer,contact){
@@ -9362,9 +9360,9 @@ function scoutScreen(message=''){
   const chance=scoutChance(session.correct,session.helper);
   const helpers=(S.monsterDex||[]).filter(k=>FOES[k]);
   overlay(`<div class="kicker">野外相遇 · 戰前收服</div><h1>答題交朋友</h1>
-    ${scoutPortrait(selected.kind,S.followers.length>=MAX_FOLLOWERS?'同行已滿，收服後進圖鑑待命':'收服後自動同行')}
+    ${scoutPortrait(selected.kind,selected.owned?'已有「'+monsterPersonality(selected.kind).n+'」夥伴，收服成功後可比較性格':S.followers.length>=MAX_FOLLOWERS?'同行已滿，收服後進圖鑑待命':'收服後自動同行')}
     ${message?`<div class="scout-message" role="status">${hesc(message)}</div>`:''}
-    <div class="scout-controls"><label>收服目標<select id="scoutTarget" ${session.answered?'disabled':''}>${session.targets.map((t,i)=>`<option value="${i}" ${i===session.target?'selected':''}>${hesc(FOES[t.kind].n)}</option>`).join('')}</select></label>
+    <div class="scout-controls"><label>收服目標<select id="scoutTarget" ${session.answered?'disabled':''}>${session.targets.map((t,i)=>`<option value="${i}" ${i===session.target?'selected':''}>${hesc(FOES[t.kind].n)}${t.owned?' · 比較性格':''}</option>`).join('')}</select></label>
     <label>指派協助夥伴<select id="scoutHelper" ${session.answered?'disabled':''}><option value="">自己嘗試（沒有夥伴也能收服）</option>${helpers.map(k=>`<option value="${hesc(k)}" ${session.helper===k?'selected':''}>${hesc(FOES[k].n)} · +10%</option>`).join('')}</select></label></div>
     <div class="scout-rate" aria-live="polite"><b>收服機率 ${chance}%</b><progress max="100" value="${chance}" aria-label="收服機率"></progress>
       <span>${session.helper?'夥伴協助 +10% · ':''}已答 ${session.answered}/${SCOUT_RULES.questions} 題，答對 ${session.correct} 題 · ${left?'本次最高 '+limit+'%':'答題結束'}</span></div>
@@ -9409,13 +9407,30 @@ function scoutAttempt(session){
   if(!scoutSessionValid(session)||session.locked)return;
   session.locked=true;
   const target=session.targets[session.target],mob=target.mob;
-  if(mob.scoutAttempted||(S.monsterDex||[]).includes(target.kind)){finishScoutEncounter(session);return;}
+  if(mob.scoutAttempted){finishScoutEncounter(session);return;}
   mob.scoutAttempted=true;
   const helper=(S.monsterDex||[]).includes(session.helper)?session.helper:'';
   const chance=scoutChance(session.correct,helper),success=Math.random()*100<chance;
   if(success){
-    acceptCompanion(target.kind,null,randomMonsterPersonality());
+    const trait=randomMonsterPersonality();
     mob.alive=0;mob.inBattle=0;fbMarkMobs([mob.id]);
+    if(S.monsterDex.includes(target.kind)){
+      const kind=target.kind,old=monsterPersonality(kind),next=PERSONALITY_BY_ID[trait];
+      const label=p=>hesc(p.icon+' '+p.n+' · '+supportEffectLabel(p.extra.type,p.extra.value));
+      overlay('<h1>'+hesc(FOES[kind].n)+' · 收服成功</h1>'+
+        '<div class="desc">同種只能留一隻。替換會放走原夥伴，保留編隊位置與合成圖鑑。和平收服沒有擊殺獎勵。</div>'+
+        '<button class="go" id="scoutContinue">保留原夥伴 · '+label(old)+'</button>'+
+        (old.id===trait?'<p>新夥伴的性格相同，保留原夥伴。</p>':'<button class="go" id="scoutReplace">改留新夥伴 · '+label(next)+'</button>'),null,el=>{
+          if(activeScout!==session||session.resolved)return false;
+          const id=el.closest('button')?.id;
+          if(id==='scoutReplace'&&old.id!==trait&&S.monsterDex.includes(kind)&&monsterPersonality(kind)===old){
+            S.monsterTraits[kind]=trait;saveChar();
+          }else if(id!=='scoutContinue')return false;
+          finishScoutEncounter(session);return false;
+        });
+      return;
+    }
+    acceptCompanion(target.kind,null,trait);
   }
   const more=session.list.some(m=>m.alive);
   overlay(`<div class="kicker">${success?'NEW FRIEND':'SCOUT RESULT'}</div><h1>${success?'🐾 收服成功！':'怪物還不願意加入'}</h1>
@@ -9472,7 +9487,7 @@ const roster={
 "mush":["cap",0,1,0,0,-1], // 蘑菇怪
 "bat":["bat",7,1,0,0,-1], // 蝙蝠
 "skel":["skull",2,1,0,0,-1], // 骷髏
-"boss":["knight",0,1,0,1,6], // 地獄守衛
+"boss":["knight",0,1,0,1,6], // 熔門三首犬
 "slime":["slime",4,1,0,0,-1], // 代數史萊姆
 "moth":["moth",11,1,0,0,0], // 符文飛蛾
 "garg":["garg",9,1,0,0,-1], // 砂岩石像鬼
@@ -9483,11 +9498,11 @@ const roster={
 "ghostm":["ghost",1,1,0,0,-1], // 深淵幽魂
 "dice":["dice",1,1,0,0,-1], // 骰子魔
 "knight":["knight",0,1,1,0,2], // 緋紅騎士
-"boss2":["titan",2,2,0,1,-1], // 方程巨像
-"boss3":["titan",4,3,1,1,6], // 幾何石像王
-"boss4":["guard",4,4,0,1,4], // 級數天守
-"boss5":["eye",1,5,0,1,3], // 圓環魔眼
-"boss6":["king",4,6,0,1,6], // 機率之王
+"boss2":["titan",2,2,0,1,-1], // 等衡巨像
+"boss3":["titan",3,3,1,1,6], // 翠稜翼龍
+"boss4":["guard",4,4,0,1,4], // 千階鐘樓
+"boss5":["eye",1,5,0,1,3], // 蝕月環瞳
+"boss6":["king",4,6,0,1,6], // 擲命小丑皇
 "fmSignLamp":["lamp",5,1,0,0,-1], // 正負燈靈
 "fmFactorBug":["beetle",8,1,0,0,-1], // 因數甲蟲
 "fmFractionMouse":["mouse",3,1,0,0,-1], // 分數書鼠
@@ -9691,8 +9706,10 @@ const ramps=[
  '203450 146395 0ec0cf 72f8f4 e4ffff','28223b 40385e 605387 9f91d9 e4d7ff'
 ].map(s=>s.split(' '));
 const cache=new Map();
-function raster(id){
- if(cache.has(id))return cache.get(id);
+function raster(id,phase=0){
+ phase=Math.max(0,Math.min(3,phase|0));
+ const key=phase?id+':'+phase:id;
+ if(cache.has(key))return cache.get(key);
  if(!Object.hasOwn(roster,id))return null;
  const [k,p,T,v,boss,motif]=roster[id],U=v%4,high=T>=4||boss;
  const a=new Uint8Array(4096),colors=['000000','120d25',...ramps[p],'94383d','f7903b','ffe276','fffdeb','50f4fc','ff6182','523561','864dae','b88bf6','f3d7ff','295387','68c4ed','bbffff'].map(x=>parseInt(x,16));
@@ -9749,7 +9766,7 @@ function raster(id){
  }
  function crown(z=7){P(B,9,z-3,13,z-1,16,z-5,19,z-1,23,z-3,21,z+2,11,z+2);P(Y,9,z-4,13,z-2,16,z-6,19,z-2,23,z-4,21,z,11,z);R(G,11,z,10,1);gem(16,z-.4,1.6)}
  function wing(z=17,bat=false){
-   const t=3+v%6;
+   const t=3+v%6+[0,4,-1,2][phase];
    P(K,14,z,7,t+2,1,t,2,z+3,6,z+2,8,z+6,12,z+4,15,z+6);
    P(S,14,z+1,7,t+3,2,t+1,3,z+1,7,z,9,z+4,12,z+2);
    if(bat){P(M,3,t+2,7,t+4,12,z,7,z-2,4,z);line(L,.9,3,t+2,6,t+3,11,z)}
@@ -9857,7 +9874,7 @@ function raster(id){
    if(bug){
      both(()=>{
        if(k==='moth'){
-         const u=3+U;
+         const u=3+U+[0,3,-1,1][phase];
          P(K,15,16,9,u+1,1,u,3,14,8,17,2,21,7,28,15,23);
          P(M,14,17,9,u+2,2,u+1,4,13,10,17,4,21,7,26,14,21);
          P(L,13,15,8,u+3,3,u+2,6,12);orb(7,10+U,2.8);gem(7,10+U,1.6);E(H,8,21,2.3);E(D,8,21,1.3);
@@ -9909,7 +9926,7 @@ function raster(id){
    if(crab)both(()=>orb(12,15,2.5));
    face(crab?15:19,12.7,sc);
    if(claws||k==='mantis')both(()=>{
-     const y=11+U;
+     const y=11+U+[0,2,-4,-2][phase];
      orb(5,y+4,3.5,3.7);P(M,2,y+4,1,y-4,5,y+1,8,y-3,8,y+4);
      P(H,2,y+2,1,y-4,4,y+1);R(H,3,y+4,2,1)
    });
@@ -9988,8 +10005,10 @@ function raster(id){
    }else{
      orb(16,21,7.5,6.5);face(21,13);
      if(cap){
+       const dz=[0,2,-2,-1][phase];
+       if(dz)for(const x of [6,16,26])star(x,4+Math.abs(x-16)*.42,1.7,Y);
        E(K,16,15,13.5,4.5);E(H,16,15,13,3.8);E(S,16,13,12.5,8.4);
-       P(M,3,15,8,6,16,3,23,6,29,15);E(L,13,9,7,4);
+       P(M,3,15,8,6+dz,16,3+dz,23,6+dz,29,15);E(L,13,9+dz,7,4);
        E(W,10,9,3,2);E(H,20,8,2);E(Y,24,13,1.7);E(W,16,13,1.2)
      }else{both(()=>{orb(9,12,5,6);orb(23,19,4,4)});orb(16,9,6,6);gem(16,13,4,Y)}
    }
@@ -10045,6 +10064,124 @@ function raster(id){
    if(k==='guardian')both(()=>{for(let j=0;j<3;j++)gem(3,7+8*j,2.6,[F,Y,C][j])})
  }
  if(high)both(()=>{star(4,7+U,1.7);star(27,23-U,1.4,A)});
+ // Six independent silhouettes. Phase 1 draws back, 2 strikes, 3 recovers.
+ if(/^boss[2-6]?$/.test(id)){
+   a.fill(0);
+   const lift=[0,1,-2,-1][phase],burst=phase===2;
+   function slab(x,y,w,h){
+     R(K,x-1,y-1,w+2,h+2);R(D,x,y,w,h);R(S,x,y,w-1,h-1);
+     R(M,x,y,w-1,h-2);R(L,x,y,w-1,1);R(H,x,y,1,h-2);
+   }
+   if(id==='boss'){
+     // Obsidian hounds with three independent jaws.
+     both(()=>{
+       P(D,16,18,2,9,5,25,12,28,16,24);
+       orb(9,25,5,4);
+       for(let i=0;i<3;i++)P(Y,5+i*2,29,6+i*2,26,7+i*2,29);
+     });
+     for(const [x,y,r] of [[6,16+lift,5],[26,16+lift,5],[16,12+lift,7]]){
+       const jaw=phase&&[6,16,26][phase-1]===x?3:0;
+       for(const s of [-1,1]){
+         P(D,x+s*r,y,x+s*(r-.6),y-r-3,x+s*r*.34,y-r*.52);
+         P(G,x+s*(r-.8),y-r-1,x+s*(r-1),y-2,x+s*2,y-3);
+       }
+       orb(x,y,r,r*.91);E(D,x,y+1,r-.5,r*.67);
+       for(const s of [-1,1]){
+         line(G,2,x+s*1.5,y,x+s*(r-1),y-2);line(Y,1,x+s*1.5,y,x+s*(r-1),y-2);
+         P(B,x+s*1,y+1,x+s*(r-.3),y,x+s*(r-1),y+4);
+       }
+       R(K,x-3,y+1,6,4+jaw);R(F,x-2,y+4+jaw,4,1);
+       for(const s of [-1,1])P(W,x+s,y+2,x+3*s,y+1,x+2*s,y+4.5);
+       E(K,x,y+1,2,1.4);R(L,x-1,y,2,.5);
+       if(x===16)gem(16,y-4,2.6,Y);
+       if(jaw)star(x,y+6,2.5,Y);
+     }
+     line(G,1,9,22,16,25,23,22);gem(16,25,3,G);
+   }else if(id==='boss2'){
+     // A levitating balance with plus and minus weights.
+     const tilt=[0,2,-3,1][phase];
+     P(D,9,11,23,11,19,25,16,30,13,25);
+     P(M,11,12,21,12,16,28);P(H,12,13,16,26,16,13);
+     line(K,3,3,7+tilt,29,7-tilt);line(Y,1,3,7+tilt,29,7-tilt);
+     for(const s of [-1,1]){
+       const x=16+s*11,y=16-s*tilt;
+       for(const d of [-3,3])line(G,1,x,y-9,x+d,y);
+       slab(x-3.5,y,7,6);R(C,x-2,y+2,4,1);if(s<0)R(C,x-.5,y+.5,1,4);
+       gem(x,y-9,2,Y);
+     }
+     slab(11,5,10,7);R(K,12,8,8,2.5);R(C,13,8.5,6,1);
+     gem(16,4,2.7,C);slab(11.5,14,9,7);
+     for(const j of [15,18])R(burst?W:C,13,j,6,1.5);
+     star(16,27,2,C);
+   }else if(id==='boss3'){
+     // Jade prism wyvern with faceted wings.
+     both(()=>{
+       const t=5+lift*1.5;
+       P(K,15,14,6,t,1,t-1,4,22,8,19,10,24,15,19);
+       P(3,14,15,2,t+1,5,20,8,17,11,22);
+       P(11,13,14,2,t,6,t+2,10,10);P(18,3,t+3,7,16,5,18);
+       line(Y,1,2,t,7,t+2,13,14);gem(6,t+3,1.6,C);
+       P(2,14,13,9,2,15,8);P(6,13,11,10,4,15,9);
+       orb(10,24,3,2);P(H,12,24,7,28,9,24);
+     });
+     P(K,16,6,23,14,16,30,9,14);P(M,16,7,22,14,16,28,10,14);
+     P(L,16,7,10,14,16,27);P(K,10,12,16,15,22,12,16,19);
+     both(()=>line(Y,1.2,11,13,14,15));
+     P(H,16,18,20,22,12,22);P(D,16,19,18,21,14,21);
+     gem(16,9,3,burst?W:C);
+   }else if(id==='boss4'){
+     // Telescoping clock pagoda.
+     line(Y,1,16,1,16,8);star(16,3,2);
+     for(let j=2;j>=0;j--){
+       const z=7+j*7+lift*(2-j)*.7,w=7+3*j;
+       slab(18-w,z,w*2-4,7);
+       for(let x=20-w;x<14+w;x+=3)R(Y,x,z+1,1,3);
+       P(K,16,z-6,16-w+2,z-1,15-w,z-2,18-w,z+1,14+w,z+1,17+w,z-2,14+w,z-1);
+       P(G,16,z-5,16-w,z,16+w,z);line(Y,1,16-w,z-1,16,z,16+w,z-1);
+     }
+     E(K,16,18,7);E(G,16,18,6);E(D,16,18,5);
+     for(let i=0;i<12;i++){const t=i*Math.PI/6;E(Y,16+4.3*Math.cos(t),18+4.3*Math.sin(t),.55)}
+     line(W,1,16,18,16+3*Math.sin(phase*2),18-3*Math.cos(phase*2));line(F,1.3,16,18,13,19);E(Y,16,18,1);
+     for(let j=0;j<3;j++)R(j%2?G:Y,11-j*2,26+j,10+j*4,1);
+   }else if(id==='boss5'){
+     // An eclipsed iris with coiling tentacles.
+     both(()=>{for(let j=0;j<3;j++){
+       const x=3+j*4,z=24+j*2+lift;
+       for(const [c,w] of [[K,4],[S,3],[L,1]])line(c,w,12+j,17,x+3,z-3,x,z,x-1,z-3);
+       E(C,x,z,.65);
+     }});
+     orb(16,14,11,10);
+     for(let pass=0;pass<2;pass++){
+       for(let j=0;j<128;j++){
+         const t=j*Math.PI/64;
+         if((Math.sin(t)>0)!==!!pass)continue;
+         const x=15*Math.cos(t);E(j%8?G:Y,16+x,14+5*Math.sin(t)-x*(.3+lift*.09),.85);
+       }
+       if(!pass){
+         E(K,16,13,10,7);E(16,16,13,9,6);E(W,16,12,8,5);
+         E(14,16,13,5.5);E(F,16,13,4.5);E(K,16,13,burst?3.5:1.6,4.6);
+         E(W,14,11,1.45);star(19,14,1.4,C);
+       }
+     }
+     gem(16,4,3,F);
+   }else{
+     // A two-point fool's cap, porcelain mask and floating dice.
+     both(()=>{
+       P(D,16,13,3,29,12,27,16,30);P(M,15,16,5,28,12,25);line(Y,1,15,18,5,28);
+       P(K,16,11,12,2,5,2,2,12,8,8,11,15);
+       P(mirror?F:14,16,10,11,3,6,3,3,11,8,6,12,13);
+       P(mirror?G:15,12,5,7,4,5,7,8,5);orb(3,11,1.6,1.6,G);
+       const y=18+(mirror?-lift:lift)*2;
+       R(K,1,y-4,8,8);R(16,1.5,y-3.5,7,7);R(W,2,y-3,6,5);
+       for(const j of [-2,2]){E(13,5+j,y+j,.8);if(mirror)E(13,5-j,y+j,.8)}
+       E(F,5,y,1);
+     });
+     P(K,8,9,24,9,21,18,16,22,11,18);P(W,9,10,23,10,20,17,16,20,12,17);
+     P(14,16,10,23,10,20,17,16,20);both(()=>line(K,2,11,12,14,14));
+     line(F,1,13,16,16,18,19,16);gem(16,22,3.6,F);
+     crown(7);star(16,4,2,W);
+   }
+ }
  const rgba=new Uint8ClampedArray(64*64*4);
  for(let i=65;i<4031;i++){
    const x=i%64;if(x===0||x===63)continue;
@@ -10053,7 +10190,7 @@ function raster(id){
    if(!index)continue;
    const rgb=colors[index],off=i*4;rgba[off]=rgb>>16;rgba[off+1]=(rgb>>8)&255;rgba[off+2]=rgb&255;rgba[off+3]=255;
  }
- cache.set(id,rgba);return rgba;
+ cache.set(key,rgba);return rgba;
 }
 return {raster,roster};
 })();
@@ -11194,7 +11331,7 @@ function afterMove(){
     }
     else if(p.t==='exit'){
       if(!S.key){ toast('出口被封印了 — 先找到鑰匙',2000); continue; }
-      if(mobs.some(m=>m.alive&&m.boss))toast('地獄守衛尚未擊倒',1500);
+      if(mobs.some(m=>m.alive&&m.boss))toast('本區魔王尚未擊倒',1500);
       else{running=false;winGame();return;}
     }
   }
@@ -11567,6 +11704,8 @@ function drawMonsterAtlasVariant(g,c,kind,baseKind){
 }
 
 function monsterMotionProfile(kind){
+  const royal={boss:'pounce',boss2:'hover',boss3:'hover',boss4:'stomp',boss5:'coil',boss6:'hover'};
+  if(royal[kind])return royal[kind];
   const frame=MONSTER_ATLAS_RUNTIME&&MONSTER_ATLAS_RUNTIME.frames&&MONSTER_ATLAS_RUNTIME.frames[kind];
   const species=frame&&frame.family||((monsterIdentity(kind).species||{}).id)||'beast';
   if(species==='wing'||species==='aqua'||species==='spirit')return 'hover';
@@ -11577,6 +11716,18 @@ function monsterMotionProfile(kind){
   return 'pounce';
 }
 
+function spriteStrike(el,kind){
+  const cv=el?.querySelector('canvas.monsterSprite');
+  if(!cv?.dataset.nativeMonster||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const ticket=cv.poseTicket=(cv.poseTicket||0)+1;
+  for(const [time,phase] of [[0,1],[130,2],[335,3],[570,0]]){
+    setTimeout(()=>{
+      if(!cv.isConnected||cv.poseTicket!==ticket)return;
+      const data=DungeonSprites.raster(kind,phase);
+      if(data)cv.getContext('2d').putImageData(new ImageData(data,64,64),0,0);
+    },time);
+  }
+}
 function foeArt(kind){
   if(kind==='mathTeacherFinal')return teacherBattleArt();
   const pixels=typeof DungeonSprites!=='undefined'&&DungeonSprites.raster(kind);
@@ -11998,7 +12149,38 @@ function insertFoe(f,animate=true){
   if(Math.random()<.5) B.foes.unshift(f); else B.foes.push(f);
 }
 
+// 種族招式只在首次前排攻擊觸發。數值在預告時決定，凍結時不消耗。
+const RACE_MOVES={
+  wing:['掠空','突襲威力 +2',2,0,0],dragon:['龍息','吐息威力 +3',3,0,0],
+  horn:['犄角衝撞','威力 +2，護盾 +1',2,1,0],shell:['甲殼固守','護盾 +6',0,6,0],
+  insect:['結絲','威力 +1，護盾 +3',1,3,0],rabbit:['月步','護盾 +2，回復 2',0,2,2],
+  fox:['狐火','威力 +1，回復 2',1,0,2],beast:['獵群突襲','有前排同伴時威力 +3',3,0,0],
+  aqua:['潮汐','回復 5',0,0,5],serpent:['蛻鱗','解除燃燒，護盾 +2',0,2,0],
+  plant:['扎根','回復 4，護盾 +1',0,1,4],construct:['核心充能','護盾 +4，攻擊力永久 +1',0,4,0],
+  spirit:['靈光','威力 +1，護盾 +2',1,2,0]
+};
+function raceOf(f){
+  if(!f.kind||f.boss||f.teacherBoss||B.pvp||B.teacherPrologue||B.teacherFinal)return null;
+  const species=monsterIdentity(f.kind).species,move=RACE_MOVES[species.id];
+  return move?{species,move}:null;
+}
+function primeRace(f){
+  if(f.raceUsed||f.row>0||f.act!=='atk')return;
+  const race=raceOf(f);
+  if(!race||race.species.id==='beast'&&!B.foes.some(x=>x!==f&&!x.dead&&!x.row))return;
+  f.raceReady=race;f.intent+=race.move[2];
+}
+function castRace(f){
+  if(!f.raceReady||f.raceUsed||f.row>0||f.frozen||f.act!=='atk'||f.dead)return;
+  const {species,move}=f.raceReady;
+  f.raceReady=null;f.raceUsed=true;
+  f.shield=(f.shield||0)+move[3];f.hp=Math.min(f.max,f.hp+move[4]);
+  if(species.id==='serpent')f.burn=0;
+  if(species.id==='construct')f.atk++;
+  popDmg(f,move[0],false,'');refreshStatus();
+}
 function rollIntent(f){
+  f.raceReady=null;
   if(f.row>0){f.act='wait';f.intent=0;return 0;}
   const r=Math.random();
   const t=f.battleType||'';
@@ -12012,6 +12194,7 @@ function rollIntent(f){
     let mul=t==='swift'?1.18:t==='chaos'?(.78+Math.random()*.62):1;
     mul*=1-(B&&B.followerWeaken||0);
     f.act='atk'; f.intent=Math.max(2,Math.round((f.atk+rand(4))*enemyAttackScale()*(f.row?.72:1)*mul));
+    primeRace(f);
   }
   return f.intent;
 }
@@ -12221,6 +12404,7 @@ function foePlan(f){
   }
   if(B.skipEnemy>0)return {label:'先制',detail:'本回合敵方跳過行動。'};
   if(f.frozen>0)return {label:'凍結',detail:'本回合無法行動。'};
+  if(f.act==='atk'&&f.raceReady)return {label:f.raceReady.move[0].slice(0,2)+' '+f.intent,detail:f.raceReady.move[0]+' · 威力 '+f.intent+'（已含種族加成）。'};
   const aid=frontAid(f);
   if(aid)return {label:aid.label+'+'+aid.amount,detail:'自身護盾 +'+(f.intent-(aid.heal?0:aid.amount))+'，'+aid.ally.n+(aid.heal?' 回復生命 ':' 獲得護盾 ')+aid.amount+'。'};
   if(f.act==='def')return {label:'盾+'+f.intent,detail:'將獲得 '+f.intent+' 點護盾。'};
@@ -12716,6 +12900,7 @@ function renderFoes(){
 }
 
 function foeDetail(f){
+  const race=raceOf(f);
   const traitTxt=B&&B.trait==='prime'?'⚡ 場地特性「質數剋星」：出牌數字是質數時傷害加成'
     :B&&B.trait==='abs'?'⚡ 場地特性「絕對值」：負數傷害以絕對值計算':'';
   overlay(`<div class="kicker">ENEMY INFO</div><h1>${f.n}${f.boss?'　<span style="color:#ff8a3b">頭目</span>':''}</h1>
@@ -12723,6 +12908,7 @@ function foeDetail(f){
     <div class="mathbox">
       ${f.expr?`<div class="ml">生命算式：<b>${f.expr}</b>（解出來就知道牠的血量）</div>`:''}
       <div class="ml">下一步：<b>${hesc(foePlan(f).detail)}</b></div>
+      ${race?'<div class="ml">'+race.species.n+' · <b>'+race.move[0]+'</b>　'+race.move[1]+'。'+(f.raceUsed?'本戰已發動。':'前排首次符合條件的攻擊發動一次。')+'</div>':''}
       ${f.burn?'<div class="ml">狀態：🔥 燃燒中（每回合扣血）</div>':''}
       ${f.frozen?'<div class="ml">狀態：❄ 凍結中（下一次敵方行動跳過）</div>':''}
       ${f.boss?`<div class="ml">👁 蓄力之眼 <b>${f.open||0}/${f.eyes||6}</b>　到第一排後每出一張牌就睜眼，<b>達 5 連會破勢、歸零集氣</b></div><div class="ml">🛡 BOSS 鎧甲：5 連前只承受 35% 傷害；5 連後破甲增傷</div>`:''}
@@ -13129,6 +13315,7 @@ function enemyPhase(i,done){
   }
   monsterSay(f,f.hp/f.max<=.3?'low':(f.act||'atk'));
   const usedSpeciesFx=monsterAbilityFx(f);
+  spriteStrike(el,f.art);castRace(f);
   if(f.teacherBoss)teacherTextbookAttackFx(f,'奧義・課本演算連擊');
   else if(!usedSpeciesFx&&(f.act==='atk'||f.act==='curse'))monsterStrikeTrail(f,el);
   if(f.act==='def'){                       // 上盾：自己獲得護盾
@@ -13618,7 +13805,7 @@ function bossEyeBlast(f){
   if(el){ el.classList.remove('blast'); void el.offsetWidth; el.classList.add('blast'); }
   const field=$('field');
   const index=bossIndex(f),move=BOSS_MOVES[index];
-  if(move)bossPixelCast(f,index);
+  if(move){spriteStrike(el,f.art);bossPixelCast(f,index);}
   else if(field){
     const fw=field.clientWidth, fh=field.clientHeight;
     for(let i=0;i<10;i++){
@@ -15706,7 +15893,7 @@ const DungeonClimb=(()=>{
     if(root.firstElementChild!==shown){shown=root.firstElementChild;shownAt=performance.now();}
     if(root.querySelector('#rvForce,#lg-local,#lg-retry,#starEnter')){stop();return;}
     // 不替學生作答、選戰利品、確認邀請、購買或消耗資源。
-    const waitForPlayer=run.pauseForCapture||(activeScout&&
+    const waitForPlayer=run.pauseForCapture&&activeScout?.targets.some(t=>!t.owned)||(activeScout&&
       (run.handledScout===activeScout||activeScout.answered>0||activeScout.locked));
     const next=(!waitForPlayer&&root.querySelector('#scoutFight'))||root.querySelector('#bossCoachGo')||
       (root.querySelector('[data-climb-reward]')&&root.querySelector('#ok'));
@@ -18338,7 +18525,7 @@ function soloSupportScreen(){
   }).join('');
   overlay('<section class="soloSupport"><div><h1>戰鬥支援</h1><button id="supBack">返回戰鬥</button></div>'+
     '<p>每場選一招，點選立即發動。不耗法力，保留連招。</p>'+
-    '<div class="soloChoices">'+rows+'</div><p>'+(skills.length===1?'到研究所的「編隊與培育」加入同行夥伴，就能選用牠們的技能。':'同行夥伴仍會自動支援。手動與自動效果共用能力上限。')+'</p></section>',null,el=>{
+    '<div class="soloChoices">'+rows+'</div><p>'+(skills.length===1?'到研究所的「夥伴編隊」加入同行夥伴，就能選用牠們的技能。':'同行夥伴仍會自動支援。手動與自動效果共用能力上限。')+'</p></section>',null,el=>{
     if(el.closest('#supBack'))return true;
     const btn=el.closest('[data-call]');
     if(!btn||btn.disabled||owner!==B||!manualSupportReady()||B.manualSupport)return false;
