@@ -2628,6 +2628,7 @@ body:has(#veil:not(.hide) .scout-hero) #toast{visibility:hidden}
 .gem-trace.lance-trace{margin:-10px 0 0 -5px;height:20px;border-radius:0;clip-path:polygon(50% 0,100% 70%,65% 55%,50% 100%,35% 55%,0 70%);opacity:.85}
 #veilCard .dtIcon{position:relative}
 #battle #cmd #hand .card[data-boost] .runeArt:after{content:'↑';color:#ffe55e;transform:none;background:none;box-shadow:none;top:2px;right:12px;font-size:14px}
+#battle #cmd #hand .volleyCount{position:absolute;top:23px;right:3px;z-index:3;background:#141027ed;color:#ffe57a;border-radius:4px;padding:1px 3px;font:900 11px/13px system-ui;pointer-events:none}
 #veilCard:has(#openForge){overflow:auto;max-height:94dvh}
 #openForge{display:block;width:100%;padding:10px;color:#fce6ad;background:#31264d;border:1px solid #a18dc7;border-radius:7px;cursor:pointer}
 #battle{overflow:clip;max-width:100%;max-height:100dvh}
@@ -2914,6 +2915,13 @@ html[data-insets] #toast{top:max(10px,var(--edge-top))}
  #battle.bullet #field{transform:none}
 }
 #handStrip{display:none}
+.manaAltar{display:flex;flex-direction:column;gap:9px;max-height:calc(90dvh - var(--edge-top) - var(--edge-bottom) - 44px);color:#ecfaff}
+.manaAltar h1{color:#9ce9ff;font-size:21px;margin:0}
+.manaAltar p{font:500 14px/1.55 system-ui;margin:0;text-align:left}
+.manaAltar .offerList{overflow:auto;overscroll-behavior:contain;display:grid;gap:6px;min-height:60px}
+.manaAltar button{min-height:44px;background:#22233f;border:1px solid #728abc;color:#ffebbd;border-radius:8px;padding:6px 10px;font:700 14px system-ui}
+.manaAltar button small{display:block;color:#adebff}
+.manaAltar #offerConfirm{color:#ffdeae;border-color:#ffa76c;background:#542c35}
 @media(orientation:portrait) and (max-width:640px) and (min-height:540px){
  #battle #field #climbStop{left:4px;top:4px;width:78px;min-height:44px;font-size:12px}
  #battle #field:has(#climbStop:not([hidden])){--hudStart:88px}
@@ -3323,24 +3331,24 @@ const CARDS={
   guard:{n:'硬殼墊板',c:1,block:9,t:'架起墊板，獲得 <b>9</b> 護盾',r:'C'},
   // ── 費用 2 ──
   whip:{n:'捲尺鞭',c:2,dmg:15,t:'捲尺彈擊 <b>15</b> 傷害',evo:'bloody',gem:'hollow',r:'C'},
-  imelda:{n:'便條紙靈感',c:2,dmg:5,draw:1,buff:'attack',t:'<b>5</b> 傷害，抽 1<br>下張紅牌攻擊 +25%',r:'R'},
+  imelda:{n:'便條紙靈感',c:2,dmg:5,draw:1,buff:'attack',t:'<b>5</b> 傷害，抽 1<br>本場攻擊 +25%',r:'R'},
   water:{n:'墨水燃燒彈',c:2,dmg:10,burn:6,t:'墨水爆開 <b>10</b>＋<em>灼燒 6</em>',r:'R'},
   // ── 費用 3 ──
   axe:{n:'旋轉削筆器',c:3,dmg:17,all:1,t:'碎屑旋風，全體 <b>17</b> 傷害',r:'R'},
   pasqua:{n:'安全剪刀快攻',c:3,dmg:22,draw:1,t:'剪紙連斬 <b>22</b>，抽 1',r:'E'},
   // ── 費用 4 ──
-  bible:{n:'課本旋頁',c:4,dmg:10,hits:3,t:'翻頁風刃 <b>10</b> 傷害 ×3',evo:'vespers',gem:'dup',r:'E'},
+  bible:{n:'課本旋頁',c:4,dmg:30,t:'擲出課本<br>每本 <b>30</b> 傷害',evo:'vespers',gem:'dup',r:'E'},
   cross:{n:'三角板迴旋鏢',c:4,dmg:34,t:'精準量角 <b>34</b> 傷害',evo:'heaven',gem:'candel',r:'E'},
   spring:{n:'墨水補充瓶',c:2,wild:1,manaGain:1,draw:1,r:'E',
     t:'<em>通用接續</em>，消耗 2，<b>回復 1</b> 點法力，抽 1'},
   wellspring:{n:'無限墨水匣',c:4,wild:1,manaGain:1,draw:1,r:'L',
     t:'<em>通用接續</em>，消耗 4，<b>回復 1</b> 點法力，抽 1'},
-  focus:{n:'專注貼紙',r:'R',c:1,draw:1,buff:'splash',t:'抽 1 張<br>下張紅牌擴散 35%'},
+  focus:{n:'專注貼紙',r:'R',c:1,draw:1,buff:'splash',t:'抽 1 張<br>本場擴散 +35%'},
   resonate:{n:'文具共鳴',r:'R',c:2,wild:1,manaGain:1,draw:1,
     t:'<em>通用接續</em>，消耗 2，回魔 1，抽 1'},
   overload:{n:'粉筆爆裂',r:'E',c:3,dmg:12,all:1,manaGain:1,
     t:'消耗 3，全體 <b>12</b> 傷害，回魔 1'},
-  scroll:{n:'活頁擴充夾',c:2,draw:1,r:'R',buff:'shots',t:'抽 1 張<br>下張紅牌投射 +50%'},
+  scroll:{n:'活頁擴充夾',c:2,draw:1,r:'R',buff:'shots',t:'抽 1 張<br>本場投射物 +1'},
   // ── 負費卡：費用是負的，打出時「回收」法力 ──
   // 負費卡統一回收 1 點，保留連擊與副作用。
   nDebt:{n:'逾期作業單',c:-1,neg:1,selfDmg:3,r:'R',
@@ -3418,7 +3426,7 @@ const GEMS={
   empty:{n:'精密修正帶',ic:'▱',col:'#8fd0ff',d:'該卡費用 −1'},
   bracer:{n:'雙孔削筆器',ic:'🗜️',col:'#ff9a5a',d:'該卡多攻擊 1 次'},
   hollow:{n:'防水文件夾',ic:'📁',col:'#ff8ab3',d:'該卡額外 +8 護盾'},
-  dup:{n:'複寫紙',ic:'📑',col:'#e26bd6',d:'該卡打出後回到手牌'},
+  dup:{n:'複寫紙',ic:'📑',col:'#e26bd6',d:'該卡打出後回到手牌，輔助牌除外'},
   wings:{n:'索引便利貼',ic:'🔖',col:'#bfe8ff',d:'該卡額外抽 1 張'},
   armor:{n:'硬殼資料夾',ic:'📋',col:'#a99ec9',d:'該卡額外 +6 護盾'},
 };
@@ -3882,7 +3890,8 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 "use strict";
 
 /* 依稀有度權重抽卡（luck 提高稀有度機率）。 */
-function rollCard(pool,luck){
+function rollCard(pool,luck,allowClover=true){
+  if(allowClover&&typeof luckyPool==='function')pool=luckyPool(pool);
   const bag=[];
   for(const id of pool){
     const r=CARDS[id].r||'C';
@@ -3915,7 +3924,7 @@ function effCard(o){
     case 'empty': c.c=Math.max(0,c.c-1); break;
     case 'bracer': c.hits=(c.hits||1)+1; break;
     case 'hollow': c.block=(c.block||0)+8; break;
-    case 'dup': c.back=1; break;
+    case 'dup': if(!oneUseSupport(o))c.back=1; break;
     case 'wings': c.draw=(c.draw||0)+1; break;
     case 'armor': c.block=(c.block||0)+6; break;
   }
@@ -3928,6 +3937,9 @@ function cardCostText(c){
 }
 
 /* 每場戰鬥建立新牌物件並洗牌，避免上一場顯示狀態滲入起手。 */
+function oneUseSupport(o){
+  return !CARDS[o.id].CURSE && JobCombo.role(o.id)==='support';
+}
 function freshBattleDraw(){
   return shuffle(S.deck.filter(o=>o&&CARDS[o.id]).map(o=>({...o,_dealt:0})));
 }
@@ -4129,6 +4141,10 @@ const ZONES=[
 "use strict";
 
 const POTIONS={
+  clover:{n:'四葉草',ic:'🍀',col:'#93f5aa',d:'幸運 +1。下次抽卡或寶石時消耗 1 點，優先稀有以上卡牌、特殊或可進化的寶石。'},
+  powerCard:{n:'力量徽章',ic:'⚔️',col:'#ff9674',battle:1,d:'本場攻擊 +25%，與便條紙共用 +100% 上限。'},
+  studyCard:{n:'經驗筆記',ic:'📘',col:'#83dfff',battle:1,d:'本場勝利時額外獲得 1 點地城經驗，每場限用一張。'},
+  heartCard:{n:'生命果實',ic:'🍎',col:'#ff98ac',d:'角色生命上限 +5，同時回復 5 點生命。'},
   heal:{n:'治療藥水',ic:'🧪',col:'#8fe86a',v:30,d:'回復 30 生命'},
   elixir:{n:'賢者之石',ic:'💎',col:'#e26bd6',v:999,d:'完全回復生命'},
   freeze:{n:'冰封卷軸',ic:'❄️',col:'#8fd0ff',battle:1,d:'凍結全體敵人，使其跳過一次行動'},
@@ -4137,17 +4153,39 @@ const POTIONS={
   medkit:{n:'應急藥包',ic:'🩹',col:'#8fe86a',v:45,d:'緊急回復 45 生命'},
 };
 
-function normalizePot(p){return Object.assign({heal:0,elixir:0,freeze:0,firebomb:0,luck:0,medkit:0},p||{});}
+function normalizePot(p){return Object.assign({heal:0,elixir:0,freeze:0,firebomb:0,luck:0,medkit:0,clover:0,powerCard:0,studyCard:0,heartCard:0},p||{});}
+function luckyPool(pool,gem=false){
+  if(!(S.meta?.cloverLuck>0))return pool;
+  const preferred=pool.filter(id=>gem
+    ? ['bounce','pierce','orbit'].includes(id)||S.deck.some(o=>CARDS[o.id]?.evo&&CARDS[o.id].gem===id)
+    : ['R','E','L'].includes(CARDS[id]?.r));
+  if(!preferred.length||preferred.length===pool.length)return pool;
+  S.meta.cloverLuck--;
+  toast('🍀 四葉草生效 · '+(gem?'特殊或進化寶石':'稀有以上卡牌'),1600);
+  return preferred;
+}
 function potCount(){S.pot=normalizePot(S.pot);return Object.keys(POTIONS).reduce((n,k)=>n+(S.pot[k]||0),0);}
 
 function usePotion(k){
   const P0=POTIONS[k];
   S.pot=normalizePot(S.pot);
   if(!P0||!(S.pot[k]>0)) return false;
+  if(k==='studyCard'&&B?.studyBonus){toast('本場已使用經驗筆記');return false;}
+  if(k==='powerCard'&&B?.supportBuff?.attack>=100){toast('本場攻擊加成已滿');return false;}
   if(P0.battle&&(!B||B.over)){toast(P0.n+'只能在戰鬥中使用',1400);return false;}
   if(P0.v&&S.hp>=S.maxhp){toast('生命已滿，先留著吧',1300);return false;}
   S.pot[k]--;
-  if(P0.v){
+  if(k==='clover'){
+    S.meta??={};S.meta.cloverLuck=(S.meta.cloverLuck||0)+1;
+    toast('🍀 幸運 +1 · 目前 '+S.meta.cloverLuck);
+  }else if(k==='powerCard'){
+    const buff=B.supportBuff??={};buff.attack=Math.min(100,(buff.attack||0)+25);
+    toast('本場攻擊 +'+buff.attack+'%');
+  }else if(k==='studyCard'){
+    B.studyBonus=1;toast('本場勝利額外獲得 1 點經驗');
+  }else if(k==='heartCard'){
+    S.maxhp+=5;S.hp=Math.min(S.maxhp,S.hp+5);toast('生命上限 +5 · 目前 '+S.maxhp);
+  }else if(P0.v){
     const h=Math.min(P0.v,S.maxhp-S.hp);S.hp+=h;popPlayer('+'+h+' ♥','heal',0);
     toast(P0.ic+' '+P0.n+'：回復 '+h+' 生命（剩 '+S.pot[k]+'）',1800);
   }else if(k==='freeze'){
@@ -4168,7 +4206,7 @@ function usePotion(k){
 }
 
 function potionScreen(fromBattle){
-  const rows=Object.keys(POTIONS).map(k=>{
+  const rows=Object.keys(POTIONS).sort((a,b)=>Number(S.pot[b]>0)-Number(S.pot[a]>0)).map(k=>{
     const P0=POTIONS[k],n=S.pot[k]||0;
     return `<div class="uprow${n?'':' poor'}" data-p="${k}">
       <div class="ui"><div class="un">${P0.ic} ${P0.n}　<span class="ulv">×${n}</span></div>
@@ -4176,9 +4214,9 @@ function potionScreen(fromBattle){
       <div class="uc">${n?(P0.battle&&!fromBattle?'戰鬥用':'使用'):'—'}</div></div>`;
   }).join('');
   overlay(`<div class="kicker">ITEMS</div><h1>一次性戰術卡</h1>
-    <div class="rank">生命 ${S.hp} / ${S.maxhp}</div>
+    <div class="rank">生命 ${S.hp} / ${S.maxhp}　🍀 幸運 ${S.meta?.cloverLuck||0}</div>
     <div class="desc" style="margin-bottom:6px">
-      從寶箱取得的道具都是<b>一次性</b>；冰封、燃燒彈與幸運星只能在戰鬥中使用。<br>
+      寶箱道具<b>使用後扣一張</b>，下場不補回。黃色輔助牌則每張每場可用一次。<br>
       永久新卡主要改由<b>戰後升級三選一</b>取得，牌組比較不會失控。</div>
     <div id="uplist">${rows}</div>
     <button class="go" id="potBack">${fromBattle?'返回戰鬥':'關閉'}</button>`,
@@ -4194,7 +4232,7 @@ function potionScreen(fromBattle){
       if(usePotion(k)){
         if(fromBattle)$('veil').classList.add('hide');
         else setTimeout(()=>potionScreen(false),10);
-      }
+      }else return false;
       return true;
     });
 }
@@ -4878,11 +4916,12 @@ const JobCombo=(()=>{
 
 </script>
 <script>const Runes=(()=>{
-  const boosts={attack:[25,'攻擊'],splash:[35,'擴散'],shots:[50,'投射物']};
-  const eligible=(o,c)=>c.dmg&&JobCombo.role(o.id)==='attack';
+  const boosts={attack:[25,'攻擊',100],splash:[35,'擴散',100],shots:[1,'投射物',4]};
+  const eligible=(o,c)=>c.dmg>0;
+  const describe=(k,v)=>boosts[k][1]+' +'+v+(k==='shots'?'':'%');
   function info(o,c){
     if(!eligible(o,c))return '';
-    return Object.entries(B?.supportBuff||{}).map(([k,v])=>boosts[k][1]+' +'+v+'%').join('、');
+    return Object.entries(B?.supportBuff||{}).map(([k,v])=>describe(k,v)).join('、');
   }
   function socket(o){
     const g=GEMS[o.gem],c=CARDS[o.id];
@@ -4891,11 +4930,10 @@ const JobCombo=(()=>{
   }
   function plan(o,c,alive,primary){
     const result=preview(o,c,alive,primary);
-    if(eligible(o,c))B.supportBuff={};
     if(c.buff){
-      const [v,name]=boosts[c.buff];
-      (B.supportBuff??={})[c.buff]=v;
-      toast('本回合下張紅牌 · '+name+' +'+v+'%',1600);
+      const [step,,cap]=boosts[c.buff],buff=B.supportBuff??={};
+      buff[c.buff]=Math.min(cap,(buff[c.buff]||0)+step);
+      toast('本場 '+describe(c.buff,buff[c.buff])+(buff[c.buff]===cap?'（已滿）':''),1600);
     }
     return result;
   }
@@ -4930,7 +4968,7 @@ const JobCombo=(()=>{
       }
       if(scale)targets.set(f,scale*(1+(buff.attack||0)/100)*(f.row>0&&!through.includes(f)?.6:1));
     }
-    return {targets,shots:(c.hits||1)*(1+(buff.shots||0)/100)};
+    return {targets,shots:(c.hits||1)+(buff.shots||0)};
   }
   function animate(item,field){
     const g=CARDS[item.o.id]?.pierce?'pierce':CARDS[item.o.id]?.pattern||item.o.gem;
@@ -4970,13 +5008,14 @@ const JobCombo=(()=>{
     $('veilCard').scrollTop=0;
   }
   function volley(raw,shots,hp,shield,pierce){
-    const before=hp,start=shield;
+    const before=hp,start=shield,ticks=[];
     for(let h=0;h<shots&&hp>0;h++){
       const d=Math.max(1,Math.round(raw*Math.min(1,shots-h)));
       const absorbed=Math.min(shield,pierce?Math.floor(d/2):d);
+      ticks.push(Math.min(hp,d-absorbed));
       shield-=absorbed;hp=Math.max(0,hp-d+absorbed);
     }
-    return {hp,shield,dealt:before-hp,blocked:start-shield};
+    return {hp,shield,dealt:before-hp,blocked:start-shield,ticks};
   }
   return {info,socket,plan,preview,volley,lane,animate,forge};
 })();
@@ -5456,9 +5495,11 @@ function cardDetail(o,from){
   const add=(k,v)=>{ if(v!==undefined&&v!==null&&v!=='') rows.push([k,v]); };
   add('法力消耗', c.wild?'✦ 通用（'+c.c+'）':(c.c<0?'回收 '+Math.abs(c.c):c.c));
   if(from==='battle')add('本次強化',Runes.info(o,c));
-  if(c.buff)add('生效時間','本回合下一張紅牌，同類不疊加');
+  if(oneUseSupport(o))add('限用','每張每場限用一次。打出後不洗回、不回手，下場恢復。');
+  if(c.buff)add('生效時間','本場累積，戰鬥結束歸零。攻擊與擴散各最多 +100%，投射物最多 +4 件。');
   if(c.evo)add('進化配方',GEMS[c.gem].n+' → '+CARDS[c.evo].n);
-  add('傷害', c.dmg?(c.dmg+(c.hits>1?' ×'+c.hits+' 段':'')):null);
+  const shots=(c.hits||1)+(from==='battle'?(B.supportBuff?.shots||0):0);
+  add('傷害', c.dmg?(c.dmg+(shots>1?' ×'+shots+' 段':'')):null);
   add('攻擊範圍', c.dmg?(c.all?'全體':'單體'):null);
   add('範圍修正', c.dmg&&c.all?'實際威力 ×0.68':null);
   add('護盾', c.block||null);
@@ -5521,12 +5562,12 @@ const CARD_FX={
   // 擴散系：全體環擊
   garlic:'ring', poe:'ring', heaven:'ring', fDisc:'ring',
   // 火系：連發火球（重擊與爆發類）
-  water:'fireball', bloody:'fireball', gun:'fireball', axe:'fireball',
-  pasqua:'fireball', fDist:'fireball', nImag:'fireball',
+  water:'fireball', axe:'ring', pasqua:'cross', fDist:'formula',
+  echoDisk:'ring', starRing:'orbit', gatePike:'beam', lance:'beam', overload:'ring',
   // 課本系：環繞書頁
   bible:'orbit', vespers:'orbit', imelda:'orbit', fSeries:'orbit',
   // 三角板系：交叉光線
-  cross:'cross', fQuad:'cross',
+  cross:'cross',
   // 護盾系
   guard:'shield', pebble:'shield', fSquare:'shield', fPerfect:'shield',
   // 萬用：序列漣漪
@@ -5540,7 +5581,7 @@ const CARD_FX={
   gaussC:'formula', pythaC:'formula', euclidC:'formula', fermatC:'formula',
   pascalC:'formula', archiC:'formula',
   fLine:'formula', fQuad:'formula', fArith:'formula', fGauss:'formula',
-  fSeries:'orbit', fDiff:'volley', fMul:'beam',
+  fDiff:'volley', fMul:'beam',
 };
 const FX_FORMULA={
   gaussC:'n(n+1)/2', pythaC:'a²+b²', euclidC:'gcd(a,b)', fermatC:'aⁿ+bⁿ',
@@ -5572,6 +5613,148 @@ function contactCues(hit){
   if(hit.blocked>0)battleCues.show(hit.broken?'shatter':'block',el,hit.blocked,hit.point);
   if(hit.ko)battleCues.show('ko',el,0,hit.point);
 }
+// Coordinates are in low-resolution field pixels. Facing right is the forward axis.
+const CARD_MOTIONS={
+  knife:'pencil',edge:'mechanical',dagger:'marker',wand:'ink',holy:'laser',nImag:'imaginary',
+  lance:'spear',gatePike:'halberd',whip:'tape',bloody:'infinity',pasqua:'scissors',
+  axe:'sharpener',cross:'triangle',echoDisk:'disc',heaven:'protractor',antonio:'stapler',
+  overload:'chalk',garlic:'compass',starRing:'stars',poe:'ripples',water:'bottle',
+  bible:'book',vespers:'encyclopedia',imelda:'note',fDist:'pages',fLine:'ruler',
+  fDiff:'ticks',fQuad:'parabola',fDisc:'discriminant',fSeries:'series',fArith:'arithmetic',
+  fMul:'double',gaussC:'sum',pythaC:'theorem',euclidC:'division',fermatC:'powers',
+  archiC:'lever',descartesC:'axes'
+};
+function drawCardMotion(g,kind,t,j,x,y,angle,tx,ty,ox,oy){
+  const dark='#191632',white='#fffde4',gold='#ffca4c',blue='#6cecff',red='#ff5774',mint='#8cffbe',violet='#cc91ff';
+  const turn=Math.PI*2,p=t*turn,spin=p*1.5+j,fade=Math.sin(Math.PI*t);
+  const line=(col,width,...points)=>{
+    g.beginPath();g.moveTo(points[0],points[1]);
+    for(let i=2;i<points.length;i+=2)g.lineTo(points[i],points[i+1]);
+    g.strokeStyle=col;g.lineWidth=width;g.stroke();
+  };
+  const box=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(a,b,w,h)};
+  const arc=(c,w,a,b,r,start=0,end=turn)=>{
+    g.beginPath();g.arc(a,b,r,start,end);g.strokeStyle=c;g.lineWidth=w;g.stroke();
+  };
+  const glyph=(s,c,a,b)=>{
+    g.font='bold 11px monospace';g.textAlign='center';g.fillStyle=dark;g.fillText(s,a+1,b+1);g.fillStyle=c;g.fillText(s,a,b);
+  };
+  g.save();g.lineJoin='round';g.lineCap='round';
+  const at=(a,b,r=0)=>{g.translate(Math.round(a),Math.round(b));g.rotate(r)};
+  const burst=(col,n,r)=>{
+    for(let i=0;i<n;i++){
+      const a=i*turn/n+j,dx=Math.cos(a),dy=Math.sin(a);
+      line(i%3?col:white,1.6,dx*r,dy*r,dx*(r+3+i%4),dy*(r+3+i%4));
+    }
+  };
+  if(kind==='tape'||kind==='infinity'){
+    const col=kind==='tape'?gold:red,pts=[];
+    for(let i=0;i<=32;i++){
+      const u=i/32,bend=Math.sin(u*Math.PI)*Math.sin(u*(kind==='tape'?5:11)-p)*fade;
+      pts.push(ox+(tx-ox)*u*t+32*bend,oy+(ty-oy)*u*t);
+    }
+    line(dark,6,...pts);line(col,4,...pts);
+    for(let k=4;k<pts.length;k+=4)line(dark,1,pts[k]-1,pts[k+1],pts[k]+(k%12?0:1),pts[k+1]);
+    at(pts[64],pts[65]);line(white,3,-3,1,-3,-3,4,-3);
+  }else if(kind==='scissors'){
+    at(x,y,angle+.32*Math.sin(p));
+    for(const side of [-1,1]){
+      g.save();g.rotate(side*(.05+.55*Math.sin(3*Math.PI*t)**2));
+      line(dark,5,-9,0,13,0);line(white,3,0,0,13,0);line(blue,1,0,1,12,1);
+      arc(dark,5,-9,0,4);arc(side>0?red:gold,3,-9,0,4);g.restore();
+    }
+    box(dark,-2,-2,4,4);box(gold,-1,-1,2,2);
+  }else if(['sharpener','triangle','disc','protractor'].includes(kind)){
+    at(x,y,spin*2);
+    if(kind==='triangle'){
+      line(dark,6,-9,-9,12,8,-9,8,-9,-9);line(gold,3,-9,-9,12,8,-9,8,-9,-9);
+      for(let i=-6;i<11;i+=3)box(white,i,6,1,3);
+    }else if(kind==='sharpener'){
+      box(dark,-10,-8,20,16);box(red,-9,-7,18,14);box('#962d58',-9,4,18,3);
+      line(dark,6,-6,-4,6,2);line(white,4,-6,-4,6,2);box(dark,-1,-2,3,3);
+      for(let i=0;i<6;i++)arc(i%2?gold:'#ffe1ae',1.7,14*Math.cos(i),14*Math.sin(i),3,i,i+3);
+    }else{
+      const end=kind==='disc'?turn:Math.PI;
+      arc(dark,6,0,0,10,0,end);arc(blue,4,0,0,10,0,end);arc(white,1,0,0,12,0,end);
+      if(kind==='disc'){arc(violet,3,0,0,5);line(white,2,-7,0,7,0)}
+      else line(gold,3,-11,0,11,0);
+      for(let a=0;a<end;a+=Math.PI/6)line(white,1,8*Math.cos(a),8*Math.sin(a),11*Math.cos(a),11*Math.sin(a));
+    }
+  }else if(kind==='compass'||kind==='stars'||kind==='ripples'){
+    at(tx,ty);
+    const r=8+18*t;
+    if(kind==='ripples'){
+      for(let i=0;i<3;i++){arc(['#5855dc','#787fff',blue][i],2,0,0,3+((t+i/3)%1)*26)}
+      burst(violet,7,r);
+    }else{
+      arc(kind==='stars'?gold:mint,1.5,0,0,r,0,p);
+      g.rotate(p);line(dark,5,0,0,r/2,-13,r,0);line(blue,3,0,0,r/2,-13,r,0);
+      box(gold,r/2-2,-16,4,5);box(white,r-1,-1,3,3);
+      if(kind==='stars')for(let i=0;i<5;i++){g.rotate(turn/5);line(gold,2,r-3,0,r+3,0);line(white,1,r,-4,r,4)}
+    }
+  }else if(['book','encyclopedia','pages','note'].includes(kind)){
+    at(x,y,.4*Math.sin(p+j));
+    if(kind==='note'){
+      box(dark,-8,-9,17,19);box('#ffe676',-7,-8,15,17);box('#ffab45',-7,-8,15,4);
+      line(dark,2,-4,1,-1,5,5,-2);
+    }else{
+      const cover=kind==='encyclopedia'?gold:kind==='pages'?mint:'#737aff';
+      box(dark,-13,-9,26,19);box(cover,-12,-8,24,17);
+      for(const i of [-11,1]){
+        box(white,i,-7,10,13);for(let k=-4;k<=3;k+=3)box('#686498',i+2,k,6,1);
+      }
+      line(blue,2,0,6,10*Math.cos(p*2),-8,0,-7);box(red,2,5,2,6);
+    }
+  }else if(kind==='stapler'){
+    at(x,y,angle);line(dark,5,-10,4,10,4);line(white,3,-10,4,10,4);
+    line(dark,8,-10,1,9,-2-8*fade);line(red,5,-10,1,9,-2-8*fade);
+    line(white,1,11,-1,14,-1,14,4,11,4);
+  }else if(kind==='bottle'){
+    at(x,y,spin);box(dark,-7,-6,14,15);box('#9186ff',-6,-5,12,13);box('#302474',-5,-2,10,9);
+    box(white,-4,-4,2,6);box(gold,-4,-9,8,4);line(red,3,0,-9,3,-13,1,-16);box(gold,1,-16,3,5);
+    if(t>.76)burst('#ff762c',10,(t-.76)*64);
+  }else if(['spear','halberd','pencil','mechanical','marker','ink','laser','imaginary','chalk'].includes(kind)){
+    const pole=kind==='spear'||kind==='halberd',len=pole?24:12;
+    const color=({pencil:gold,mechanical:blue,marker:red,ink:'#47a6ff',laser:'#ff5285',imaginary:violet,chalk:white,spear:blue,halberd:gold})[kind];
+    if(['laser','ink','imaginary'].includes(kind)){
+      line(color,3,ox,oy,x,y);line(white,1,ox,oy,x,y);
+    }
+    at(x,y,angle);
+    line(dark,7,-len,0,5,0);line(color,5,-len,0,5,0);line(white,1,-len,-1,5,-1);
+    if(kind==='chalk'){if(t>.66)burst(white,12,(t-.66)*45)}
+    else if(pole){
+      line(dark,4,2,-5,15,0,2,5,5,0,2,-5);line(white,2,2,-5,15,0,2,5,5,0,2,-5);
+      line(color,2,3,0,13,0);line(red,2,-2,0,-9,6,-13,5);
+      if(kind==='halberd'){arc(gold,4,1,-5,6,Math.PI,turn);line(white,2,-5,-5,6,-5)}
+    }else{
+      box(dark,4,-3,2,6);line(white,3,6,0,9,0);line(dark,2,10,0,12,0);
+      box(kind==='pencil'?'#ff8298':dark,-len-2,-3,4,6);box(white,-len+2,-3,1,6);
+      if(kind==='marker')box(blue,-len-5,-2,4,4);
+      if(kind==='mechanical'||kind==='laser')line(white,2,-11,-4,-3,-4);
+      if(kind==='imaginary')glyph('i',violet,0,-5);
+    }
+  }else if(kind==='ruler'||kind==='ticks'||kind==='lever'){
+    at(x,y,kind==='lever'?1-2*t:angle);
+    box(dark,-16,-4,32,9);box(kind==='ticks'?blue:gold,-15,-3,30,7);
+    for(let i=-13;i<=14;i+=3)box(dark,i,-3,1,i%2?2:4);
+    if(kind==='lever')line(white,2,-4,9,0,4,4,9,-4,9);
+  }else{
+    at(tx,ty);
+    if(kind==='axes'||kind==='parabola'){
+      line(blue,1,-22,0,22,0);line(blue,1,0,-21,0,21);
+      if(kind==='axes'){arc(gold,2,0,0,19-15*t);box(white,-1,-1,3,3)}
+      else for(let i=-16;i<32*t-16;i++)line(gold,2,i,9-i*i/10,i+1,9-(i+1)**2/10);
+    }else if(kind==='theorem'){line(mint,2,-14,-12,-14,10,15,10,-14,-12)}
+    else{
+      const symbols={double:'×2',sum:'Σ',powers:'aⁿ',division:'÷',discriminant:'Δ',series:'Σ',arithmetic:'+d'};
+      for(let i=0;i<3;i++){
+        const a=p+i*turn/3,r=26*(1-t);
+        glyph(symbols[kind]||'×',i?blue:gold,r*Math.cos(a),r*Math.sin(a)+4);
+      }
+    }
+  }
+  g.restore();
+}
 function pixelVolley(field,item,c,style,span,sx,sy,tx,ty){
   const cv=document.createElement('canvas'),g=cv.getContext('2d');
   const w=field.clientWidth,h=field.clientHeight;
@@ -5585,7 +5768,10 @@ function pixelVolley(field,item,c,style,span,sx,sy,tx,ty){
   const origin=tx>=sx-1?Math.max(20,tx-Math.min(150,w*.34)):Math.min(w-20,tx+Math.min(150,w*.34));
   const flame=c.burn||style==='fireball',spear=c.pierce||item.o.gem==='pierce';
   const color=flame?'#ff6123':spear?'#4eefff':item.o.gem==='bounce'?'#80ff9b':item.o.gem==='orbit'?'#ed92ff':JobCombo.role(item.o.id)==='spell'?'#b074ff':'#ffae47';
-  const n=Math.min(7,Math.max(1,item.hits[0]?.shots||c.hits||1)),start=performance.now();
+  const n=Math.max(1,item.hits[0]?.shots||c.hits||1),start=performance.now();
+  const kind=CARD_MOTIONS[item.o.id];
+  cv.dataset.motion=kind||style;
+  cv.dataset.count=String(n);
   const flight=n===1?span:span*.72;
   const dot=(x,y,s,col)=>{g.fillStyle=col;g.fillRect(Math.round(x/unit-s/2),Math.round(y/unit-s/2),s,s)};
   const circle=(x,y,r,col)=>{
@@ -5602,7 +5788,15 @@ function pixelVolley(field,item,c,style,span,sx,sy,tx,ty){
       const t=(elapsed-(span-flight)*j/Math.max(1,n-1))/flight;
       if(t<0||t>1)continue;
       const curve=(j-(n-1)/2)*Math.min(24,w/(n+5))+(origin<tx?-1:1)*Math.min(w*.085,34);
-      const X=u=>origin+(tx-origin)*u+curve*4*u*(1-u),Y=u=>sy+(ty-sy)*u;
+      const launch=kind?Math.max(16,Math.min(w-16,sx+(j-(n-1)/2)*Math.min(44,w/(n+1)))):origin;
+      const fan=n>1?(j/(n-1)-.5)*Math.min(w*.54,210):curve;
+      const bow=kind==='spear'||kind==='halberd'?0:kind==='triangle'||kind==='disc'?fan*1.35:fan;
+      const X=u=>launch+(tx-launch)*u+bow*4*u*(1-u),Y=u=>sy+(ty-sy)*u;
+      if(kind){
+        g.globalAlpha=1;
+        drawCardMotion(g,kind,t,j,X(t)/unit,Y(t)/unit,Math.atan2(ty-sy,tx-launch+bow*4*(1-2*t)),tx/unit,ty/unit,launch/unit,sy/unit);
+        continue;
+      }
       const x=X(t),y=Y(t),angle=Math.atan2(ty-sy,tx-origin+curve*4*(1-2*t));
       const ux=Math.cos(angle)*unit,uy=Math.sin(angle)*unit;
       for(let i=20;i>0;i--){
@@ -5674,8 +5868,9 @@ function playFx(item,dur,done){
   if(animQ.length>=4) pn=Math.max(4,Math.round(pn*0.6));
   const stag=Math.max(26, Math.round(dur*0.5/pn));   // 逐發錯開
   const span=dur + (pn-1)*stag;                      // 全部落地才算結束
-  if(c.dmg&&item.hits?.length)pixelVolley(field,item,c,st,span,sx,sy,tx,ty);
-  if(st==='volley'||st==='fireball'){
+  const named=CARD_MOTIONS[o.id]&&item.hits?.length;
+  if((c.dmg||named)&&item.hits?.length)pixelVolley(field,item,c,st,span,sx,sy,tx,ty);
+  if((named&&st!=='formula')||st==='volley'||st==='fireball'){
     // Above renderer shares the same contact point and timing as the damage queue.
   } else if(st==='lash'){                 // 鞭擊弧線
     const l=mkFx('fx-lash',{left:tx+'px',top:ty+'px'});
@@ -5843,7 +6038,7 @@ function playFx(item,dur,done){
       contactCues(h);
       const f=B&&B.foes?B.foes.find(x=>x.uid===h.uid):null;
       if(!f||h.d<=0)continue;
-      const ticks=splitDamage(h.d,item.chain,h.shots||c.hits||1);
+      const ticks=h.ticks||splitDamage(h.d,item.chain,h.shots||c.hits||1);
       const gap=Math.max(45,Math.round(span*0.35/Math.max(1,ticks.length)));
       ticks.forEach((v,k)=>{
         setTimeout(()=>{
@@ -11106,9 +11301,10 @@ function teacherFinalSequenceOnCard(o){
   if(idx<0)return false; // 一般攻擊、護盾與回魔卡仍可正常使用，不中斷推理。
   const expected=order[B.teacherStep||0];
   if(o.id!==expected){
-    B.teacherStep=0;const f=B.foes.find(x=>x.teacherBoss&&!x.dead);
+    B.teacherStep=B.teacherStep>0&&oneUseSupport({id:order[0]})?1:0;
+    const f=B.foes.find(x=>x.teacherBoss&&!x.dead);
     teacherTextbookAttackFx(f,'順序中斷・課本反擊');
-    toast('順序中斷：傳說卡必須依 0 → 1 → 2 → 3 → 4，進度歸零。',2600);return false;
+    toast(B.teacherStep?'保留起手線索，從 1 → 2 → 3 → 4 重新推理。':'順序中斷，請依 0 → 1 → 2 → 3 → 4 出牌。',2600);return false;
   }
   B.teacherStep=(B.teacherStep||0)+1;
   toast('推理連鎖 '+B.teacherStep+'/5：'+CARDS[o.id].n,1600);
@@ -13308,6 +13504,7 @@ function clearBattleTemporaryState(){
   DungeonDrops.clear();
   battleCues.clear();
   if(!B)return;
+  B.supportBuff={};B.studyBonus=0;
   B.capBonus=0;B.manaBonus=0;B.block=0;B.nextMul=1;B.dmgPenalty=0;B.supBoost=0;
   B.followerPower=0;B.followerWeaken=0;B.followerMana=0;B.followerRegen=0;B.followerTotals=null;B.followersApplied=false;
   B.followerTriggerCount=null;B.followerSpecialUsed=null;B.followerEventTurn=null;B.turnNo=0;
@@ -13347,13 +13544,14 @@ function dungeonEnemyAttack(base,elite,prologue){
   if(prologue)return 2;
   return original>0?Math.max(original+1,Math.round(original*1.10)):0;
 }
+function runManaLimit(){return S.mana+(S.runMana||0);}
 function turnMana(battle){
   // 隱藏教師關的五張指定牌合計需要十點。
-  return (battle.teacherFinal?Math.max(10,S.mana):S.mana)+(battle.manaBonus||0);
+  return (battle.teacherFinal?Math.max(10,S.mana):S.mana)+(battle.pvp?0:S.runMana||0)+(battle.manaBonus||0);
 }
 function manaStorageLimit(battle){return turnMana(battle)+2;}
 function newTurn(){
-  B.supportBuff={};
+  B.supportBuff??={};
   JobCombo.reset();
   B.turnNo=(B.turnNo||0)+1;B.step=seqStart();B.mana=Math.min(manaStorageLimit(B),turnMana(B)+(B.followerMana||0));B.chain=0;B.ults={};B.played=0;B.lastCosts=[];B.supBoost=0;B.dmgPenalty=0;B.nextMul=1;B.block=0;B.hand=[];B.statSample=false;B.rareSpark=false;
   let n=5;
@@ -13478,7 +13676,7 @@ function _playCard(i){
       t.hp=hit.hp;t.shield=hit.shield;tot+=sub;
       if(shieldBefore>0&&!t.shield)battleGround.mark(t,'shards');
       if(!t.hp)t.dead=true;
-      fxHits.push({uid:t.uid,d:Math.min(before,sub),shots:Math.ceil(plan.shots),blocked:shieldBefore-(t.shield||0),broken:shieldBefore>0&&!t.shield,crit:big||B.chain>=8,pre:plan.shots>1?Math.ceil(plan.shots)+'× ':''});
+      fxHits.push({uid:t.uid,d:Math.min(before,sub),shots:plan.shots,ticks:hit.ticks,blocked:shieldBefore-(t.shield||0),broken:shieldBefore>0&&!t.shield,crit:big||B.chain>=8});
     }
     if(tot){ creditDamage(tot); if(DUEL&&!DUEL.done) DUEL.myDmg+=tot; }
     if(c.drain){const dr=Math.min(Math.round(tot*.12),S.maxhp-S.hp);S.hp+=dr;
@@ -13492,7 +13690,7 @@ function _playCard(i){
   if(c.manaUp){                       // 僅限本場戰鬥
     B.manaBonus=(B.manaBonus||0)+c.manaUp;
     grantCardMana(c.manaUp);
-    toast('本場法力上限 +'+c.manaUp+'（目前 '+(S.mana+B.manaBonus)+'）',1800);
+    toast('本場法力上限 +'+c.manaUp+'（目前 '+turnMana(B)+'）',1800);
   }
   if(c.capUp){const up=addBattleHandLimit(c.capUp);toast(up?'本場手牌上限 +'+up+'（最高 '+MAX_BATTLE_HAND_LIMIT+'）':'手牌上限已達 '+MAX_BATTLE_HAND_LIMIT,1400);}
   if(c.mul)B.nextMul=c.mul;
@@ -13547,7 +13745,10 @@ function _playCard(i){
     else if(f.open>=(f.eyes||6)){ f.open=0; setTimeout(()=>bossEyeBlast(f),Math.max(260,120)); }
   }
   jobOnPlay(c,cont);
-  if(c.back)B.hand.push(o);else if(!c.CURSE&&!c.TEMP)B.disc.push(o);
+  // The spent battle copy stays out of both recycling paths. S.deck is untouched.
+  if(!oneUseSupport(o)){
+    if(c.back)B.hand.push(o);else if(!c.CURSE&&!c.TEMP)B.disc.push(o);
+  }
   if(c.draw)drawCards(c.draw);
   JobCombo.play(o.id,fxHits);
   // 最終教師的推理護盾不會被一般傷害擊破；必須依序完成五張傳說卡。
@@ -13920,6 +14121,7 @@ function renderHandAndCombo(){
     el.dataset.role=JobCombo.role(o.id);
     const boost=Runes.info(o,c);
     if(boost){el.dataset.boost=boost;el.title=boost;}
+    const volleyCount=c.dmg?(c.hits||1)+(B.supportBuff?.shots||0):0;
     const hint=JobCombo.preview(o.id),skill=ok&&(hint.skill||hint.bonus);
     if(skill){
       el.classList.add('can-skill');
@@ -13928,14 +14130,19 @@ function renderHandAndCombo(){
     }
     const rank=RARITY[c.r||'C'],gem=o.gem&&GEMS[o.gem],description=cardEffectText(o,c);
     const upgrade=c.FUSE?'合成 '+c.FUSE:c.EVO?'進化':'';
+    if(oneUseSupport(o))el.dataset.once='1';
     el.innerHTML=`<div class="cost${exact?' need':''}${c.neg?' neg':''}">${cardCostText(c)}</div>
       <div class="chip ${!ok?'short':isNeg?'ng':cont?'go':'rs'}">${tag}</div>
       ${Runes.socket(o)}${battleGlyph(o,c)}
       <div class="cn">${c.n}</div><div class="ct">${description}</div>
       <div class="cardNotes"><span class="role-name">${ok&&hint.skill?hint.after+'連':JobCombo.label(o.id)}</span><span style="color:${rank.col}">${rank.n}</span>
-       ${upgrade?'<span>'+upgrade+'</span>':''}
+       ${oneUseSupport(o)?'<span>限一次</span>':upgrade?'<span>'+upgrade+'</span>':''}
        ${gem?'<span style="color:'+gem.col+'">◆'+(o.perfect?'+3':'')+'</span>':''}
       </div>`;
+    if(volleyCount>1){
+      const count=document.createElement('span');count.className='volleyCount';
+      count.textContent='×'+volleyCount;el.appendChild(count);
+    }
     DungeonCombatUI.bindCard(el,o,i,c);
     el.setAttribute('aria-disabled',String(!ok));el.setAttribute('aria-label',c.n+'，'+JobCombo.label(o.id)+'，'+rank.n+upgrade+(gem?'，'+gem.n:'')+'，'+tag+'，'+description.replace(/<[^>]+>/g,'')+(skill?'，'+el.title:''));
     h.appendChild(el);
@@ -14242,7 +14449,7 @@ function refreshBattleLootHud(){
 function absorbAllGroundLoot(done){
   if(!B||B.lootCollected||B.lootAbsorbing)return;
   B.lootCollected=true;
-  B.lootGold=B.pendingGold||0;B.lootXp=B.pendingXp||0;B.lootKills=B.pendingLoot||0;
+  B.lootGold=B.pendingGold||0;B.lootXp=(B.pendingXp||0)+(B.studyBonus||0);B.lootKills=B.pendingLoot||0;
   S.gold+=B.lootGold;S.xp+=B.lootXp;
   B.pendingGold=B.pendingXp=B.pendingLoot=0;
   refreshBattleLootHud();updBar();saveChar();done?.();
@@ -14288,6 +14495,58 @@ function flash(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const f=$('field');f.style.filter='brightness(2.2) saturate(.4)';
   setTimeout(()=>f.style.filter='',150);
+}
+
+function bossManaAltar(owner,next){
+  if(owner!==B||!owner.over||owner.pvp||owner.altarClosed||owner.altarOpen||
+    !owner.foes.some(f=>f.boss&&!f.teacherBoss&&f.dead))return;
+  owner.altarOpen=true;
+  const eligible=(i)=>{
+    const o=S.deck[i],c=o&&CARDS[o.id];
+    return c&&!c.CURSE&&!c.TEMP&&!c.EQUIP&&canRemoveDeckIndex(i);
+  };
+  const current=()=>B===owner&&owner.altarOpen&&!owner.altarClosed;
+  function finish(){
+    if(!current())return;
+    owner.altarClosed=true;owner.altarOpen=false;
+    next();
+  }
+  function choose(){
+    if(!current())return;
+    const rows=S.deck.map((o,i)=>eligible(i)?
+      `<button data-offer="${i}"><b>${hesc(CARDS[o.id].n)}</b><small>${cardCostText(effCard(o))} 費 · ${RARITY[CARDS[o.id].r||'C'].n}${o.gem?' · '+hesc(GEMS[o.gem]?.n||'寶石'):''}</small></button>`:'').join('');
+    overlay(`<section class="manaAltar" data-climb-reward>
+      <h1>💧 法力祭壇</h1><div class="rank">每回合法力 ${runManaLimit()} → ${runManaLimit()+1}</div>
+      <p>永久移除一張卡，本趟爬樓每回合法力 +1。接續下一區可累積，回校園或離開即結束。</p>
+      <div class="offerList">${rows||'沒有可獻祭的牌。裝備與各費用的最後一張會保留。'}</div>
+      <button id="ok">略過，開啟魔王寶箱</button></section>`,finish,el=>{
+        const btn=el.closest('[data-offer]');
+        if(btn&&current())confirmOffer(Number(btn.dataset.offer));
+        return false;
+      });
+    $('veilCard').scrollTop=0;
+  }
+  function confirmOffer(i){
+    const card=S.deck[i];
+    if(!eligible(i))return choose();
+    overlay(`<section class="manaAltar"><h1>確認獻祭</h1>
+      <p>永久移除「${hesc(CARDS[card.id].n)}」一張。${card.gem?'鑲嵌寶石會退回背包。':''}</p>
+      <p>本趟每回合法力提高至 ${runManaLimit()+1}，離開後法力加成消失，卡片不會退回。</p>
+      <button id="offerCancel">返回選牌</button><button id="offerConfirm">確認獻祭，法力 +1</button></section>`,null,el=>{
+        if(!current())return false;
+        if(el.id==='offerCancel')choose();
+        if(el.id==='offerConfirm'){
+          if(S.deck[i]!==card||!eligible(i)){choose();return false;}
+          S.deck.splice(i,1);
+          if(card.gem&&GEMS[card.gem])S.gems.push(card.gem);
+          S.runMana=(S.runMana||0)+1;
+          saveChar();updBar();finish();
+        }
+        return false;
+      });
+    $('veilCard').scrollTop=0;
+  }
+  choose();
 }
 
 function winBattle(){
@@ -14344,8 +14603,12 @@ function winBattle(){
       ${PARTY.map(m=>`<div class="ml"><b>${m.name}</b>（${JOBS[m.job].n}）　傷害 ${m.stat.dmg}　
         最長連擊 ${m.stat.bestChain}　答題 ${m.stat.quizTotal?m.stat.quizOk+'/'+m.stat.quizTotal:'—'}</div>`).join('')}
       </div>`:''}
-    <button class="go" id="ok">${captureCandidate?'查看怪物反應':bossDown?'開啟稀有寶箱':'繼續探索'}</button>`,()=>{
-      const proceed=()=>{if(bossDown){B_quizDone=0;chestLucky=false;lgGuardChest();return;}backToDungeon();};
+    <button class="go" id="ok">${captureCandidate?'查看怪物反應':bossDown?'前往法力祭壇':'繼續探索'}</button>`,()=>{
+      const proceed=()=>{
+        const reward=()=>{if(bossDown){B_quizDone=0;chestLucky=false;lgGuardChest();return;}backToDungeon();};
+        if(bossDown&&B.foes.some(f=>f.boss&&!f.teacherBoss&&f.dead))bossManaAltar(B,reward);
+        else reward();
+      };
       if(captureCandidate){capturePrompt(captureCandidate,proceed);return;}
       proceed();
     });
@@ -14386,14 +14649,16 @@ function levelUp(done){
   pool=pool.filter(id=>!(capped&&isWild(id)));
   const fresh=pool.filter(id=>!S.deck.some(d=>d.id===id));
   const src=fresh.length>=3?fresh:pool;      // 盡量不給重複的選項
-  const o=[];
-  let guard=0;
-  while(o.length<3&&guard++<80){ const id=rollCard(src,false); if(!o.includes(id))o.push(id); }
+  const o=[],firstPool=luckyPool(src);
+  while(o.length<3&&o.length<src.length){
+    const available=o.length?src.filter(id=>!o.includes(id)):firstPool;
+    o.push(rollCard(available,false,false));
+  }
   overlay(`<div class="kicker">LEVEL UP</div><h1>Lv.${S.lv}</h1>
     <div class="rank">${z.ic} ${z.n}・關卡卡池三選一</div>
     <div class="mathbox" style="margin:8px 0">
       <div class="ml">❤ 生命完全回復 <b>${S.hp}/${S.maxhp}</b>（上限不增加）</div>
-      <div class="ml" style="color:#8fd0ff">💧 法力 ${S.mana} · 稀有以上的牌最多回 1 點法力、抽 1 張</div>
+      <div class="ml" style="color:#8fd0ff">💧 法力 ${runManaLimit()} · 稀有以上的牌最多回 1 點法力、抽 1 張</div>
     </div>
     <div class="rank">選擇一張加入牌組</div>
     <div class="picks">${o.map((id,i)=>{const c=CARDS[id];
@@ -14423,7 +14688,7 @@ function showTacticalDrop(k,after){
   const I=grantTactical(k,1);
   overlay(`<div class="kicker" data-climb-reward>TACTICAL ITEM</div><h1>${I.ic} ${I.n}</h1>
     <div class="rank" style="color:${I.col};border-color:${I.col}">一次性戰術卡　目前 ×${S.pot[k]}</div>
-    <div class="desc">${I.d}<br><b>使用後即消耗</b>，可從戰鬥右下角的「🧪 道具」開啟。</div>
+    <div class="desc">${I.d}<br><b>使用後即消耗</b>，可從戰鬥下方的「🧪 道具」開啟。</div>
     <button class="go" id="ok">收下</button>`,after||backToDungeon);
 }
 
@@ -14591,7 +14856,7 @@ function deckScreen(){
   for(const o of S.deck){const c=effCard(o).c;counts[c]=(counts[c]||0)+1;}
   const curve=Object.keys(counts).sort().map(k=>`${k}費 ×${counts[k]}`).join(' · ');
   overlay(`<div class="kicker">DECK</div><h1>牌組 ${S.deck.length} 張</h1>
-    <div class="rank">法力上限 ${S.mana} · 法力之書 ×${S.tomes}</div>
+    <div class="rank">法力上限 ${runManaLimit()} · 本趟祭壇 +${S.runMana||0}</div>
     <div class="desc" style="margin-bottom:8px">費用分佈：<b>${curve}</b><br>
       🔒 0、1、2、3、4 費各至少保留一張；裝備戰技與各費用最後一張不能移除或融合。</div>
     <button id="openForge">寶石背包（${S.gems.length}） · 武器進化表</button>
@@ -14657,7 +14922,7 @@ function updBar(){
   $('dxpt').textContent=S.xp+'/'+S.xpNeed;
   $('lvl').textContent='Lv.'+S.lv;
   $('keyi').classList.toggle('on',S.key);
-  $('manaTag').textContent='◆ 法力 '+S.mana;
+  $('manaTag').textContent='◆ 法力 '+runManaLimit();
   $('goldTag').textContent='◉ '+S.gold;
   const pt=$('potTag'); if(pt) pt.textContent='🧪 '+potCount();
   const cp=$('compTag');if(cp){cleanCompanions();cp.textContent='🐾 夥伴 '+S.followers.length+'/'+MAX_FOLLOWERS;cp.title=S.followers.length?S.followers.map(k=>companionDef(k).n+'・'+companionDef(k).skill).join('\n'):'接觸一般怪物時可答題收服，戰後也有機率邀請';}
@@ -15380,10 +15645,20 @@ function winGame(){
         :first?'<br><b>🏆 六大區域全數通關！</b>':'（本區已通關過，這次是複習）'}
       <div class="teacher-clue-award"><b>📜 ${hesc(teacherClue.title)}</b><span>${hesc(teacherClue.text)}</span>${teacherClue.card?`<em>獲得：${hesc(CARDS[teacherClue.card].n)}</em>`:''}</div>
     </div>
-    <button class="go" id="ok">${finalTeacher?'開啟最後隱藏樓層':'返回校園'}</button>`,()=>finalTeacher?hiddenTeacherGate():nameEntry(true));
+    ${nextZ&&zoneUnlocked(zi+1)?`<button class="go" id="nextRunZone">接續挑戰下一區 · 法力 ${runManaLimit()}</button>`:''}
+    <button class="go" id="ok">${finalTeacher?'開啟最後隱藏樓層':'返回校園，結束本趟'}</button>`,()=>{
+      if(finalTeacher)return hiddenTeacherGate();
+      S.runMana=0;nameEntry(true);
+    },el=>{
+      if(el.id==='nextRunZone'&&nextZ&&zoneUnlocked(zi+1)){
+        beginZoneRun(zi+1,0,true);return true;
+      }
+      return false;
+    });
 }
 
 function resetRun(){
+  S.runMana=0;
   activeScout=null;
   const keepName=S.name, keepJob=S.job;
   // meta（知識點／傳承／圖鑑／收集）必須跨輪迴保留，不能被 Object.assign 洗掉
@@ -15691,7 +15966,8 @@ function drawCampus(cv){
   });
   return {s,ox,oy};
 }
-function beginZoneRun(i,startFloor){
+function beginZoneRun(i,startFloor,continuing=false){
+  if(!continuing)S.runMana=0;
   // 改選區域只變更起點，輪迴資源不在這裡重置。
   S.meta=S.meta||{souls:0,runs:0,totalQ:0,totalOk:0,perks:{}};
   S.zone=i;saveChar();
@@ -19954,10 +20230,10 @@ const POOL=['focus','resonate','overload','lance','echoDisk','starRing','gatePik
    一般寶箱：金幣／一次性戰術卡／寶石為主，永久卡僅 5%（幸運 10%）。
    稀有寶箱（Boss 掉落）：金幣 + 寶石 + 戰術卡，另有 12% 永久卡。 */
 let B_quizDone=0, chestLucky=false;
-const TACTICAL_DROP=['medkit','medkit','freeze','freeze','firebomb','firebomb','luck'];
+const TACTICAL_DROP=['medkit','medkit','freeze','freeze','firebomb','firebomb','luck','clover','powerCard','studyCard','heartCard'];
 
 const pickGem=()=>{
-  const keys=unlockedGems();
+  const keys=luckyPool(unlockedGems(),true);
   return keys.length?keys[rand(keys.length)]:null;
 };
 /* ═══ 鑲嵌畫面：選一張卡把寶石裝上去 ═══ */
