@@ -2903,6 +2903,23 @@ html[data-insets] #toast{top:max(10px,var(--edge-top))}
 .soloChoices img,.soloBadge{width:42px;height:46px;object-fit:contain;image-rendering:pixelated;font-size:28px;text-align:center}
 .soloChoices b,.soloChoices small,.soloChoices span span{display:block;line-height:1.4}
 .soloChoices b{font-size:15px}.soloChoices small{color:#b2bedb;font-size:12px}.soloChoices span span{color:#97f7da;font-size:13px}
+/* Portrait: scenery covers the viewport. Keep interactive content inside safe bounds. */
+@media (orientation:portrait){
+ html #dungeon #viewFrame{margin:0;border:0;border-radius:0;box-shadow:none}
+ html[data-insets] #dungeon{padding:0}
+ #dungeon #viewFrame #turnN{top:calc(var(--edge-top) + 6px);left:calc(var(--edge-left) + 8px)}
+ #dungeon #viewFrame #compass{top:calc(var(--edge-top) + 23px);left:calc(var(--edge-left) + 8px)}
+ #dungeon #viewFrame #mini{top:calc(var(--edge-top) + 6px);right:calc(var(--edge-right) + 6px);width:clamp(68px,23vw,110px)}
+ #dungeon #viewFrame #alertBanner{top:calc(var(--edge-top) + 83px)}
+ #dungeon #stonePanel{margin:0;border-inline:0;border-radius:0;gap:4px 5px;padding:5px max(5px,var(--edge-right)) 5px max(5px,var(--edge-left))}
+ #dungeon #stonePanel #keyi:not(.on){display:none}
+ #dungeon #exploreActions{margin:0;padding:5px max(6px,var(--edge-right)) max(7px,var(--edge-bottom)) max(6px,var(--edge-left));background:#151328}
+ html[data-insets] #battle{padding-bottom:0}
+ html #battle #cmd{margin:0;border-radius:0;border-inline:0;border-bottom:0;padding-bottom:max(7px,var(--edge-bottom));box-sizing:border-box}
+ #dungeon #viewFrame::before,#dungeon #viewFrame::after{display:none}
+ html:has(#dungeon:not(.hide)) #toast{box-sizing:border-box;max-width:calc(100% - clamp(68px,23vw,110px) * 2 - 24px);white-space:normal;text-align:center;font-size:13px;padding:6px 8px}
+ #dungeon #viewFrame #swipeHint{display:none}
+}
 </style></head>
 <body>
 <div id="dungeonBoot" role="status" aria-live="polite" aria-label="地下城下載進度">
