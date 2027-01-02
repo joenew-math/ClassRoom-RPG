@@ -2903,6 +2903,24 @@ html[data-insets] #toast{top:max(10px,var(--edge-top))}
  #battle.bullet #field{transform:none}
 }
 #handStrip{display:none}
+@media(orientation:portrait) and (max-width:640px) and (min-height:540px){
+ #battle #field #climbStop{left:4px;top:4px;width:78px;min-height:44px;font-size:12px}
+ #battle #field:has(#climbStop:not([hidden])){--hudStart:88px}
+ #battle #field .incoming#reinfBar{left:var(--hudStart);gap:4px;min-height:22px}
+ #battle #field .incoming #rTick{font:800 12px/18px system-ui;letter-spacing:0;padding-left:4px}
+ #battle #field .incoming #rTick::after{content:'倒數'}
+ #battle #field .incoming .rItem::after{content:none}
+ #battle #field .incoming .rItem{min-width:24px;justify-content:center;border-radius:4px;padding:0 3px}
+ #battle #field .incoming .rItem b{font:900 14px/19px system-ui;font-variant-numeric:tabular-nums;margin:0}
+ #battle #field #combatLine{left:var(--hudStart);top:28px;right:4px}
+ #battle #field #reinfBar.hide+#combatLine{top:5px;left:var(--hudStart)}
+ #battle #field #combatLine span{font-size:11px;line-height:15px}
+}
+@media(orientation:portrait) and (min-width:375px) and (max-width:640px) and (min-height:660px){
+ #battle #field #combatLine span{font-size:12px}
+ #battle #cmd #cmdBtns button:not(#fleeBtn){font-size:13px}
+ #battle #cmd #hand .card .ct{font-size:12px;line-height:1.28}
+}
 @media(orientation:portrait) and (max-width:640px){
  #battle #cmd #cmdBtns button{min-height:44px;min-width:44px;font-size:12px}
  #battle #cmd #handRow{position:relative}
