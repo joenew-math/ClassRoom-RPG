@@ -1,8 +1,14 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="地城連擊">
+<meta name="theme-color" content="#15132a">
+<link rel="manifest" href="./dungeon.webmanifest">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; manifest-src 'self'; base-uri 'none'">
 <title>地城連擊｜獨立試玩</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#fff3d9;background:#151325;font:16px/1.6 system-ui,sans-serif}
@@ -53,14 +59,24 @@ let pending=false,channel;
 function fitStage(){
  if(!pending)return;
  const vv=window.visualViewport;
- if(vv&&vv.scale>1.01)return;
+ if(vv&&(vv.scale>1.01||!vv.width||!vv.height))return;
+ stage.style.left=(vv?.offsetLeft||0)+'px';
+ stage.style.top=(vv?.offsetTop||0)+'px';
  stage.style.width=Math.ceil(vv?.width||innerWidth)+'px';
  stage.style.height=Math.ceil(vv?.height||innerHeight)+'px';
  const css=getComputedStyle(stage);
  channel?.postMessage({kind:'viewport',insets:[css.paddingTop,css.paddingRight,css.paddingBottom,css.paddingLeft].map(x=>parseFloat(x)||0)});
 }
-window.visualViewport?.addEventListener('resize',fitStage);
-window.addEventListener('resize',fitStage);
+let fitFrame=0,settle=0;
+function refit(){
+ cancelAnimationFrame(fitFrame);clearTimeout(settle);
+ fitFrame=requestAnimationFrame(fitStage);
+ settle=setTimeout(fitStage,350);
+}
+window.visualViewport?.addEventListener('resize',refit);
+window.visualViewport?.addEventListener('scroll',refit);
+for(const event of ['resize','orientationchange','pageshow'])window.addEventListener(event,refit);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});
 const note=document.getElementById('note'),enter=document.getElementById('enter');
 try{
  if(localStorage.getItem(prefix+'notice')==='1'){note.hidden=true;enter.textContent='進入地城';}
@@ -96,9 +112,19 @@ window.addEventListener('message',event=>{
    }
   }
   if(m?.kind==='guard')channel.postMessage({kind:'guardReady',zone:m.zone});
-  if(m?.kind==='leave'||m?.kind==='askLeave')location.reload();
+  if(m?.kind==='leave'||m?.kind==='askLeave'){
+   try{sessionStorage.setItem(prefix+'left','1')}catch{}
+   location.reload();
+  }
  };
  const hero={name:'旅人',classJob:'遊俠',classLevel:1,dungeonJob:'stat',equipmentCards:[],preview:true};
  frame.contentWindow.postMessage({kind:'lg-enter',hero,saved,questions:[],depths:[]},'*',[pair.port2]);
 });
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){
+ try{
+  const left=sessionStorage.getItem(prefix+'left');
+  sessionStorage.removeItem(prefix+'left');
+  if(!left&&localStorage.getItem(prefix+'notice')==='1')begin();
+ }catch{}
+}
 </script></body></html>

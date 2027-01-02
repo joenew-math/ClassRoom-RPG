@@ -4761,7 +4761,7 @@ const JobCombo=(()=>{
       '<button id="ok" class="go">繼續戰鬥</button>'+legend()+table(state)+
       '<div class="mode-info">'+m.name+(m.reward?'　'+m.rule+' · '+m.reward.effect+(state.bonus?' ✓':''):'')+'</div>'+
         rules+(typeof lgPort!=='undefined'&&lgPort?'<button id="battleDisplay">畫面設定</button>':'')+'</div>',null,el=>{
-          if(el.closest('#battleDisplay')){lgPort.postMessage({kind:'displaySetup'});return false;}
+          if(el.closest('#battleDisplay')){dungeonDisplaySettings();return false;}
         const pick=el.closest('[data-locate],[data-path-card]');
         if(!pick)return el.id==='ok';
         const index=Number(pick.dataset.locate??pick.dataset.pathCard);
@@ -15611,7 +15611,7 @@ function zoneEntryScreen(i){
     ${cp>0?`<button class="go" id="zoneContinue">從 ${cp+1}F 檢查點繼續</button>`:''}
     <button class="go" id="zoneStart">從 1F 開始</button>
     <button class="go" id="zoneBack" style="background:linear-gradient(180deg,#8a7ab8,#5a4a86);border-color:#3a2c60">返回校園</button>`,null,el=>{
-      if(el.closest('#displaySetup')){lgPort.postMessage({kind:'displaySetup'});return false;}
+      if(el.closest('#displaySetup')){dungeonDisplaySettings();return false;}
       if(el.closest('#unitMap')){FloorPractice.select(i);return false;}
       if(el.closest('#battleStyle')){JobCombo.select(i);return false;}
       if(el.id==='zoneContinue'){beginZoneRun(i,cp);return true;}
@@ -20017,6 +20017,23 @@ if(bmCv){
 // The hosting page persists only the original local save and rest timer.
 const TEACHER_FINAL_SIMULATION=false;
 let lgPort=null,lgDeck=[],lgResponse=null;
+function dungeonDisplaySettings(){
+ if(!/iPhone|iPod/.test(navigator.userAgent)||navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches){
+   lgPort.postMessage({kind:'displaySetup'});return;
+ }
+ const help=document.createElement('dialog');
+ help.style.cssText='position:fixed;inset:0;margin:auto;width:min(90vw,370px);max-height:78dvh;overflow:auto;padding:18px;background:#211d37;color:#fff3d8;border:1px solid #dfba70;border-radius:14px;font:16px/1.55 system-ui';
+ help.setAttribute('aria-label','iPhone 畫面設定');
+ help.innerHTML='<b style="color:#ffdc8e">iPhone 畫面設定</b><p>這次遊玩：在 Safari 點「頁面選單」→「隱藏工具列」。點螢幕底部可恢復。</p>'+
+  '<p>每次自動隱藏：先存檔，從 Safari「分享」→「加入主畫面」，若有「以網頁 App 打開」請開啟。以後從主畫面圖示進入。</p>'+
+  '<p style="color:#ace6de">請留在原帳號與原入口。主畫面版可能需要重新登入，本機存檔不一定共用。請勿清除 Safari 資料。</p>'+
+  '<button type="button" id="iosBack" class="go">返回遊戲</button><button type="button" id="iosHost" class="go">開啟入口選單</button>';
+ document.body.appendChild(help);
+ help.addEventListener('close',()=>help.remove(),{once:true});
+ help.querySelector('#iosBack').onclick=()=>help.close();
+ help.querySelector('#iosHost').onclick=()=>{help.close();lgPort.postMessage({kind:'displaySetup'})};
+ help.showModal();
+}
 // Avoid repeating the same question across rooms in the non-reward practice pool.
 const lgRecent=new Set();
 function lgPracticePick(pool){
@@ -20111,6 +20128,19 @@ window.addEventListener('message',function start(event){
  if(event.source!==parent||lgPort||event.data?.kind!=='lg-enter'||!event.ports[0])return;
  window.removeEventListener('message',start);
  lgPort=event.ports[0];
+ // Let the parent resize the iframe. Repaint after Safari finishes animating its bars.
+ let repaintTimer;
+ const settleView=()=>{
+   clearTimeout(repaintTimer);
+   repaintTimer=setTimeout(()=>{
+     if(document.hidden||!innerWidth||!innerHeight)return;
+     if(B&&!B.over&&!$('battle').classList.contains('hide')){drawFieldBg();layoutFoes()}
+   },300);
+ };
+ window.visualViewport?.addEventListener('resize',settleView);
+ addEventListener('resize',settleView);
+ addEventListener('pageshow',settleView);
+ document.addEventListener('visibilitychange',settleView);
  addEventListener('click',()=>lgPort?.postMessage({kind:'firstTap'}),{capture:true,once:true});
  const {hero,questions,saved}=event.data;
  document.documentElement.classList.toggle('townHost',!!hero?.avatarData);

@@ -1,0 +1,11 @@
+{
+  "name": "地城連擊・獨立試玩",
+  "short_name": "地城連擊",
+  "lang": "zh-Hant",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "theme_color": "#15132a",
+  "background_color": "#15132a"
+}
