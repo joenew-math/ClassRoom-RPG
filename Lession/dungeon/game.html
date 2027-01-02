@@ -2851,6 +2851,14 @@ button.qopt.lg-sent{outline:3px solid #ffdb8b}#veilCard{overscroll-behavior:cont
 @media(max-width:440px){#veilCard:has(.lg-hero) button.go:is(#ok,#labOpen,#menuOpen){padding-inline:6px;font-size:13px}}
 
 .lab-actions{display:grid;grid-template-columns:1fr 1.45fr .88fr;align-items:stretch;gap:6px;margin:10px auto 4px;max-width:460px}
+/* Keep the hit area under the finger through pointerup, including the top edge. */
+#veilCard :is(button.go,.zrow,.jobrow,.stepcard,.qopt,.pick):active,
+#battle #cmdBtns #endBtn:active,
+#exploreActions>button:active{
+ transform:none;
+ filter:brightness(1.14);
+ box-shadow:inset 0 2px 0 #100a2355,0 1px 0 #100a23;
+}
 /* The host supplies physical insets because the game runs in a separate frame. */
 :root{--edge-top:0px;--edge-right:0px;--edge-bottom:0px;--edge-left:0px}
 html[data-insets] :is(#battle,#dungeon){
